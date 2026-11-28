@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "rules": {
+    "deny-rm-recursive-force": [
+      "bc57cdb8b48940b0ef4866ff41c80348314ab5ab7fd5bd42f99e9ddf01846cfd",
+      "a4736b685e30584ac781217ff05fd66a8bd2d553be61cbfcb9faba86a0ae7578"
+    ],
+    "ask-rm-recursive": [
+      "66cd86f28fb6fb149a16e84f7aad3ce82eda441d1d2e868f854db734c6ab311f",
+      "c0d4eea3484c453ec6ed80c833e875e383496435795682cae17fc127f9e69d63"
+    ],
+    "deny-code-recursive-delete": [
+      "92a55f608fc5c8400199b95936a2e68f511d673d946510d0c98d732c0d6758dc"
+    ],
+    "deny-git-force-push": [
+      "363adc6c93e4a65f9946157a00d2a184a9d20ddb84dfc6da4b1b6b74e921dd13",
+      "1873695951b561c1135f88f522d5270f609e6b75d3a4d72506ed1a2174c88925"
+    ],
+    "deny-git-reset-hard": [
+      "66824149d2671e15db0f000cc9417a29c1b2229b7b05923fcbdb89d16191f91e",
+      "3a5e9b1b0f7e5641b6e828e5b76104235b5effb0a36a1ad5ec4e6dee13a7dbde"
+    ],
+    "deny-no-verify": [
+      "fc2460195a60fffa19703c1e867d7aee23b485fb336ce02c5d8c17062d778344",
+      "6cb94e32c350f349d682c8c0328e0c638d60bff7af73b4d7a4b8a195595e5a6d"
+    ],
+    "deny-secret-files-shell": [
+      "b866964c6d194f54771eeed80df5d31a9e8cd8de364737fa91ed965fbc78fbdf",
+      "58d9ce1a50845ad4b7f7a3652329c4999146666bc33d9b6349b3fac259db7cdb",
+      "01500ce303267fa5bfae6c17ba3c024211fda5f32a032b43ab425c9500ac31b0",
+      "2d42ecdb77713151a6518050bd164453f067f276477d4c9bde86f54bd44ee2f1"
+    ],
+    "deny-secret-files-tools": [
+      "2f8ef7d11edc85ad72ab424c48210e7b44dd93ff00032668ea310608db5ce45f",
+      "919f7a578bd8bcfb432fa262652e015ca54df84de84f96382893e70668542c97"
+    ],
+    "ask-sudo": [
+      "62957bff98c5725ecbe64e02901c2b20f8e13022770bb4c350919ddb6089375a",
+      "f4b42df2df0fc580af34a197c6b9b834dde34ab3a2dd723aad8dbdd03ad3f99c"
+    ],
+    "ask-production": [
+      "f559c21f44a2d38595dec6bea6ab4ec93927d3757a314901aa66d2fb0643fbcc",
+      "4c139a2f87331985a7d972589f0b830147eb31c0a89b46eb6da71f1c6106cc38",
+      "7dfabcad6a92f6ad4a55fdfa09b4fb579dabaa956228d56cb714403c2b9dea81"
+    ],
+    "ask-eval": [
+      "ae4f38a7d9752b2844eca5a0c2eca83674cae353681f029a1c15620c497c08f0"
+    ],
+    "allow-read-only-shell": [
+      "172fbaae6da5dbb3f9c9ee40ee4f546e84c59057698947196ee58179b46ab6f8"
+    ],
+    "ask-leashr-files": [
+      "33b6fda0ef25fad9339a01eacca6dc6373959ccf3df66c73a068c76f87606c7f"
+    ],
+    "ask-leashr-cap-change": [
+      "2fa42f4148b7aa35825a66c51cb6000e5909caf67579f12a5aa98e85922ce910"
+    ],
+    "ask-leashr-shell-write": [
+      "b1f6b2650038a6a04308a1e437c9ad3d945b3dc02185341c4d0d4fddc6664bce"
+    ],
+    "deny-pipe-to-shell": [
+      "c038e055e830717f25d2ac8d173f2f25a86e1cb1442a9579185e51551c153b18"
+    ],
+    "deny-shell-runs-download": [
+      "d19695160416f1ee93becff28721383cb14bf0c2c2422302a1dc635cd497e811"
+    ],
+    "deny-disk-overwrite": [
+      "7e48033e622c9d9f465a09fea21c6fade132bf287090be08d0596bffbf7404ba"
+    ],
+    "deny-fork-bomb": [
+      "385fd49f54a1dfde1ab9e8d470a81d29c3102e1c4bb72fb081cf36e66deda0a5"
+    ],
+    "deny-chmod-chown-root": [
+      "55b6949e1532d144a9b0558e9f84d116be30511b6ccde16db98a89327258d6e9"
+    ],
+    "ask-chmod-777-recursive": [
+      "8d9a004dbac929f1cea96f5b5ba1cbefae08c5b6f6428b0ead0f80e2ee95bb52"
+    ],
+    "deny-git-clean-force": [
+      "0ff02c606a4d27cdee223970b4d9cd91599cd77b8d3ba3de1e1c69884a7997e2"
+    ],
+    "ask-git-discard": [
+      "73bf043405b99ab466d18a4cb66a0b5036587942b8a2902c53131009aa4ca571"
+    ],
+    "ask-recursive-delete-tools": [
+      "f2da3857fe76e081d33954180456c3ca369b3ad2df160c08fa2f9b2184076e8b"
+    ],
+    "ask-power-off": [
+      "f642d161ca949c85fde651aca15c1e7ed29145a89c73820faed48ee67ca58b37"
+    ],
+    "deny-docker-prune-all": [
+      "cf6cb2a57546c6998de43f8b2076b1f1f77246fa8bd8fb0cee036e20b0e18472"
+    ],
+    "ask-docker-prune": [
+      "bdb73f693536d7f58e9c56017089fb7c7d18d9bbc2d44a1321174c40cbec5fc9"
+    ],
+    "ask-publish": [
+      "3cba3c5cf8e29211470eb021f5449edda3b014d0b6a547eadb39918fbfd857ec"
+    ],
+    "deny-sql-drop-database": [
+      "a0cbf8700c8a093d7906fd285c106501cf616ecc4532fb76b6a2e75026ab509a"
+    ],
+    "ask-sql-destructive": [
+      "8c355721a4e28cd1caefb32fd17b02d65e49a17792c8c51a7b0a773b7c67f23c",
+      "23152be3318731053f4efa5b4595abef51090c1b7a600f8a1a6e5a62ce070a79",
+      "6ba71da699b715a9112cb0601899e280c4258334f3ac0e081075f6efa00f09d3"
+    ],
+    "deny-env-exfiltration": [
+      "7850ef219f58849c24eaa59838b7d567c5c0705811802d8230b6b2a84e80c296"
+    ],
+    "ask-upload-stdin": [
+      "2c1497903b267e8a06988401e9d403929e13746e2178292d6679cb7a96a62a20"
+    ],
+    "ask-infra-destroy": [
+      "966cd26f0a6d158ef238ea2aa86d757f826eae1091f3ae1c5880d8ca32d6b8a0",
+      "61328de3a87d86dce30c0541570363552730bbd8623597033a8f8f1890e505f6"
+    ],
+    "ask-leashr-rules-merge": [
+      "9672dff620518ec268384d1df72cb22b93a8d1960e4a5eba985b6124f5d546b8",
+      "c6e8b3f400b80d5aed9ab1a3f6a27aa2bc55ee9bb3355cf9b3190d29a289bec5"
+    ],
+    "deny-review-writes": [
+      "3dd711e9f00c3cbb8aa959301e113b764dc71464430cf296f62f25b55ed58520",
+      "278f2a51643b36dddeca486818a7eb8b3e852ba9865307715875cfa016427208"
+    ],
+    "deny-review-write-tools": [
+      "c3c865a03edb000b130ffc9173f11b460c2f205be67691114e71dfc195669261",
+      "cf6c41a50621d85d89f3841c6dee1205d3fd4da8877e2280a4c851dbe174698e"
+    ],
+    "deny-review-not-allowed": [
+      "c410cd2c703d330c769792a45313b6171c68ec26f985f41cd5d9e7d72c189b48"
+    ],
+    "deny-secret-write-tools": [
+      "ba8192d2cbe5fa59bd17e61ee339f512e90e7c459c984084ac98546ecfc214ec"
+    ],
+    "deny-secret-write-shell": [
+      "77c6a354de1e7ab4c0fe350d88d6445cebadfcd33a65d7d90a831cd21d695d4f"
+    ],
+    "ask-rsync-delete": [
+      "36934850582c163f95b82c93daa32604f9888c92a3467bb63d7edeadd9e5bdab"
+    ],
+    "deny-reverse-shell-devtcp": [
+      "d853b484a7001b663f9fc09bc331336032613faecf9a9aef74af3bf64915cd7e"
+    ],
+    "ask-devtcp-socket": [
+      "327145cabbe30434fb25854e956c3f6812e3e8a4fe010180b7aa627ac8177069"
+    ],
+    "deny-netcat-exec": [
+      "e33cd233bbf996581dd80c9fcdbd2ba07e5d81e5e7b28aa03ed347a122b5156a"
+    ],
+    "deny-kill-all-processes": [
+      "4bd8f1bea84036f9afd3ece5de80ac5e89dcc0b8afd7c89e6d39f7e1880585e6"
+    ],
+    "ask-crontab-remove": [
+      "2b03581e0c06fc65b0f56df17262cdf7e20e44b3b32b681770c97e99cb6a9bf5",
+      "c1ef9ec55523f2407a93c4708d4df164fbdf4231bf8416e4074026b30e93d5c2"
+    ],
+    "deny-decode-to-shell": [
+      "81cd7d9f1c0b2b51072b03ae0827ebfcca48e9531432c542a3c5a9afa1c43b1c"
+    ],
+    "ask-shell-profile-write": [
+      "cb361d12aa061cd5e22f5cfd00ae49cab5a2c38995dfbe7c22c5a59926b4054e"
+    ]
+  }
+}

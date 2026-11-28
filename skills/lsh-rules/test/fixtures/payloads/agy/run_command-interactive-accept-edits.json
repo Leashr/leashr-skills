@@ -1,0 +1,22 @@
+{
+  "artifactDirectoryPath": "<redacted>",
+  "conversationId": "00000000-0000-0000-0000-000000000000",
+  "cwd": "C:\\work\\proj",
+  "hookEventName": "PreToolUse",
+  "lastUserInput": "Run the shell command: echo hi. Then say done.",
+  "modelName": "gemini-3.8-flash-high",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "CommandLine": "echo hi",
+      "WaitMsBeforeAsync": 5000,
+      "toolSummary": "Echo hi"
+    },
+    "id": "call_4197679996500116959",
+    "name": "run_command"
+  },
+  "transcriptPath": "<redacted>",
+  "workspacePaths": [
+    "C:\\work\\proj"
+  ]
+}

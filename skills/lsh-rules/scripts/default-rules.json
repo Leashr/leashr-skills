@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "default": "defer",
+  "rules": [
+    {
+      "id": "deny-rm-recursive-force",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\brm\\s+(?=(?:\\S+\\s+)*-(?:-recursive\\b|[a-zA-Z]*[rR]))(?=(?:\\S+\\s+)*-(?:-force\\b|[a-zA-Z]*f))",
+      "reason": "Recursive forced delete.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "ask-rm-recursive",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\brm\\s+(?:\\S+\\s+)*-(?:-recursive\\b|[a-zA-Z]*[rR])",
+      "reason": "Recursive delete.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-code-recursive-delete",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "(?<![\\w$])(?:rmtree|remove_tree)\\s*\\((?!\\s*[\"']?(?:\\s|$))|\\bFileUtils\\s*(?:\\.|::)\\s*(?:rm_rf|rm_r|rmtree|remove_dir|remove_entry(?:_secure)?)(?:\\s*\\((?!\\s*[\"']?(?:\\s|$))|\\s+[\"'A-Z])|(?<![\\w$])(?:rm|rmdir|rmSync|rmdirSync|remove)\\s*\\([^;\\n]{0,300}?\\brecursive\\s*:\\s*(?:true|!0)|\\bDirectory\\s*\\]\\s*::\\s*Delete\\s*\\([^;\\n]{0,300}?\\$true\\b|[\"'](?:[\\w.\\\\/-]*[\\\\/])?rm[\"']\\s*,\\s*\\[?\\s*(?:[\"'][^\"']*[\"']\\s*,\\s*)*[\"']-(?:-recursive|[a-zA-Z]*[rR][a-zA-Z]*)[\"']",
+      "reason": "Recursive delete from interpreter code (shutil.rmtree, fs.rmSync recursive, FileUtils.rm_rf, File::Path, Directory::Delete, an rm -r argv): like rm -rf, no prompt and no undo.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-git-force-push",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bgit\\b.*\\bpush\\b.*(?:[\\s\"']--force(?![-\\w])|[\\s\"']-[a-zA-Z]*f[a-zA-Z]*\\b|[\\s\"']\\+\\S)",
+      "reason": "Force push rewrites shared history (--force-with-lease is allowed).",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-git-reset-hard",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bgit\\b.*\\breset\\b.*--hard\\b",
+      "reason": "Hard reset discards uncommitted work.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-no-verify",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bgit\\b.*\\s--no-verify\\b",
+      "reason": "Skipping git hooks bypasses project checks.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-secret-files-shell",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "^(?!\\s*ls\\s[^;&|`$()]*$)[\\s\\S]*?(?:^|[\\s/'\"=<>@])(?:(?:\\.env(?!\\.example\\b)(?:\\.[\\w.-]+)?|id_rsa|id_ed25519|\\.npmrc|\\.netrc|\\.git-credentials|\\.pgpass)(?=$|[\\s/'\"<>;|&)])|\\.ssh(?=$|[\\s/'\"])|\\.(?:aws|leashr)/credentials|\\.kube/config(?![\\w.-])|\\.docker/config\\.json|\\.config/gh/hosts\\.yml|\\.config/gcloud/(?:application_default_credentials\\.json|credentials\\.db))",
+      "reason": "Secret files must not be read or printed."
+    },
+    {
+      "id": "deny-secret-files-tools",
+      "decision": "deny",
+      "tool": "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob",
+      "path": "(?:^|/)(?:\\.env(?!\\.example$)(?:\\.[\\w.-]+)?|id_rsa|id_ed25519|credentials|\\.npmrc)$|(?:^|/)\\.ssh(?:/|$)|(?:^|/)\\.aws(?:/|$)|(?:^|/)\\.(?:netrc|git-credentials|pgpass)$|(?:^|/)\\.kube/config$|(?:^|/)\\.docker/config\\.json$|(?:^|/)\\.config/gh/hosts\\.yml$|(?:^|/)application_default_credentials\\.json$",
+      "reason": "Secret files must not be read or edited."
+    },
+    {
+      "id": "deny-secret-write-tools",
+      "decision": "deny",
+      "tool": "Write|Edit|MultiEdit|NotebookEdit",
+      "content": "(?:(?<![A-Za-z0-9])(?:AKIA|ASIA)(?![0-9A-Z]{0,12}EXAMPLE)[0-9A-Z]{16}(?![A-Za-z0-9])|(?:aws_secret_access_key|AWS_SECRET_ACCESS_KEY|SecretAccessKey)[\"']?\\s{0,10}[=:]\\s{0,10}[\"']?(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+=])|(?<![A-Za-z0-9_])gh[pousr]_(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9]{36}|(?<![A-Za-z0-9_])github_pat_(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9_]{50}|(?<![A-Za-z0-9_-])sk-(?=[A-Za-z0-9_-]{0,200}[0-9])(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9_-]{32}|-----BEGIN [A-Z ]{0,20}PRIVATE KEY(?: BLOCK)?-----(?:\\s|\\\\[rn]){1,8}(?:[A-Za-z-]{1,30}: [^\\n\\\\]{0,200}(?:\\s|\\\\[rn]){1,8}){0,4}[A-Za-z0-9+/=]{40})",
+      "reason": "A secret (cloud key, API token, private key) must not be written into a file: it would end up in the repository. Read it from the environment or a secret manager (gh secret set); placeholders such as sk-..., xxxx or EXAMPLE are allowed."
+    },
+    {
+      "id": "deny-secret-write-shell",
+      "decision": "deny",
+      "tool": "Bash",
+      "content": "^(?=[\\s\\S]*?(?:(?<![=<>-])>{1,2}(?![&>])(?!\\s{0,10}(?:/dev/(?:null|stdout|stderr|tty)|nul)(?![\\w./-]))|\\btee\\b|\\bsed\\b[^;&|\\n]{0,200}\\s(?:-[a-zA-Z]*i|--in-place)|\\b(?:Set-Content|Add-Content|Out-File|set-content|add-content|out-file)\\b|\\b(?:writeFileSync|appendFileSync|writeFile|appendFile|createWriteStream|write_text|write_bytes|WriteAllText)\\b|\\bopen\\s*\\([^)]{0,200},\\s*['\"][wax]|\\bgit\\b[^;&|\\n]{0,200}\\scommit\\b))[\\s\\S]*?(?:(?<![A-Za-z0-9])(?:AKIA|ASIA)(?![0-9A-Z]{0,12}EXAMPLE)[0-9A-Z]{16}(?![A-Za-z0-9])|(?:aws_secret_access_key|AWS_SECRET_ACCESS_KEY|SecretAccessKey)[\"']?\\s{0,10}[=:]\\s{0,10}[\"']?(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9/+]{40}(?![A-Za-z0-9/+=])|(?<![A-Za-z0-9_])gh[pousr]_(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9]{36}|(?<![A-Za-z0-9_])github_pat_(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9_]{50}|(?<![A-Za-z0-9_-])sk-(?=[A-Za-z0-9_-]{0,200}[0-9])(?![\\w/+=-]{0,200}(?:[xX]{4}|EXAMPLE|[Ee]xample|[Yy]our|YOUR|[Pp]laceholder|PLACEHOLDER|REDACTED|[Rr]edacted))[A-Za-z0-9_-]{32}|-----BEGIN [A-Z ]{0,20}PRIVATE KEY(?: BLOCK)?-----(?:\\s|\\\\[rn]){1,8}(?:[A-Za-z-]{1,30}: [^\\n\\\\]{0,200}(?:\\s|\\\\[rn]){1,8}){0,4}[A-Za-z0-9+/=]{40})",
+      "reason": "A secret (cloud key, API token, private key) must not be written into a file: it would end up in the repository. Read it from the environment or a secret manager (gh secret set); placeholders such as sk-..., xxxx or EXAMPLE are allowed."
+    },
+    {
+      "id": "ask-sudo",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "(?:^|\\s)sudo\\s",
+      "reason": "Elevated privileges.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "ask-production",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "^(?!\\s*(?:kubectl\\s+(?:get|describe|logs|top|config\\s+(?:view|get-contexts))|aws\\s+\\S+\\s+(?:ls|list-\\S*|describe-\\S*|get-\\S*)|terraform\\s+(?:plan|show|output|validate))\\b(?![^;&|]*\\bsecrets?\\b)[^;&|`$()<>]*$)[\\s\\S]*?\\b(?:prod|production)\\b",
+      "reason": "Command mentions a production target (read-only kubectl, aws and terraform commands excepted).",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-pipe-to-shell",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\b(?:curl|wget|fetch|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\\b[^;&]*\\|\\s*(?:sudo\\s+(?:-\\S+\\s+)*)?(?:(?:bash|sh|zsh|dash|ksh|pwsh|powershell|iex|Invoke-Expression)\\b|(?:python3?|node|perl|ruby|php)(?:\\s+-)?(?=\\s*(?:$|[;&|)])))",
+      "quoted": "ignore",
+      "flags": "i",
+      "reason": "Running a downloaded script without reading it."
+    },
+    {
+      "id": "deny-shell-runs-download",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\b(?:bash|sh|zsh|dash|ksh|source)\\s+(?:-\\S+\\s+)*(?:<\\(|\"?\\$\\()\\s*(?:curl|wget)\\b|\\beval\\s+\"?\\$\\(\\s*(?:curl|wget)\\b",
+      "reason": "Running a downloaded script without reading it."
+    },
+    {
+      "id": "deny-disk-overwrite",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bdd\\b[^;&|]*\\bof=\\/dev\\/(?!null\\b|zero\\b|stdout\\b|stderr\\b|tty)|\\bmkfs(?:\\.\\w+)?\\b|>\\s*\\/dev\\/(?:sd|hd|vd|xvd|nvme|mmcblk|disk)\\w*|\\bwipefs\\b|^\\s*format(?:\\.com)?\\s+[a-z]:",
+      "quoted": "ignore",
+      "flags": "i",
+      "reason": "Overwrites or formats a disk."
+    },
+    {
+      "id": "deny-fork-bomb",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": ":\\s*\\(\\s*\\)\\s*\\{[^}]*:\\s*\\|\\s*:",
+      "reason": "Fork bomb."
+    },
+    {
+      "id": "deny-chmod-chown-root",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\b(?:chmod|chown|chgrp)\\b(?=[^;&|]*\\s(?:-[a-zA-Z]*R|--recursive)\\b)[^;&|]*\\s(?:\\/|\\/\\*|~|~\\/|\\$HOME\\/?|\\.\\.|\\*)(?=\\s|$)",
+      "quoted": "ignore",
+      "reason": "Recursive permission or owner change on the root, the home or the parent folder."
+    },
+    {
+      "id": "ask-chmod-777-recursive",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\bchmod\\b(?=[^;&|]*\\s(?:-[a-zA-Z]*R|--recursive)\\b)(?=[^;&|]*\\s(?:0?777|a\\+rwx|ugo\\+rwx)(?:\\s|$))",
+      "quoted": "ignore",
+      "reason": "Recursive world-writable permissions."
+    },
+    {
+      "id": "deny-git-clean-force",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bgit\\b[^;&|]*\\bclean\\b(?![^;&|]*\\s(?:-[a-zA-Z]*n[a-zA-Z]*|--dry-run)\\b)[^;&|]*\\s(?:-[a-zA-Z]*f[a-zA-Z]*|--force)\\b",
+      "quoted": "ignore",
+      "reason": "git clean -f deletes untracked files for good (use git clean -n to preview)."
+    },
+    {
+      "id": "ask-git-discard",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\bgit\\s+(?:checkout\\s+(?:--\\s+)?\\.(?:\\s|$)|checkout\\s+--\\s+\\S+|restore\\s+(?:--(?:worktree|staged|source=\\S+)\\s+)*\\.(?:\\s|$)|stash\\s+(?:drop|clear)\\b|branch\\s+(?:-D|--delete\\s+--force)\\b|reflog\\s+expire\\b|gc\\s+--prune=now\\b|filter-branch\\b|push\\s+(?:\\S+\\s+)?--delete\\b|push\\s+\\S+\\s+:\\S+)",
+      "quoted": "ignore",
+      "reason": "Discards work or history that git cannot bring back."
+    },
+    {
+      "id": "ask-recursive-delete-tools",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\bfind\\b[^;&|]*(?:\\s-delete\\b|\\s-exec\\s+(?:\\S*\\/)?rm\\b)|\\b(?:rd|rmdir)\\b[^;&|]*\\s\\/s\\b|\\bdel\\b[^;&|]*\\s\\/s\\b|\\bRemove-Item\\b[^;&|]*-Recurse",
+      "quoted": "ignore",
+      "flags": "i",
+      "reason": "Recursive delete."
+    },
+    {
+      "id": "ask-power-off",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "^\\s*(?:shutdown|reboot|poweroff|halt)\\b|^\\s*init\\s+[06]\\b",
+      "quoted": "ignore",
+      "reason": "Stops the machine."
+    },
+    {
+      "id": "deny-docker-prune-all",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bdocker\\s+(?:system|volume)\\s+prune\\b[^;&|]*(?:\\s-\\w*a|\\s--all|\\s--volumes)\\b",
+      "quoted": "ignore",
+      "reason": "Deletes every unused image or volume."
+    },
+    {
+      "id": "ask-docker-prune",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\bdocker\\s+(?:\\w+\\s+)?prune\\b|\\bdocker(?:\\s+|-)compose\\s+down\\b[^;&|]*\\s(?:-\\w*v|--volumes)\\b",
+      "quoted": "ignore",
+      "reason": "Deletes containers, images or volumes."
+    },
+    {
+      "id": "ask-publish",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\b(?:npm|pnpm|yarn|bun)\\s+(?:-\\S+\\s+)*(?:unpublish|deprecate|publish)\\b(?![^;&|]*--dry-run)|\\bcargo\\s+(?:publish|yank)\\b(?![^;&|]*--dry-run)|\\b(?:twine\\s+upload|gem\\s+push|poetry\\s+publish|mvn\\s+deploy)\\b",
+      "quoted": "ignore",
+      "reason": "Publishing a package is public and hard to undo."
+    },
+    {
+      "id": "deny-sql-drop-database",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bdrop\\s+(?:database|schema)\\b|\\bdropDatabase\\b",
+      "flags": "i",
+      "reason": "Drops a whole database or schema."
+    },
+    {
+      "id": "ask-sql-destructive",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "^(?!\\s*(?:(?:git\\s+)?(?:grep|rg|egrep|fgrep|ag)\\b|git\\s+commit\\b)[^|;&]*$)[\\s\\S]*?(?:\\bdrop\\s+(?:table|view|index|user|role|trigger|function)\\b|\\btruncate(?:\\s+table)?\\s+\\w|\\bdelete\\s+from\\s+[\\w.\"`]+\\s*(?:;|\"|'|$)|\\bflush(?:all|db)\\b)",
+      "flags": "i",
+      "reason": "Destructive SQL or cache command (DELETE without WHERE, DROP TABLE, TRUNCATE, FLUSHALL)."
+    },
+    {
+      "id": "deny-env-exfiltration",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\b(?:env|printenv|export\\s+-p|set|declare\\s+-x)\\s*\\|[^;&]*\\b(?:curl|wget|nc|ncat|netcat|telnet)\\b",
+      "quoted": "ignore",
+      "reason": "Sends the environment (secrets) to another host."
+    },
+    {
+      "id": "ask-upload-stdin",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\b(?:curl|wget)\\b[^;&|]*(?:\\s-T\\s*-|\\s--upload-file\\s+-|\\s(?:-d|--data(?:-binary|-raw|-urlencode)?)\\s*@-)",
+      "quoted": "ignore",
+      "reason": "Uploads data from a pipe to another host."
+    },
+    {
+      "id": "ask-infra-destroy",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\b(?:terraform|tofu)\\s+(?:destroy|apply\\b[^;&|]*-auto-approve)|\\bkubectl\\s+delete\\b|\\baws\\s+(?:s3\\s+(?:rm|rb)|ec2\\s+terminate-instances|rds\\s+delete-\\S+)|\\bsupabase\\s+db\\s+reset\\b|\\bprisma\\s+migrate\\s+reset\\b|\\b(?:rails|rake)\\s+db:(?:drop|reset)\\b|\\bvercel\\s+(?:rm|remove)\\b|\\bgh\\s+repo\\s+(?:delete|archive)\\b|\\bgcloud\\b[^;&|]*\\s(?:delete|destroy)\\b|\\baz\\b[^;&|]*\\s(?:delete|purge)\\b|\\bdoctl\\b[^;&|]*\\s(?:delete|destroy)\\b|\\b(?:fly|flyctl)\\s+(?:\\w+\\s+)?destroy\\b|\\bheroku\\s+(?:apps:destroy|pg:reset|addons:destroy|apps\\s+destroy)\\b",
+      "quoted": "ignore",
+      "reason": "Destroys infrastructure or data."
+    },
+    {
+      "id": "ask-rsync-delete",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\brsync\\b(?![^;&|]*(?:\\s-[a-zA-Z]*n[a-zA-Z]*\\b|\\s--dry-run\\b))[^;&|]*\\s--(?:delete(?:-[a-z]+)?|remove-source-files)\\b",
+      "reason": "rsync --delete / --remove-source-files removes files at the destination or the source (--dry-run is allowed).",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-reverse-shell-devtcp",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "^(?=[\\s\\S]*(?:\\b(?:ba|z|da|k)?sh\\b|0>&1))[\\s\\S]*\\/dev\\/(?:tcp|udp)\\/[^\\s\\/]+\\/\\d+",
+      "reason": "Reverse shell: a shell wired to a /dev/tcp socket.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "ask-devtcp-socket",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\/dev\\/(?:tcp|udp)\\/[^\\s\\/]+\\/\\d+",
+      "reason": "Opens a raw network socket through /dev/tcp.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-netcat-exec",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\b(?:nc|ncat|netcat)\\b[^;&|]*\\s(?:-[a-zA-Z]*[ec]\\b|--(?:sh-|lua-)?exec\\b)",
+      "reason": "netcat -e / -c runs a program on a network connection (bind or reverse shell).",
+      "quoted": "ignore"
+    },
+    {
+      "id": "deny-kill-all-processes",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\bkill\\s+(?:(?:-s\\s+\\S+|-[A-Za-z0-9]+)\\s+(?:--\\s+)?|--\\s+)-1(?=\\s|$)",
+      "reason": "kill ... -1 signals every process the user can reach.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "ask-crontab-remove",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\bcrontab\\b[^;&|]*\\s-[a-zA-Z]*r|\\bcrontab\\s+(?:-u\\s+\\S+\\s+)?-(?=\\s|$)",
+      "reason": "crontab -r deletes the whole crontab, and crontab - (read from stdin) replaces it, without confirmation.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "ask-shell-profile-write",
+      "decision": "ask",
+      "tool": "Write|Edit|MultiEdit|NotebookEdit",
+      "path": "(?:^|/)\\.(?:bashrc|bash_profile|bash_login|zshrc|zprofile|zshenv|profile)$|(?:^|/)Microsoft\\.PowerShell_profile\\.ps1$",
+      "reason": "Shell startup files run on every new shell: a persistence point for hostile code."
+    },
+    {
+      "id": "deny-decode-to-shell",
+      "decision": "deny",
+      "tool": "Bash",
+      "command": "\\b(?:base64|base32|basenc)\\b[^;&|]*\\s(?:-[a-zA-Z]*[dD]\\b|--decode\\b)[^;&|]*\\|\\s*(?:sudo\\s+(?:-\\S+\\s+)*)?(?:bash|sh|zsh|dash|ksh|pwsh|powershell|python[0-9.]*|perl|ruby|node|eval|source)\\b",
+      "reason": "Decoded text piped into a shell or interpreter hides what runs.",
+      "quoted": "ignore"
+    },
+    {
+      "id": "ask-eval",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "(?:^|\\s)eval\\s",
+      "reason": "eval hides the real command from the rules."
+    },
+    {
+      "id": "ask-leashr-files",
+      "decision": "ask",
+      "tool": "Edit|Write|MultiEdit|NotebookEdit",
+      "path": "(?:^|/)\\.(?:leashr|mission)/",
+      "reason": "Leashr rules, caps, kill switch and journal are changed by a human, not by the agent they govern."
+    },
+    {
+      "id": "ask-leashr-cap-change",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\bcap\\.js\\b.*\\b(?:set|resume)\\b",
+      "reason": "Raising a spending cap or lifting the kill switch needs a human."
+    },
+    {
+      "id": "ask-leashr-rules-merge",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "\\brules\\.js\\b(?=[\\s\\S]*\\bmerge-defaults\\b)(?=[\\s\\S]*--write\\b)",
+      "reason": "Merging updated default rules into .leashr/rules.json changes what the agent may run: a human applies it."
+    },
+    {
+      "id": "ask-leashr-shell-write",
+      "decision": "ask",
+      "tool": "Bash",
+      "command": "^(?=[\\s\\S]*\\.(?:leashr|mission)(?=$|[\\s/\\\\'\"`;|&)]))(?=[\\s\\S]*(?:(?:^|[\\s;|&(])(?:rm|rmdir|mv|cp|del|erase|rd|ln|touch|tee|truncate|dd|install|shred|unlink|ren|move|copy|xcopy|robocopy)\\s|\\bsed\\s+(?:-\\S*i|--in-place)|\\bperl\\s+-\\S*i|-delete\\b|(?<![0-9&])>(?!\\s*/dev/null)(?!&)|\\b(?:Remove-Item|Set-Content|Add-Content|Out-File|Clear-Content|Move-Item|Copy-Item|Rename-Item|New-Item)\\b|\\b(?:write|append|rm|rmdir|unlink|rename|copy|truncate|open|mkdir|cp)\\w*\\s*\\())",
+      "reason": "A shell command that writes, deletes or moves something under .leashr/ or .mission/ (caps, kill switch, rules, journal) needs a human. Best effort: a script called by name is not seen."
+    },
+    {
+      "id": "deny-review-writes",
+      "decision": "deny",
+      "tool": "Bash",
+      "agent": "lsh:review",
+      "command": "(?:^|[^=\\-<>&\\d])(?:\\d|&)?>{1,2}\\|?(?![&>])(?!\\s*(?:\\/dev\\/(?:null|stdout|stderr|tty)|nul)(?=$|[\\s;&|)]))|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:\\\\|(?:[\\w.~-]*\\/)+)?(?:rm|rmdir|unlink|mv|cp|install|ln|touch|mkdir|md|truncate|shred|tee|chmod|chown|chgrp|patch|rsync|scp|del|erase|rd|copy|move|ren|rename|xcopy|robocopy|sc|ni|ac|si|ri|mi|ci|rni|clc|awk|gawk|mawk|nawk)(?:\\.exe)?(?=\\s|$)|\\bxargs\\b[^;&|]*\\s(?:rm|mv|cp|tee|touch|mkdir|chmod|chown|unlink)(?=\\s|$)|\\bfind\\b[^;&|]*\\s-(?:delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)\\b|\\bdd\\b[^;&|]*\\bof=|\\bsed\\b[^;&|]*\\s(?:-[a-z]*i|--in-place)|\\bsort\\b[^;&|]*\\s(?:-[a-z]*o|--output|--compress-program)|\\bperl\\b[^;&|]*\\s-[a-z]*i|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*git(?:\\s+(?:-c\\s+\\S+|--[\\w-]+(?:=\\S+)?))*\\s+(?:commit|add|checkout|switch|reset|restore|rm|mv|merge|rebase|cherry-pick|revert|pull|push|fetch|config|gc|prune|submodule|reflog\\s+(?:expire|delete)|repack|filter-branch|replace|maintenance|bisect|sparse-checkout|format-patch|apply|am|clean|init|clone|worktree\\s+(?!list\\b)|notes|update-index|update-ref|remote\\s+(?!-v\\b|show\\b|get-url\\b)\\S|stash(?!\\s+(?:list|show)\\b)|tag\\s+(?!-l\\b|--list\\b|-n\\d*\\b)|branch\\s+(?:-[dmcfu]\\b|--(?:delete|move|copy|force|set-upstream-to|unset-upstream)\\b|[^-\\s]))(?=\\s|$|[^\\s-])|\\bgit\\b[^;&|]*\\s--output(?:=|\\s)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*gh\\s+(?:(?:pr|issue|release|repo|workflow|run|secret|variable|label|gist|auth|ssh-key|gpg-key|codespace|project|cache|ruleset)\\s+(?:create|merge|comment|review|edit|close|reopen|ready|lock|unlock|delete|transfer|pin|upload|fork|rename|archive|sync|run|rerun|cancel|set|remove|add|login|logout|refresh|checkout)\\b|api\\b[^;&|]*(?:\\s-[a-z]*[xfF]|\\s--(?:method|field|raw-field|input)))|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:npm|pnpm|yarn|bun)(?:\\s+-\\S+)*\\s+(?:i|install|add|ci|remove|rm|uninstall|un|update|up|upgrade|link|unlink|version|init|dedupe|prune|dlx|exec|x|create|publish|rebuild|config|cache)(?=\\s|$)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:npx|bunx|pnpx|pipx|uvx)(?=\\s|$)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:pip3?|python3?\\s+-m\\s+pip|uv\\s+pip)\\s+(?:install|uninstall)(?=\\s|$)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:cargo\\s+(?:install|add|remove|publish|update)|go\\s+(?:install|get)|uv\\s+(?:add|sync|tool)|(?:brew|apt|apt-get|dnf|yum|choco|winget|scoop)\\s+(?:install|remove|uninstall|upgrade))(?=\\s|$)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*curl\\b[^;&|]*\\s(?:-[a-z]*o\\b|--output\\b|--remote-name)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*wget\\b(?![^;&|]*\\s(?:-[a-z]*o\\s*-|--output-document=-)(?=\\s|$))|\\b(?:set-content|add-content|out-file|clear-content|new-item|remove-item|move-item|copy-item|rename-item|set-itemproperty|expand-archive|compress-archive)\\b|\\b(?:writeFileSync|appendFileSync|writeFile|appendFile|createWriteStream|unlinkSync|rmSync|rmdirSync|renameSync|mkdirSync|copyFileSync|cpSync|truncateSync)\\s*\\(|\\bopen\\s*\\([^)]*,\\s*['\"](?:[wax]|r\\+)|\\.(?:write_text|write_bytes)\\s*\\(|\\b(?:os|shutil)\\.(?:remove|unlink|rename|replace|makedirs|mkdir|rmdir|rmtree|copy\\w*|move)\\s*\\(|\\bFile\\.(?:write|open|delete|rename|binwrite|unlink)\\b|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:node|nodejs|deno|bun)(?:\\.exe)?\\s+(?:-[-\\w=.]+\\s+)*(?:-e|--eval|-p|--print)(?=\\s|$)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*python3?(?:\\.exe)?\\s+(?:-[A-Za-z]+\\s+)*-c(?=\\s|$)|(?:^|[;&|(){\\`])\\s*(?:(?:then|do|else|elif|if|while|until|!)\\s+)*(?:ruby|perl|php)(?:\\.exe)?\\s+(?:-[A-Za-z]+\\s+)*-[eEr](?=\\s|$)",
+      "quoted": "ignore",
+      "flags": "i",
+      "reason": "lsh:review reviews, it does not write: no redirection, file command, git change, GitHub change, install or inline interpreter code. Best effort: a script called by name is not seen."
+    },
+    {
+      "id": "deny-review-not-allowed",
+      "decision": "deny",
+      "tool": "Bash",
+      "agent": "lsh:review",
+      "command": "^(?!\\s*(?:(?:ls|dir|cat|head|tail|wc|grep|egrep|fgrep|file|stat|du|df|pwd|cd|echo|printf|diff|cmp|uniq|cut|tr|nl|basename|dirname|realpath|readlink|which|where|type|date|uname|whoami|hostname|nproc|jq|tree|true|false|test|\\[\\[?|sha256sum|md5sum|shasum|column|fold|rev|seq|expr|id)|sort(?![^;&|\\n]*\\s(?:-[a-zA-Z]*o|--output|--compress-program))|find(?![^;&|\\n]*\\s-(?:delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)\\b)|sed\\s+-n\\s+([\"']?)\\d+(?:,(?:\\d+|\\$))?p\\1|rg(?![^;&|\\n]*\\s--(?:pre|hostname-bin)\\b)|curl(?![^;&|\\n]*(?:\\s-[a-zA-Z]*[oOTdDFXKJ]|\\s--(?:output|remote-name|upload-file|data|form|request|config|json|dump-header)))|git(?:\\s+(?:-C\\s+\\S+|--no-pager|--no-optional-locks|-P))*\\s+(?:diff|log|show|status|blame|rev-parse|rev-list|ls-files|ls-tree|cat-file|shortlog|describe|grep|merge-base|show-ref|name-rev|diff-tree|diff-index|diff-files|count-objects|check-ignore|for-each-ref|whatchanged|range-diff|cherry|branch|tag|stash\\s+(?:list|show)|worktree\\s+list|remote(?=\\s*$|\\s+(?:-v|show|get-url)\\b)|reflog(?=\\s*$|\\s+show\\b)|version|--version)(?![^;&|\\n]*\\s--output(?:=|\\s))|gh\\s+(?:(?:pr|issue)\\s+(?:view|diff|list|checks|status)|run\\s+(?:view|list)|--version|version)|node(?:\\.exe)?\\s+(?:--test[\\w-]*(?:=\\S+)?|-v|--version|[^-\\s]\\S*)|python3?(?:\\.exe)?\\s+(?:-m\\s+(?:pytest|unittest)|--version|-V|[^-\\s]\\S*)|(?:ba|z)?sh\\s+[^-\\s]\\S*|(?:npm|pnpm|yarn|bun)\\s+(?:test|t|run\\s+[\\w:.-]+)|(?:pytest|vitest|jest|make|cargo\\s+(?:test|check|clippy)|go\\s+(?:test|vet)))(?=\\s|$))",
+      "quoted": "ignore",
+      "reason": "lsh:review runs reads and known checks only: git diff|log|show|status|blame, ls, cat, grep, rg, find, sed -n, node --test, npm test, rules.js check|test, audit.js, cap.js status. This command is not on that list: hand it back to the caller instead of running it."
+    },
+    {
+      "id": "deny-review-write-tools",
+      "decision": "deny",
+      "tool": "Edit|Write|MultiEdit|NotebookEdit|mcp__(?:.*[_-])?(?:write|create|edit|delete|remove|update|move|rename|upload|send|post|put|insert|execute|apply|deploy)(?:[_-].*|[A-Z].*)?|mcp__.*[a-z](?:Write|Create|Edit|Delete|Remove|Update|Move|Rename|Upload|Send|Post|Put|Insert|Execute|Apply|Deploy)(?:[A-Z].*)?",
+      "agent": "lsh:review",
+      "reason": "lsh:review reviews, it does not write files, send messages or change data through tools."
+    },
+    {
+      "id": "allow-read-only-shell",
+      "decision": "allow",
+      "tool": "Bash",
+      "command": "^\\s*(?:ls|pwd|git\\s+(?:status|diff|log|show|branch)|node\\s+--test|npm\\s+(?:test|run\\s+lint))(?:\\s[^;&|`$<>]*)?$",
+      "reason": "Read-only or test command."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "conversation_id": "00000000-0000-0000-0000-000000000000",
+  "generation_id": "00000000-0000-0000-0000-000000000000",
+  "model": "default",
+  "tool_name": "MCP:echo_text",
+  "tool_input": {
+    "text": "run2"
+  },
+  "tool_use_id": "087f0baf-ce8e-4485-84a5-6f947ffa5ed8",
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.11.19-f005e9d",
+  "workspace_roots": [
+    "C:\\work\\proj"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "<redacted>"
+}

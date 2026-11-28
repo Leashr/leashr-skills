@@ -1,0 +1,18 @@
+{
+  "conversation_id": "00000000-0000-0000-0000-000000000000",
+  "generation_id": "00000000-0000-0000-0000-000000000000",
+  "model": "default",
+  "tool_name": "Read",
+  "tool_input": {
+    "file_path": "C:\\work\\proj\\b.txt"
+  },
+  "tool_use_id": "call-78c33c35-cd41-4b7e-9d68-9a1e59db2fd8-3\nfc_2793c945-e3b2-47dd-90c3-d851654ea916_0",
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.11.19-f005e9d",
+  "workspace_roots": [
+    "C:\\work\\proj"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "<redacted>"
+}

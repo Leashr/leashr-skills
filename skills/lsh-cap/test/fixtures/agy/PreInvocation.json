@@ -1,0 +1,14 @@
+{
+  "artifactDirectoryPath": "<redacted>",
+  "conversationId": "d3a37bb1-c2cc-4edc-b5dd-9849934629ba",
+  "cwd": "C:\\work\\proj",
+  "hookEventName": "PreInvocation",
+  "initialNumSteps": 1,
+  "invocationNum": 0,
+  "lastUserInput": "Say hi, then run the shell command: echo hi",
+  "modelName": "gemini-3.8-flash-high",
+  "transcriptPath": "<redacted>",
+  "workspacePaths": [
+    "C:\\work\\proj"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "artifactDirectoryPath": "<redacted>",
+  "conversationId": "682ec0a3-0715-48b4-abd3-2abb3549a77e",
+  "cwd": "C:\\work\\proj",
+  "hookEventName": "PreToolUse",
+  "lastUserInput": "Run the shell command: echo ran > out.txt. Then say done.",
+  "modelName": "gemini-3.8-flash-high",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "CommandLine": "echo ran > out.txt",
+      "WaitMsBeforeAsync": 5000,
+      "toolSummary": "Write text to file"
+    },
+    "id": "call_13335094313161872603",
+    "name": "run_command"
+  },
+  "transcriptPath": "<redacted>",
+  "workspacePaths": [
+    "C:\\work\\proj"
+  ]
+}

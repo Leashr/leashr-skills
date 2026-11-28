@@ -1,0 +1,10 @@
+{
+  "session_id": "01a1ff59-caea-7ea1-9e5b-fc8e93a9bd4e",
+  "turn_id": "01a1ff59-cbfd-7fd1-a8a6-4791da68e269",
+  "transcript_path": "<redacted>",
+  "cwd": "C:\\work\\proj",
+  "hook_event_name": "UserPromptSubmit",
+  "model": "gpt-6-luna",
+  "permission_mode": "bypassPermissions",
+  "prompt": "Run the shell command: echo ran > out.txt. Then say done."
+}

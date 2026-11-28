@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-26T10:37:36.170Z",
+  "layout": "daily files",
+  "runs": 20,
+  "results": {
+    "1000": {
+      "file_mb": 0.42,
+      "cap.js guard (both caps set)": {
+        "n": 20,
+        "median_ms": 104.8,
+        "p95_ms": 355,
+        "min_ms": 95.1,
+        "first_run_ms": 120.9,
+        "exit": 0,
+        "tail": ""
+      },
+      "evaluate.js (rules, no journal read)": {
+        "n": 20,
+        "median_ms": 110.7,
+        "p95_ms": 140.2,
+        "min_ms": 94.1,
+        "first_run_ms": 110.9,
+        "exit": 0,
+        "tail": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecision"
+      },
+      "audit.js --summary": {
+        "n": 20,
+        "median_ms": 145.1,
+        "p95_ms": 473.1,
+        "min_ms": 105.2,
+        "first_run_ms": 136.1,
+        "exit": 0,
+        "tail": "Journal: C:/lshb/s/scale-1000/.mission/events (1541 events)\nEvents matched: 490\nBy type:\n    300  gu"
+      },
+      "audit.js --since 1h (listing, period)": {
+        "n": 20,
+        "median_ms": 113.9,
+        "p95_ms": 135.7,
+        "min_ms": 100.7,
+        "first_run_ms": 124,
+        "exit": 0,
+        "tail": "Journal: C:/lshb/s/scale-1000/.mission/events (1540 events)\ntime                  type            de"
+      },
+      "lsh-cost report.js": {
+        "n": 20,
+        "median_ms": 113.9,
+        "p95_ms": 146.8,
+        "min_ms": 95.8,
+        "first_run_ms": 128.6,
+        "exit": 0,
+        "tail": "Source: OpenTelemetry api_request events (cost as estimated by Claude Code, not a bill).\nRequests: 9"
+      }
+    },
+    "10000": {
+      "file_mb": 2.97,
+      "cap.js guard (both caps set)": {
+        "n": 20,
+        "median_ms": 107.2,
+        "p95_ms": 153.9,
+        "min_ms": 95.9,
+        "first_run_ms": 153.9,
+        "exit": 0,
+        "tail": ""
+      },
+      "evaluate.js (rules, no journal read)": {
+        "n": 20,
+        "median_ms": 89,
+        "p95_ms": 111.5,
+        "min_ms": 76.4,
+        "first_run_ms": 107.1,
+        "exit": 0,
+        "tail": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecision"
+      },
+      "audit.js --summary": {
+        "n": 20,
+        "median_ms": 152.2,
+        "p95_ms": 193.7,
+        "min_ms": 119.4,
+        "first_run_ms": 146.5,
+        "exit": 0,
+        "tail": "Journal: C:/lshb/s/scale-10000/.mission/events (10541 events)\nEvents matched: 3190\nBy type:\n   2100 "
+      },
+      "audit.js --since 1h (listing, period)": {
+        "n": 20,
+        "median_ms": 66.8,
+        "p95_ms": 82,
+        "min_ms": 57.7,
+        "first_run_ms": 77.8,
+        "exit": 0,
+        "tail": "Journal: C:/lshb/s/scale-10000/.mission/events (1540 events)\ntime                  type            d"
+      },
+      "lsh-cost report.js": {
+        "n": 20,
+        "median_ms": 100.9,
+        "p95_ms": 116,
+        "min_ms": 86.8,
+        "first_run_ms": 88.6,
+        "exit": 0,
+        "tail": "Source: OpenTelemetry api_request events (cost as estimated by Claude Code, not a bill).\nRequests: 6"
+      }
+    },
+    "100000": {
+      "file_mb": 28.5,
+      "cap.js guard (both caps set)": {
+        "n": 20,
+        "median_ms": 70.1,
+        "p95_ms": 363.2,
+        "min_ms": 65.9,
+        "first_run_ms": 363.2,
+        "exit": 0,
+        "tail": ""
+      },
+      "evaluate.js (rules, no journal read)": {
+        "n": 20,
+        "median_ms": 62.6,
+        "p95_ms": 71.4,
+        "min_ms": 57.9,
+        "first_run_ms": 61.4,
+        "exit": 0,
+        "tail": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecision"
+      },
+      "audit.js --summary": {
+        "n": 5,
+        "median_ms": 508.2,
+        "p95_ms": 532.6,
+        "min_ms": 502.3,
+        "first_run_ms": 502.3,
+        "exit": 0,
+        "tail": "Journal: C:/lshb/s/scale-100000/.mission/events (100541 events)\nEvents matched: 30190\nBy type:\n  201"
+      },
+      "audit.js --since 1h (listing, period)": {
+        "n": 5,
+        "median_ms": 59.1,
+        "p95_ms": 63.5,
+        "min_ms": 56.9,
+        "first_run_ms": 59.5,
+        "exit": 0,
+        "tail": "Journal: C:/lshb/s/scale-100000/.mission/events (1540 events)\ntime                  type            "
+      },
+      "lsh-cost report.js": {
+        "n": 5,
+        "median_ms": 400.8,
+        "p95_ms": 416.9,
+        "min_ms": 334.5,
+        "first_run_ms": 334.5,
+        "exit": 0,
+        "tail": "Source: OpenTelemetry api_request events (cost as estimated by Claude Code, not a bill).\nRequests: 6"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "turn_id": "01a1feea-9077-71d0-9644-fbf94e690a36",
+  "transcript_path": "<redacted>",
+  "cwd": "C:\\work\\proj",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "mcp__lshprobe__echo_text",
+  "tool_input": {
+    "text": "codex1"
+  },
+  "tool_use_id": "exec-93e3bd91-b3d9-4a44-b81c-9759e5242b3c"
+}

@@ -1,0 +1,18 @@
+{
+  "conversation_id": "00000000-0000-0000-0000-000000000000",
+  "generation_id": "00000000-0000-0000-0000-000000000000",
+  "model": "default",
+  "tool_name": "Delete",
+  "tool_input": {
+    "file_path": "C:\\work\\proj\\del.txt"
+  },
+  "tool_use_id": "call-9c27f5bf-0673-448a-afab-38dc14dff3cb-5\nfc_1914f0ba-fada-9d3d-9c96-8f6f909f6db8_0",
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.11.19-f005e9d",
+  "workspace_roots": [
+    "C:\\work\\proj"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": "<redacted>"
+}

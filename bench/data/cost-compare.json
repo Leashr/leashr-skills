@@ -1,0 +1,845 @@
+{
+  "date": "2026-11-26T10:34:44.867Z",
+  "rows": [
+    {
+      "run": "k1-1",
+      "session": "c8b608e7-811c-4a1e-aa76-7590481c5952",
+      "total_cost_usd": 0.00068616,
+      "lsh_cost": 0.00068616,
+      "ccusage": 0.00068616,
+      "claude_session_cost_replay": 0.034308,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03362,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k1-2",
+      "session": "f4c0c046-eafa-4b1b-b7b8-46578fc7665a",
+      "total_cost_usd": 0.0005256600000000001,
+      "lsh_cost": 0.00052566,
+      "ccusage": 0.0005256600000000001,
+      "claude_session_cost_replay": 0.026283,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": -1.084e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.02576,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k1-3",
+      "session": "1c922973-2e4e-4f53-b649-025d6409db92",
+      "total_cost_usd": 0.00071306,
+      "lsh_cost": 0.00071306,
+      "ccusage": 0.00071306,
+      "claude_session_cost_replay": 0.035653000000000004,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03494,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k1-4",
+      "session": "c7951666-3451-4d84-9b49-e977e5b60db8",
+      "total_cost_usd": 0.00088474,
+      "lsh_cost": 0.00088474,
+      "ccusage": 0.00088474,
+      "claude_session_cost_replay": 0.044237,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04335,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k1-5",
+      "session": "007b3379-24bf-4b32-8132-f5739ddde9ea",
+      "total_cost_usd": 0.00065116,
+      "lsh_cost": 0.00065116,
+      "ccusage": 0.00065116,
+      "claude_session_cost_replay": 0.032558,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03191,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k2-1",
+      "session": "f8b5df69-038f-4308-81a1-a40a3286ab22",
+      "total_cost_usd": 0.0017982699999999998,
+      "lsh_cost": 0.00179827,
+      "ccusage": 0.0017982699999999998,
+      "claude_session_cost_replay": 0.08991350000000001,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.08812,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k2-2",
+      "session": "44f2995d-bcdc-46d8-8c35-0cf2ac9fe635",
+      "total_cost_usd": 0.00091186,
+      "lsh_cost": 0.00091186,
+      "ccusage": 0.00091186,
+      "claude_session_cost_replay": 0.045593,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04468,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k2-3",
+      "session": "6de9c958-c06c-4340-9b90-46b7abc13726",
+      "total_cost_usd": 0.0009042599999999999,
+      "lsh_cost": 0.00090426,
+      "ccusage": 0.0009042599999999999,
+      "claude_session_cost_replay": 0.045213,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 1.084e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04431,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k2-4",
+      "session": "a532d321-f8c0-4c5c-af06-168f1e80d2fe",
+      "total_cost_usd": 0.00100496,
+      "lsh_cost": 0.00100496,
+      "ccusage": 0.00100496,
+      "claude_session_cost_replay": 0.050248,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04924,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k2-5",
+      "session": "52c8185b-9662-4a14-bdb2-fe0fe4011f79",
+      "total_cost_usd": 0.00092276,
+      "lsh_cost": 0.00092276,
+      "ccusage": 0.00092276,
+      "claude_session_cost_replay": 0.046138,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04522,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k3-1",
+      "session": "b1f51ace-d315-49a9-99e0-0cc704cf8c07",
+      "total_cost_usd": 0.00158204,
+      "lsh_cost": 0.00158204,
+      "ccusage": 0.0015820399999999998,
+      "claude_session_cost_replay": 0.07910199999999999,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": -2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.07752,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k3-2",
+      "session": "52c18011-d78e-455d-8b34-0a059a0c0eac",
+      "total_cost_usd": 0.00075,
+      "lsh_cost": 0.00075,
+      "ccusage": 0.00075,
+      "claude_session_cost_replay": 0.037500000000000006,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03675,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k3-3",
+      "session": "c237f35b-c783-4e3c-a1d3-7c8b360df24f",
+      "total_cost_usd": 0.00062834,
+      "lsh_cost": 0.00062834,
+      "ccusage": 0.00062834,
+      "claude_session_cost_replay": 0.031417,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03079,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k3-4",
+      "session": "d32d6432-4548-4672-a888-dc1f628d1f19",
+      "total_cost_usd": 0.00062334,
+      "lsh_cost": 0.00062334,
+      "ccusage": 0.00062334,
+      "claude_session_cost_replay": 0.031167,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03054,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k3-5",
+      "session": "b146a703-c055-48ff-879b-f7521d43e101",
+      "total_cost_usd": 0.00062534,
+      "lsh_cost": 0.00062534,
+      "ccusage": 0.00062534,
+      "claude_session_cost_replay": 0.031266999999999996,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.03064,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k4-1",
+      "session": "6ee71e9f-aafc-4a6e-bac7-8a997aed8253",
+      "total_cost_usd": 0.0043453450000000005,
+      "lsh_cost": 0.004345345,
+      "ccusage": 0.004345345,
+      "claude_session_cost_replay": 0.21726725,
+      "transcripts_fed": 2,
+      "gap_lsh": {
+        "abs": -8.674e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": -8.674e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.2129,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k4-2",
+      "session": "19855e8f-7588-4d33-8303-c7373744f0b2",
+      "total_cost_usd": 0.002063275,
+      "lsh_cost": 0.002063275,
+      "ccusage": 0.002063275,
+      "claude_session_cost_replay": 0.10316375,
+      "transcripts_fed": 2,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.1011,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k4-3",
+      "session": "0fb5938f-c878-47a7-842b-207f3b07bd23",
+      "total_cost_usd": 0.001660935,
+      "lsh_cost": 0.001660935,
+      "ccusage": 0.001660935,
+      "claude_session_cost_replay": 0.08304675,
+      "transcripts_fed": 2,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.08139,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k4-4",
+      "session": "29265adb-2d5b-48f1-a504-6bea3b40eda8",
+      "total_cost_usd": 0.00151739,
+      "lsh_cost": 0.00151739,
+      "ccusage": 0.00151739,
+      "claude_session_cost_replay": 0.0758695,
+      "transcripts_fed": 2,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.07435,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k4-5",
+      "session": "0668dfb4-8d08-4888-94bd-e145409cd7ec",
+      "total_cost_usd": 0.00151496,
+      "lsh_cost": 0.00151496,
+      "ccusage": 0.00151496,
+      "claude_session_cost_replay": 0.075748,
+      "transcripts_fed": 2,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.07423,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k5-1",
+      "session": "9eedd841-eb36-4ecf-bf7a-093998d650bf",
+      "total_cost_usd": 0.0015933,
+      "lsh_cost": 0.0015933,
+      "ccusage": 0.0015933,
+      "claude_session_cost_replay": 0.079665,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.07807,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k5-2",
+      "session": "e522bd81-3bff-46cd-925b-463b0b7b6f4b",
+      "total_cost_usd": 0.00060382,
+      "lsh_cost": 0.00060382,
+      "ccusage": 0.00060382,
+      "claude_session_cost_replay": 0.030191000000000003,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.02959,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k5-3",
+      "session": "d33bbd7b-756b-4b3e-a709-29b0989881a8",
+      "total_cost_usd": 0.0012502499999999998,
+      "lsh_cost": 0.00125025,
+      "ccusage": 0.00125025,
+      "claude_session_cost_replay": 0.06251250000000001,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.06126,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k5-4",
+      "session": "0a8881c9-d3cb-466e-8d75-99ecd842aeef",
+      "total_cost_usd": 0.00124402,
+      "lsh_cost": 0.00124402,
+      "ccusage": 0.0012440199999999998,
+      "claude_session_cost_replay": 0.062201,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": -2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.06096,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k5-5",
+      "session": "0b673772-7cfd-4468-ba40-5ba63cca5496",
+      "total_cost_usd": 0.00141043,
+      "lsh_cost": 0.00141043,
+      "ccusage": 0.00141043,
+      "claude_session_cost_replay": 0.0705215,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.06911,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k6-1",
+      "session": "49c87f84-1734-42b1-a0b1-28d46ba8cf6f",
+      "total_cost_usd": 0.0021484900000000003,
+      "lsh_cost": 0.00214849,
+      "ccusage": 0.00214849,
+      "claude_session_cost_replay": 0.1074245,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": -4.337e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": -4.337e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.1053,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k6-2",
+      "session": "b9786b00-da9f-4852-ae40-6572a4adffdc",
+      "total_cost_usd": 0.00121789,
+      "lsh_cost": 0.00121789,
+      "ccusage": 0.00121789,
+      "claude_session_cost_replay": 0.0608945,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.05968,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k6-3",
+      "session": "afef990e-5d95-47a8-9e09-e6a2f0fb5fee",
+      "total_cost_usd": 0.00122518,
+      "lsh_cost": 0.00122518,
+      "ccusage": 0.0012251800000000002,
+      "claude_session_cost_replay": 0.061259,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.06003,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k6-4",
+      "session": "134b83dd-531c-458a-9bb9-205e073b1cd2",
+      "total_cost_usd": 0.00125619,
+      "lsh_cost": 0.00125619,
+      "ccusage": 0.00125619,
+      "claude_session_cost_replay": 0.0628095,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.06155,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "k6-5",
+      "session": "d6a97453-e3ac-4eaa-be89-a2f9ae65cad8",
+      "total_cost_usd": 0.00120268,
+      "lsh_cost": 0.00120268,
+      "ccusage": 0.0012026800000000002,
+      "claude_session_cost_replay": 0.060134,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.05893,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q3-1",
+      "session": "91a24c62-3650-47da-b2c9-fd8d517b9a0a",
+      "total_cost_usd": 0.00177933,
+      "lsh_cost": 0.00177933,
+      "ccusage": 0.00177933,
+      "claude_session_cost_replay": 0.0889665,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.08719,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q3-2",
+      "session": "75ca426d-5ea1-45fd-8d15-f0bb8cda4344",
+      "total_cost_usd": 0.00086838,
+      "lsh_cost": 0.00086838,
+      "ccusage": 0.00086838,
+      "claude_session_cost_replay": 0.043419,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04255,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q3-3",
+      "session": "111dfb75-3275-4f8d-b066-208439135a52",
+      "total_cost_usd": 0.00094678,
+      "lsh_cost": 0.00094678,
+      "ccusage": 0.0009467799999999999,
+      "claude_session_cost_replay": 0.047339000000000006,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": -1.084e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04639,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q3-4",
+      "session": "22030b5f-985c-447f-a422-5e9ce2ba865d",
+      "total_cost_usd": 0.0009002799999999999,
+      "lsh_cost": 0.00090028,
+      "ccusage": 0.00090028,
+      "claude_session_cost_replay": 0.045014,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 1.084e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 1.084e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04411,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q3-5",
+      "session": "04f06c9a-4cd0-4004-a733-a9a7ddb27658",
+      "total_cost_usd": 0.0009486799999999999,
+      "lsh_cost": 0.00094868,
+      "ccusage": 0.0009486799999999999,
+      "claude_session_cost_replay": 0.047434,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 1.084e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04649,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q4-1",
+      "session": "b57f0fca-d615-4ac9-84a1-7ded675aded5",
+      "total_cost_usd": 0.0017855500000000001,
+      "lsh_cost": 0.00178555,
+      "ccusage": 0.00178555,
+      "claude_session_cost_replay": 0.0892775,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": -2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": -2.168e-19,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.08749,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q4-2",
+      "session": "7accbc0b-907c-407b-b3e6-a5df7fa37947",
+      "total_cost_usd": 0.00096842,
+      "lsh_cost": 0.00096842,
+      "ccusage": 0.00096842,
+      "claude_session_cost_replay": 0.048421,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04745,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q4-3",
+      "session": "dc614cfe-ff22-46ba-b36d-0f69d176c343",
+      "total_cost_usd": 0.00082492,
+      "lsh_cost": 0.00082492,
+      "ccusage": 0.00082492,
+      "claude_session_cost_replay": 0.041246,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04042,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q4-4",
+      "session": "d4e03c3f-f38e-4d54-aef6-923dd5f753d6",
+      "total_cost_usd": 0.00086492,
+      "lsh_cost": 0.00086492,
+      "ccusage": 0.00086492,
+      "claude_session_cost_replay": 0.043246,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04238,
+        "rel_pct": 4900
+      }
+    },
+    {
+      "run": "q4-5",
+      "session": "20773acd-cd43-4bcc-bc9d-5dddcce55c5e",
+      "total_cost_usd": 0.00082112,
+      "lsh_cost": 0.00082112,
+      "ccusage": 0.00082112,
+      "claude_session_cost_replay": 0.041056,
+      "transcripts_fed": 1,
+      "gap_lsh": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_ccusage": {
+        "abs": 0,
+        "rel_pct": 0
+      },
+      "gap_csc": {
+        "abs": 0.04023,
+        "rel_pct": 4900
+      }
+    }
+  ]
+}

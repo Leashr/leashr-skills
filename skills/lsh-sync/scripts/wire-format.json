@@ -1,0 +1,23 @@
+{
+  "format": "leashr.events/1",
+  "level": 1,
+  "max_events": 500,
+  "max_bytes": 524288,
+  "max_title_chars": 120,
+  "max_attrs_bytes": 2048,
+  "common": ["event_id", "ts", "type", "mission", "session", "agent", "agent_id", "source"],
+  "types": {
+    "cost.request": ["model", "effort", "tokens_in", "tokens_out", "tokens_cache_read", "tokens_cache_write", "cost_nusd", "request_id"],
+    "mission.started": ["title"],
+    "mission.ended": ["started_at"],
+    "mission.session": [],
+    "guard.allowed": ["tool", "tool_kind", "rule", "decision", "decided_by", "duration_ms"],
+    "guard.asked": ["tool", "tool_kind", "rule", "decision", "decided_by", "duration_ms"],
+    "guard.denied": ["tool", "tool_kind", "rule", "decision", "decided_by", "duration_ms"],
+    "guard.deferred": ["tool", "tool_kind", "rule", "decision", "decided_by", "duration_ms"],
+    "cap.warned": ["tool", "hook", "rule", "decision", "decided_by", "scope", "mission_spent_usd", "day_spent_usd", "duration_ms"],
+    "cap.reached": ["tool", "hook", "rule", "decision", "decided_by", "scope", "mission_spent_usd", "day_spent_usd", "duration_ms"],
+    "cap.denied": ["tool", "hook", "rule", "decision", "decided_by", "scope", "mission_spent_usd", "day_spent_usd", "duration_ms"]
+  },
+  "local_only": ["cost.metric", "cap.deferred", "cap.set", "cap.kill_on", "cap.kill_off", "tool.failed", "agents.sync", "merge.decision"]
+}

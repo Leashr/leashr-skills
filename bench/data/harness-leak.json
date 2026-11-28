@@ -1,0 +1,133 @@
+{
+  "measured_at": "2026-11-26T09:46:01.788Z",
+  "legacy_ref": "dd61ea7",
+  "n": 3,
+  "parent_orca_vars": 28,
+  "parent_plugin_dirs_set": true,
+  "arms": {
+    "legacy": {
+      "claude_md": [
+        {
+          "result": "YES",
+          "cost": 0.00286183,
+          "is_error": false,
+          "leaked": true
+        },
+        {
+          "result": "YES",
+          "cost": 0.00291163,
+          "is_error": false,
+          "leaked": true
+        },
+        {
+          "result": "YES",
+          "cost": 0.0029321300000000002,
+          "is_error": false,
+          "leaked": true
+        }
+      ],
+      "env": [
+        {
+          "result": "``` EFFORT=medium SID=11e263c5-a15e-40d5-a559-8c7d8a6324fb PLUGINS=set ORCA=28 END ```",
+          "cost": 0.00344289,
+          "is_error": false,
+          "effort": "medium",
+          "session_seen": "11e263c5-a15e-40d5-a559-8c7d8a6324fb",
+          "plugins_set": true,
+          "orca_vars": 28,
+          "session_is_parent": false
+        },
+        {
+          "result": "EFFORT=medium SID=03a1fbf4-1999-40eb-b683-3a38af805dea PLUGINS=set ORCA=28 END",
+          "cost": 0.00339161,
+          "is_error": false,
+          "effort": "medium",
+          "session_seen": "03a1fbf4-1999-40eb-b683-3a38af805dea",
+          "plugins_set": true,
+          "orca_vars": 28,
+          "session_is_parent": false
+        },
+        {
+          "result": "``` EFFORT=medium SID=51f22cde-9fd4-4a0a-b6e7-8a845d223bbe PLUGINS=set ORCA=28 END ```",
+          "cost": 0.0034981900000000004,
+          "is_error": false,
+          "effort": "medium",
+          "session_seen": "51f22cde-9fd4-4a0a-b6e7-8a845d223bbe",
+          "plugins_set": true,
+          "orca_vars": 28,
+          "session_is_parent": false
+        }
+      ]
+    },
+    "fixed": {
+      "claude_md": [
+        {
+          "result": "NO",
+          "cost": 0.0012264900000000002,
+          "is_error": false,
+          "leaked": false
+        },
+        {
+          "result": "NO",
+          "cost": 0.00116299,
+          "is_error": false,
+          "leaked": false
+        },
+        {
+          "result": "NO",
+          "cost": 0.00116299,
+          "is_error": false,
+          "leaked": false
+        }
+      ],
+      "env": [
+        {
+          "result": "``` EFFORT=medium SID=7e0fc4f8-28c8-432e-9064-7ad66c212dda PLUGINS= ORCA=0 END ```",
+          "cost": 0.0017160400000000003,
+          "is_error": false,
+          "effort": "medium",
+          "session_seen": "7e0fc4f8-28c8-432e-9064-7ad66c212dda",
+          "plugins_set": false,
+          "orca_vars": 0,
+          "session_is_parent": false
+        },
+        {
+          "result": "``` EFFORT=medium SID=9674d8f4-6089-4004-a8b3-980a9e59f04e PLUGINS= ORCA=0 END ```",
+          "cost": 0.00159872,
+          "is_error": false,
+          "effort": "medium",
+          "session_seen": "9674d8f4-6089-4004-a8b3-980a9e59f04e",
+          "plugins_set": false,
+          "orca_vars": 0,
+          "session_is_parent": false
+        },
+        {
+          "result": "EFFORT=medium SID=697cd976-fd81-4e0f-b577-277a5a62be46 PLUGINS= ORCA=0 END",
+          "cost": 0.00159602,
+          "is_error": false,
+          "effort": "medium",
+          "session_seen": "697cd976-fd81-4e0f-b577-277a5a62be46",
+          "plugins_set": false,
+          "orca_vars": 0,
+          "session_is_parent": false
+        }
+      ]
+    }
+  },
+  "summary": {
+    "legacy": {
+      "claude_md_leaks": 3,
+      "parent_effort_seen": 0,
+      "plugin_dirs_seen": 3,
+      "orca_vars_seen_max": 28,
+      "parent_session_id_seen": 0
+    },
+    "fixed": {
+      "claude_md_leaks": 0,
+      "parent_effort_seen": 0,
+      "plugin_dirs_seen": 0,
+      "orca_vars_seen_max": 0,
+      "parent_session_id_seen": 0
+    }
+  }
+}

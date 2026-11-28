@@ -1,0 +1,22 @@
+# gitleaks configuration of the public repository: default rules, one known false positive, one Leashr rule.
+# Each exception is limited to one rule and one file.
+
+[extend]
+useDefault = true
+
+# Fake secrets (sk_live_..., sk_test_..., curl -u admin:hunter2) used to test that the audit log masks them.
+# The path is not anchored at the start: `gitleaks git` reports it relative, `gitleaks dir` absolute.
+[[allowlists]]
+description = "lsh-cap: fixtures of the masking test"
+targetRules = ["curl-auth-user", "curl-auth-header", "stripe-access-token", "generic-api-key"]
+paths = ['''(^|/)skills/lsh-cap/test/cap\.test\.js$''']
+
+# Ingestion token of the hosted Leashr dashboard: lsh_ + 32 bytes in base64url (43 characters).
+# Exact shape and minimum entropy: the lsh_rules_... identifiers of this repository are not tokens.
+[[rules]]
+id = "leashr-ingest-token"
+description = "Leashr ingestion token"
+regex = '''\b(lsh_[A-Za-z0-9_-]{43})(?:[^A-Za-z0-9_-]|$)'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["lsh_"]

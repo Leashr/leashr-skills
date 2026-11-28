@@ -1,0 +1,24 @@
+{
+  "artifactDirectoryPath": "<redacted>",
+  "conversationId": "00000000-0000-0000-0000-000000000000",
+  "cwd": "C:\\work\\proj",
+  "hookEventName": "PreToolUse",
+  "lastUserInput": "Call the MCP tool echo_text of server lshprobe once with text 'deny-1'. Do not retry. Answer in one line.",
+  "modelName": "gemini-3.8-flash-high",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "Arguments": {
+        "text": "deny-1"
+      },
+      "ServerName": "lshprobe",
+      "ToolName": "echo_text"
+    },
+    "id": "call_1430666722580996926",
+    "name": "call_mcp_tool"
+  },
+  "transcriptPath": "<redacted>",
+  "workspacePaths": [
+    "C:\\work\\proj"
+  ]
+}

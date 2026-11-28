@@ -1,0 +1,21 @@
+{
+  "conversation_id": "9edd0eef-034b-4806-8931-a2f8cb2b01b2",
+  "generation_id": "9edd0eef-034b-4806-8931-a2f8cb2b01b2",
+  "model": "default",
+  "tool_name": "Shell",
+  "tool_input": {
+    "command": "echo ran > out.txt",
+    "cwd": "",
+    "timeout": 30000
+  },
+  "tool_use_id": "9b90f409-fe4b-42ec-84c8-a68025c1f640",
+  "cwd": "",
+  "session_id": "9edd0eef-034b-4806-8931-a2f8cb2b01b2",
+  "hook_event_name": "preToolUse",
+  "cursor_version": "2026.11.19-f005e9d",
+  "workspace_roots": [
+    "C:\\work\\proj"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": null
+}

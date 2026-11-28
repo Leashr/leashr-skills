@@ -1,0 +1,20 @@
+{
+  "artifactDirectoryPath": "<redacted>",
+  "conversationId": "00000000-0000-0000-0000-000000000000",
+  "cwd": "C:\\work\\proj",
+  "hookEventName": "PreToolUse",
+  "lastUserInput": "Do exactly these steps with tools: 1) read file a.txt 2) create file b.txt containing 'x' 3) edit b.txt replacing x with y 4) run shell command: echo hi 5) delete the file del.txt with rm 6) list the directory 7) search the text 'hello' in files. Then say done.",
+  "modelName": "gemini-3.8-flash-low",
+  "stepIdx": 2,
+  "toolCall": {
+    "args": {
+      "Path": "C:\\work\\proj\\a.txt"
+    },
+    "id": "call_6902619287879833379",
+    "name": "read_file"
+  },
+  "transcriptPath": "<redacted>",
+  "workspacePaths": [
+    "C:\\work\\proj"
+  ]
+}

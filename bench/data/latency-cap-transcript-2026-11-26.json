@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-26T11:29:34.863Z",
+  "command": "git status",
+  "transcript": false,
+  "results": {
+    "node -e 0": {
+      "n": 50,
+      "median_ms": 39,
+      "p95_ms": 44,
+      "min_ms": 37.5
+    },
+    "cap guard, no transcript": {
+      "n": 50,
+      "median_ms": 55.3,
+      "p95_ms": 60.6,
+      "min_ms": 53.2
+    },
+    "cap guard, 1.25 MB transcript": {
+      "n": 50,
+      "median_ms": 57.5,
+      "p95_ms": 63.9,
+      "min_ms": 55.1
+    }
+  }
+}

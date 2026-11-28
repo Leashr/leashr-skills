@@ -1,0 +1,11 @@
+lsh-agents ℹ tests 34 ℹ pass 34 ℹ fail 0 
+lsh-audit ℹ tests 18 ℹ pass 18 ℹ fail 0 
+lsh-cap ℹ tests 82 ℹ pass 82 ℹ fail 0 
+lsh-cost ℹ tests 14 ℹ pass 14 ℹ fail 0 
+lsh-custom ℹ tests 26 ℹ pass 26 ℹ fail 0 
+lsh-init ℹ tests 37 ℹ pass 37 ℹ fail 0 
+lsh-learn ℹ tests 12 ℹ pass 12 ℹ fail 0 
+lsh-mission ℹ tests 24 ℹ pass 24 ℹ fail 0 
+lsh-quota ℹ tests 6 ℹ pass 6 ℹ fail 0 
+lsh-rules ℹ tests 155 ℹ pass 155 ℹ fail 0 
+lsh-sync ℹ tests 23 ℹ pass 23 ℹ fail 0 

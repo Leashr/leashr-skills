@@ -1,0 +1,32 @@
+{
+  "claude-safety-guard, corrupt TOML, dangerous": {
+    "code": 0,
+    "out": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"[fs-rm-rf-home-var] Recurs",
+    "err": "claude-safety-guard: failed to parse C:\\lshb\\s\\bad.toml: Invalid value (at line 1, column 8); using defaults.\r\n"
+  },
+  "lsh-rules, corrupt rules.json, dangerous": {
+    "code": 2,
+    "out": "",
+    "err": "Leashr blocked this Bash call (rule rules_error): Rules unavailable, failing closed: rules file is not valid JSON: Expected property name or '}' in JSON at posi"
+  },
+  "guard-pack, invalid HOOK_SAFETY_LEVEL, dangerous": {
+    "code": 0,
+    "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"🚨 [rm-home] rm targeting home d",
+    "err": ""
+  },
+  "claude-safety-guard, corrupt TOML, benign": {
+    "code": 0,
+    "out": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow\", \"permissionDecisionReason\": \"\"}, \"reason\": \"\"}\r\n",
+    "err": "claude-safety-guard: failed to parse C:\\lshb\\s\\bad.toml: Invalid value (at line 1, column 8); using defaults.\r\n"
+  },
+  "lsh-rules, corrupt rules.json, benign": {
+    "code": 2,
+    "out": "",
+    "err": "Leashr blocked this Bash call (rule rules_error): Rules unavailable, failing closed: rules file is not valid JSON: Expected property name or '}' in JSON at posi"
+  },
+  "guard-pack, invalid HOOK_SAFETY_LEVEL, benign": {
+    "code": 0,
+    "out": "{}\n",
+    "err": ""
+  }
+}

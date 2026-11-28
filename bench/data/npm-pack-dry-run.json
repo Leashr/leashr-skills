@@ -1,0 +1,356 @@
+[
+  {
+    "id": "leashr@0.1.0",
+    "name": "leashr",
+    "version": "0.1.0",
+    "size": 228807,
+    "unpackedSize": 975674,
+    "shasum": "d940c517c529549123e52235089eb1a4487ee0cc",
+    "integrity": "sha512-xrANsgfYBqi5lLPTw+8c42JUOiuYZ+F0XDp81TT6lCt+okpmCBfwdu2ij4wRsQl/KWi+BrZaFIlasC0gx3a+rA==",
+    "filename": "leashr-0.1.0.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 11560,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 12120,
+        "mode": 420
+      },
+      {
+        "path": "bin/leashr.js",
+        "size": 2373,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1100,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-advisor/scripts/advisor.js",
+        "size": 37530,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-advisor/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-advisor/SKILL.md",
+        "size": 6124,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-agents/scripts/agents.js",
+        "size": 28722,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-agents/scripts/default-agents.json",
+        "size": 3031,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-agents/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-agents/SKILL.md",
+        "size": 10000,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-audit/scripts/audit.js",
+        "size": 15623,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-audit/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-audit/SKILL.md",
+        "size": 4848,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cap/scripts/cap.js",
+        "size": 59618,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cap/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cap/SKILL.md",
+        "size": 15530,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-context/scripts/context.js",
+        "size": 37793,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-context/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-context/SKILL.md",
+        "size": 8022,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cost/scripts/collector.js",
+        "size": 9903,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cost/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cost/scripts/report.js",
+        "size": 13601,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-cost/SKILL.md",
+        "size": 5438,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/scripts/check.js",
+        "size": 2408,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/scripts/compat.js",
+        "size": 7259,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/scripts/compat.json",
+        "size": 120,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/scripts/init.js",
+        "size": 23902,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/scripts/runtime-hashes.json",
+        "size": 3985,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/scripts/uninstall.js",
+        "size": 10739,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-init/SKILL.md",
+        "size": 12840,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-learn/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-learn/scripts/learn.js",
+        "size": 18247,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-learn/SKILL.md",
+        "size": 4605,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-mission/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-mission/scripts/mission.js",
+        "size": 10645,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-mission/SKILL.md",
+        "size": 6428,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-pr/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-pr/scripts/pr.js",
+        "size": 10534,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-pr/SKILL.md",
+        "size": 2966,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-prd/scripts/prd.js",
+        "size": 12263,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-prd/SKILL.md",
+        "size": 3523,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-prove/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-prove/scripts/prove.js",
+        "size": 9585,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-prove/SKILL.md",
+        "size": 3059,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-quota/scripts/quota.js",
+        "size": 9401,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-quota/SKILL.md",
+        "size": 2651,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-review/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-review/scripts/review.js",
+        "size": 19250,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-review/SKILL.md",
+        "size": 3547,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/scripts/cases.json",
+        "size": 102843,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/scripts/default-rules-history.json",
+        "size": 6736,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/scripts/default-rules.json",
+        "size": 25872,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/scripts/evaluate.js",
+        "size": 53453,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/scripts/rules.js",
+        "size": 12867,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-rules/SKILL.md",
+        "size": 34041,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-ship/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-ship/scripts/ship.js",
+        "size": 19302,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-ship/SKILL.md",
+        "size": 5309,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-status/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-status/scripts/status.js",
+        "size": 15034,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-status/SKILL.md",
+        "size": 3411,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-sync/scripts/events.js",
+        "size": 13887,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-sync/scripts/privacy.js",
+        "size": 2417,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-sync/scripts/sync.js",
+        "size": 19100,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-sync/scripts/wire-format.json",
+        "size": 1420,
+        "mode": 420
+      },
+      {
+        "path": "skills/lsh-sync/SKILL.md",
+        "size": 4671,
+        "mode": 420
+      }
+    ],
+    "entryCount": 68,
+    "bundled": []
+  }
+]

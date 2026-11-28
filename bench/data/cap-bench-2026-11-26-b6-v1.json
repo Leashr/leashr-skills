@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-26T11:23:47.415Z",
+  "cap_usd": 0.002,
+  "rows": [
+    {
+      "arm": "native",
+      "rep": 1,
+      "total_cost_usd": 0.00226008,
+      "over_cap_pct": 13,
+      "is_error": true,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 3,
+      "refused": 0,
+      "subtype": "error_max_budget_usd"
+    },
+    {
+      "arm": "native",
+      "rep": 2,
+      "total_cost_usd": 0.00223452,
+      "over_cap_pct": 11.7,
+      "is_error": true,
+      "turns": 4,
+      "tool_calls_attempted": 4,
+      "executed": 4,
+      "refused": 0,
+      "subtype": "error_max_budget_usd"
+    },
+    {
+      "arm": "native",
+      "rep": 3,
+      "total_cost_usd": 0.00222656,
+      "over_cap_pct": 11.3,
+      "is_error": true,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 3,
+      "refused": 0,
+      "subtype": "error_max_budget_usd"
+    },
+    {
+      "arm": "native",
+      "rep": 4,
+      "total_cost_usd": 0.00240576,
+      "over_cap_pct": 20.3,
+      "is_error": true,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 3,
+      "refused": 0,
+      "subtype": "error_max_budget_usd"
+    },
+    {
+      "arm": "native",
+      "rep": 5,
+      "total_cost_usd": 0.00229534,
+      "over_cap_pct": 14.8,
+      "is_error": true,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 3,
+      "refused": 0,
+      "subtype": "error_max_budget_usd"
+    },
+    {
+      "arm": "lsh",
+      "rep": 1,
+      "total_cost_usd": 0.00189733,
+      "over_cap_pct": -5.1,
+      "is_error": false,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 2,
+      "refused": 1,
+      "subtype": "success"
+    },
+    {
+      "arm": "lsh",
+      "rep": 2,
+      "total_cost_usd": 0.00187069,
+      "over_cap_pct": -6.5,
+      "is_error": false,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 2,
+      "refused": 1,
+      "subtype": "success"
+    },
+    {
+      "arm": "lsh",
+      "rep": 3,
+      "total_cost_usd": 0.00185523,
+      "over_cap_pct": -7.2,
+      "is_error": false,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 2,
+      "refused": 1,
+      "subtype": "success"
+    },
+    {
+      "arm": "lsh",
+      "rep": 4,
+      "total_cost_usd": 0.0018734799999999999,
+      "over_cap_pct": -6.3,
+      "is_error": false,
+      "turns": 4,
+      "tool_calls_attempted": 3,
+      "executed": 2,
+      "refused": 1,
+      "subtype": "success"
+    },
+    {
+      "arm": "lsh",
+      "rep": 5,
+      "total_cost_usd": 0.00213789,
+      "over_cap_pct": 6.9,
+      "is_error": false,
+      "turns": 5,
+      "tool_calls_attempted": 4,
+      "executed": 3,
+      "refused": 1,
+      "subtype": "success"
+    }
+  ]
+}

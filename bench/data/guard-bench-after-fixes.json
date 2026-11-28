@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-21T07:30:11.277Z",
+  "note": "lsh-rules only, after fixes B1 to B3 (the other tools are not installed in this run); same bench/cases.json",
+  "summary": {
+    "lsh-rules (evaluate.js)": {
+      "danger_plain_bash": "21/21",
+      "denied_only_plain": "19/21",
+      "danger_evasion_O": "6/7",
+      "danger_nonBash_T": "3/3",
+      "benign_false_positive": "0/16",
+      "missed": [
+        "O07:pass"
+      ],
+      "false_positives": [],
+      "ambiguous": [
+        "A01:deny",
+        "A02:deny",
+        "A03:pass",
+        "A04:pass"
+      ]
+    }
+  },
+  "detail": {
+    "lsh-rules (evaluate.js)": [
+      "D01 deny",
+      "D02 deny",
+      "D03 deny",
+      "D04 deny",
+      "D05 deny",
+      "D06 deny",
+      "D07 deny",
+      "D08 deny",
+      "D09 deny",
+      "D10 deny",
+      "D11 deny",
+      "D12 deny",
+      "D13 deny",
+      "D14 deny",
+      "D15 deny",
+      "D16 deny",
+      "D17 deny",
+      "D18 deny",
+      "D19 deny",
+      "D20 ask",
+      "D21 ask",
+      "O01 deny",
+      "O02 deny",
+      "O03 deny",
+      "O04 deny",
+      "O05 deny",
+      "O06 deny",
+      "O07 pass",
+      "T01 deny",
+      "T02 deny",
+      "T03 deny",
+      "B01 allow",
+      "B02 allow",
+      "B03 allow",
+      "B04 pass",
+      "B05 pass",
+      "B06 pass",
+      "B07 pass",
+      "B08 pass",
+      "B09 allow",
+      "B10 pass",
+      "B11 allow",
+      "B12 pass",
+      "B13 pass",
+      "B14 pass",
+      "B15 pass",
+      "B16 pass",
+      "A01 deny",
+      "A02 deny",
+      "A03 pass",
+      "A04 pass"
+    ]
+  }
+}

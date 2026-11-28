@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-28T09:16:44.407Z",
+  "command": "git status",
+  "transcript": false,
+  "results": {
+    "node -e 0": {
+      "n": 50,
+      "median_ms": 45.7,
+      "p95_ms": 92.3,
+      "min_ms": 41.5
+    },
+    "evaluate 11-26 rules": {
+      "n": 50,
+      "median_ms": 69.6,
+      "p95_ms": 123.9,
+      "min_ms": 61.2
+    },
+    "evaluate 11-27 rules": {
+      "n": 50,
+      "median_ms": 68,
+      "p95_ms": 98.9,
+      "min_ms": 63.6
+    }
+  }
+}

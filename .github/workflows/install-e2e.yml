@@ -1,0 +1,29 @@
+# Test d'installation de bout en bout (#81), à la demande seulement (minutes Actions limitées).
+# Lancer : Actions > install-e2e > Run workflow. À brancher sur la publication d'une release
+# (`workflow_call` depuis release.yml, avant `npm publish`) quand Thomas aura décidé.
+# Les trois systèmes sont déclarés mais macOS et Linux restent « non prouvés » tant qu'aucune exécution n'a eu lieu.
+name: install-e2e
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Pack, install, init, refus du hook, désinstallation
+        run: node scripts/install-e2e.js

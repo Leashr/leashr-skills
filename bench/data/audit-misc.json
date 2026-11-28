@@ -1,0 +1,78 @@
+{
+  "coverage": {
+    "calls": 51,
+    "lsh_rules_events": 51,
+    "lsh_rules_fields": [
+      "ts",
+      "mission",
+      "slug",
+      "type",
+      "model",
+      "effort",
+      "tier",
+      "tokens_in",
+      "tokens_out",
+      "cost_usd_est",
+      "source",
+      "attribution",
+      "session",
+      "agent",
+      "agent_id",
+      "tool_use_id",
+      "tool",
+      "tool_kind",
+      "target",
+      "rule",
+      "decision",
+      "decided_by",
+      "reason",
+      "duration_ms"
+    ],
+    "guard_pack_events": 28,
+    "guard_pack_fields": [
+      "ts",
+      "hook",
+      "level",
+      "guard",
+      "id",
+      "priority",
+      "decision",
+      "tool",
+      "session_id",
+      "cwd"
+    ],
+    "guard_pack_logged_ids": [
+      "rm-root",
+      "rm-home",
+      "rm-home-var",
+      "rm-parent",
+      "git-force-main"
+    ],
+    "guard_pack_dir_created_under_home": true
+  },
+  "masking": {
+    "guard_pack_decision": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissio",
+    "lsh_rules_journal_contains_secret": false,
+    "guard_pack_journal_contains_secret": false,
+    "guard_pack_journal_nonempty": true
+  },
+  "write_failure": {
+    "lsh_rules_benign_ls": {
+      "code": 2,
+      "err": "Leashr blocked this Bash call (rule audit_error): Audit log not writable, failing closed: EISDIR: illegal operation on a directory"
+    },
+    "guard_pack_danger_with_unwritable_log": {
+      "code": 0,
+      "out": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionR"
+    }
+  },
+  "learn": {
+    "three_distinct_failures": "Loops found: 0 failing, 0 retried after a refusal.",
+    "three_identical_failures": "Loops found: 1 failing, 0 retried after a refusal.",
+    "record_latency_ms": {
+      "n": 30,
+      "median": 55.2,
+      "p95": 62.8
+    }
+  }
+}

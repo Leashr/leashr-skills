@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-26",
+  "claude_code": "2.1.310",
+  "model": "claude-haiku-5-5",
+  "probe": "bench/scripts/stop-continue-probe.js (PreToolUse on Bash: first call passes, second gets continue:false + deny)",
+  "prompt": "Run these Bash commands, strictly one Bash call per turn, in this order: echo one > one.txt; echo two > two.txt; echo three > three.txt. Then say done.",
+  "hook_calls": [
+    "1 echo one > one.txt",
+    "2 echo two > two.txt"
+  ],
+  "files_created": [
+    "one.txt"
+  ],
+  "run": {
+    "subtype": "success",
+    "terminal_reason": "hook_stopped",
+    "num_turns": 3,
+    "total_cost_usd": 0.00144881,
+    "is_error": false,
+    "stop_reason": "tool_use"
+  }
+}

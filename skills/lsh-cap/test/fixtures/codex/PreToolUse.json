@@ -1,0 +1,14 @@
+{
+  "session_id": "01a1ff59-9104-7f63-beee-5a2d599825d1",
+  "turn_id": "01a1ff59-9267-7142-bb80-699c979caa28",
+  "transcript_path": "<redacted>",
+  "cwd": "C:\\work\\proj",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6-luna",
+  "permission_mode": "bypassPermissions",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "echo ran > out.txt"
+  },
+  "tool_use_id": "exec-84267515-50c5-44c1-be2e-89c16d34d363"
+}

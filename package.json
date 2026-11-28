@@ -1,0 +1,49 @@
+{
+  "name": "leashr",
+  "version": "0.1.0",
+  "description": "Governance for coding agents: permission rules, spending caps, cost per mission and audit log, as plain Node skills.",
+  "license": "Apache-2.0",
+  "author": "Thomas Devulder",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leashr/leashr-skills.git"
+  },
+  "bin": {
+    "leashr": "bin/leashr.js"
+  },
+  "files": [
+    "bin/",
+    "skills/lsh-advisor/",
+    "skills/lsh-agents/",
+    "skills/lsh-audit/",
+    "skills/lsh-cap/",
+    "skills/lsh-context/",
+    "skills/lsh-cost/",
+    "skills/lsh-init/",
+    "skills/lsh-learn/",
+    "skills/lsh-mission/",
+    "skills/lsh-pr/",
+    "skills/lsh-prd/",
+    "skills/lsh-prove/",
+    "skills/lsh-quota/",
+    "skills/lsh-review/",
+    "skills/lsh-rules/",
+    "skills/lsh-ship/",
+    "skills/lsh-status/",
+    "skills/lsh-sync/",
+    "!skills/lsh-rules/tools/",
+    "!skills/**/test/",
+    "!skills/**/*.test.js"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "bugs": {
+    "url": "https://github.com/leashr/leashr-skills/issues"
+  },
+  "homepage": "https://github.com/leashr/leashr-skills#readme"
+}

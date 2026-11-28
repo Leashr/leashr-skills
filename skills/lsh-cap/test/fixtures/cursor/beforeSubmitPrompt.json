@@ -1,0 +1,15 @@
+{
+  "conversation_id": "52f6f886-77c6-408e-b460-ca298b230220",
+  "generation_id": "e3d65e6c-1853-4136-93c6-8d2dda6ebdf0",
+  "model": "default",
+  "prompt": "Run the shell command: echo ran > out.txt. Then say done.",
+  "attachments": [],
+  "session_id": "52f6f886-77c6-408e-b460-ca298b230220",
+  "hook_event_name": "beforeSubmitPrompt",
+  "cursor_version": "2026.11.19-f005e9d",
+  "workspace_roots": [
+    "C:\\work\\proj"
+  ],
+  "user_email": "user@example.com",
+  "transcript_path": null
+}

@@ -1,0 +1,132 @@
+{
+  "lsh-scope": [
+    { "kind": "trigger", "prompt": "Cadre cette idée : je veux ajouter un plafond de dépense par équipe, fais la spec avec des critères d'acceptation.", "why": "idée de fonctionnalité à cadrer, avant tout code" },
+    { "kind": "no-trigger", "prompt": "Corrige la faute de frappe dans le titre de la page tarifs.", "instead": "lsh-ui", "why": "retouche de texte, aucune spec à écrire" },
+    { "kind": "ambiguous", "prompt": "Je veux ajouter un export CSV du journal d'audit.", "candidates": ["lsh-scope", "lsh-build"], "why": "peut demander une spec d'abord ou être assez clair pour être construit" }
+  ],
+  "lsh-build": [
+    { "kind": "trigger", "prompt": "Implémente la phase 2 de la spec du plafond par mission dans son worktree.", "why": "une phase de spec validée à construire" },
+    { "kind": "no-trigger", "prompt": "Relis ce diff et dis-moi s'il couvre tous les critères de la spec.", "instead": "lsh-review-pr", "why": "relecture, pas construction" },
+    { "kind": "ambiguous", "prompt": "On construit le script de calcul du coût par mission ?", "candidates": ["lsh-build", "lsh-scope"], "why": "construire tout de suite ou cadrer d'abord selon qu'une spec existe" }
+  ],
+  "lsh-review-pr": [
+    { "kind": "trigger", "prompt": "Fais une review indépendante de ce diff contre la spec, c'est bon pour merger ?", "why": "revue d'un diff contre sa spec" },
+    { "kind": "no-trigger", "prompt": "Ouvre la PR et mets à jour les issues avec les preuves.", "instead": "lsh-deliver", "why": "livraison, pas revue" },
+    { "kind": "ambiguous", "prompt": "Vérifie la phase avant que je pousse.", "candidates": ["lsh-review-pr", "lsh-deliver"], "why": "revue seule ou livraison complète" }
+  ],
+  "lsh-deliver": [
+    { "kind": "trigger", "prompt": "La mission est terminée : livre, ouvre la PR et dis-moi si on peut merger.", "why": "fin de mission, PR relue automatiquement" },
+    { "kind": "no-trigger", "prompt": "Quel modèle je prends pour cette tâche, et je compacte avant ?", "instead": "lsh-cadence", "why": "choix de modèle et compactage" },
+    { "kind": "ambiguous", "prompt": "On peut merger ?", "candidates": ["lsh-deliver", "lsh-review-pr"], "why": "demande un verdict sans dire si la PR existe déjà" }
+  ],
+  "lsh-ui": [
+    { "kind": "trigger", "prompt": "Change le design de la page d'accueil du site et vérifie l'accessibilité.", "why": "interface du site, direction artistique, accessibilité" },
+    { "kind": "no-trigger", "prompt": "Teste que le hook bloque bien rm -rf quand l'agent est hors ligne.", "instead": "lsh-prove-hook", "why": "test d'un hook, pas d'interface" },
+    { "kind": "ambiguous", "prompt": "La page rame sur mobile.", "candidates": ["lsh-ui", "lsh-build"], "why": "audit de performance de l'interface ou correctif de code" }
+  ],
+  "lsh-prove-hook": [
+    { "kind": "trigger", "prompt": "Prouve que le hook de permission bloque les cas dangereux et vérifie les traces d'audit.", "why": "protocole de test d'un hook" },
+    { "kind": "no-trigger", "prompt": "Fais le bilan de la session et dis-moi où on en est.", "instead": "lsh-cadence", "why": "bilan de session" },
+    { "kind": "ambiguous", "prompt": "Vérifie que le plafond refuse bien un appel quand le signal de coût est périmé.", "candidates": ["lsh-prove-hook", "lsh-cap"], "why": "preuve d'un hook ou question sur le comportement du plafond" }
+  ],
+  "lsh-cadence": [
+    { "kind": "trigger", "prompt": "Ça coûte cher cette session, je compacte ou on délègue à un sous-agent ?", "why": "économie de tokens, compactage, délégation" },
+    { "kind": "no-trigger", "prompt": "Cadre cette idée de tableau de bord par équipe en spec courte.", "instead": "lsh-scope", "why": "cadrage de fonctionnalité" },
+    { "kind": "ambiguous", "prompt": "Combien ça m'a coûté cette semaine ?", "candidates": ["lsh-cadence", "lsh-cost"], "why": "habitude de travail ou coût mesuré par la skill de coût" }
+  ],
+  "lsh-advisor": [
+    { "kind": "trigger", "prompt": "Before the agent drops tables, runs a migration or edits the CI workflow, get a second opinion from a stronger model, capped per mission.", "why": "avis d'un modèle plus fort avant une étape risquée, plafonné" },
+    { "kind": "no-trigger", "prompt": "Block git push --force for every agent in this repository.", "instead": "lsh-rules", "why": "règle de refus, pas un avis" },
+    { "kind": "ambiguous", "prompt": "The agent keeps failing the same command, can a better model look at it?", "candidates": ["lsh-advisor", "lsh-learn", "lsh-agents"], "why": "avis sur une boucle d'échecs, règle apprise ou sous-agent plus fort" }
+  ],
+  "lsh-agents": [
+    { "kind": "trigger", "prompt": "I want cheaper sub-agents routed by model tier, with an independent reviewer on another model and a custom lawyer agent.", "why": "agents nommés par palier de modèle et rôle" },
+    { "kind": "no-trigger", "prompt": "Show me every command the agent was refused yesterday.", "instead": "lsh-audit", "why": "lecture du journal d'audit" },
+    { "kind": "ambiguous", "prompt": "Which model should this sub-agent run on?", "candidates": ["lsh-agents", "lsh-cadence"], "why": "déclarer l'agent ou simple conseil de modèle" }
+  ],
+  "lsh-audit": [
+    { "kind": "trigger", "prompt": "Why was this call blocked, which rule fired? Export the audit trail of the session as CSV.", "why": "lecture et export du journal d'audit" },
+    { "kind": "no-trigger", "prompt": "Add a deny rule for git push --force.", "instead": "lsh-rules", "why": "écriture d'une règle, pas lecture du journal" },
+    { "kind": "ambiguous", "prompt": "What happened during the last mission?", "candidates": ["lsh-audit", "lsh-cost"], "why": "décisions du journal ou coûts de la mission" }
+  ],
+  "lsh-cap": [
+    { "kind": "trigger", "prompt": "Set a daily budget of 20 USD and a per-mission cap, and stop the runaway agent with the kill switch.", "why": "plafond de dépense et kill switch" },
+    { "kind": "no-trigger", "prompt": "How much of my 5-hour quota is left and when does it reset?", "instead": "lsh-quota", "why": "quota d'abonnement, pas plafond de dépense" },
+    { "kind": "ambiguous", "prompt": "Why did my agent stop spending?", "candidates": ["lsh-cap", "lsh-audit"], "why": "plafond atteint ou décision de refus à retrouver dans le journal" }
+  ],
+  "lsh-cost": [
+    { "kind": "trigger", "prompt": "What did this mission cost, with a breakdown per model and per subagent?", "why": "rapport de coût par mission, modèle et agent" },
+    { "kind": "no-trigger", "prompt": "Create a new lsh skill from the private template.", "instead": "lsh-custom", "why": "création d'une skill" },
+    { "kind": "ambiguous", "prompt": "Am I about to run out of budget?", "candidates": ["lsh-cost", "lsh-cap", "lsh-quota"], "why": "coût, plafond ou quota d'abonnement" }
+  ],
+  "lsh-custom": [
+    { "kind": "trigger", "prompt": "Scaffold a custom lsh skill with its Node script and tests, and check it against the template.", "why": "création et vérification d'une skill lsh" },
+    { "kind": "no-trigger", "prompt": "Install Leashr in this repository and merge the default rules.", "instead": "lsh-init", "why": "installation, pas création de skill" },
+    { "kind": "ambiguous", "prompt": "I need a skill that checks something for my project.", "candidates": ["lsh-custom", "lsh-rules"], "why": "nouvelle skill ou simple règle de permission" }
+  ],
+  "lsh-init": [
+    { "kind": "trigger", "prompt": "Set up Leashr in this repository: default rules, guard hook, spending cap hooks and the mission folder.", "why": "installation de la gouvernance dans un dépôt" },
+    { "kind": "no-trigger", "prompt": "Which commands keep failing in a loop for my agent?", "instead": "lsh-learn", "why": "détection de boucles d'échec" },
+    { "kind": "ambiguous", "prompt": "The hooks stopped working after I updated, can you fix it?", "candidates": ["lsh-init", "lsh-prove-hook", "lsh-rules"], "why": "réparer l'installation, prouver le hook ou déboguer une règle" }
+  ],
+  "lsh-learn": [
+    { "kind": "trigger", "prompt": "Why is the agent stuck? Find the commands that keep failing and propose rules learned from past sessions.", "why": "boucles d'échec et règles apprises" },
+    { "kind": "no-trigger", "prompt": "Which mission is active right now?", "instead": "lsh-mission", "why": "mission courante" },
+    { "kind": "ambiguous", "prompt": "The agent keeps trying the same blocked command.", "candidates": ["lsh-learn", "lsh-rules", "lsh-audit"], "why": "boucle de réessais, règle à ajuster ou décisions à relire" }
+  ],
+  "lsh-mission": [
+    { "kind": "trigger", "prompt": "Start the mission for ticket 42 so cost and audit events are attributed to it, then end it later.", "why": "démarrer et clore une mission" },
+    { "kind": "no-trigger", "prompt": "Reset the 5-hour quota projection.", "instead": "lsh-quota", "why": "quota d'abonnement" },
+    { "kind": "ambiguous", "prompt": "Why is the cost of my last session not attributed to anything?", "candidates": ["lsh-mission", "lsh-cost"], "why": "mission non définie ou problème de collecte du coût" }
+  ],
+  "lsh-quota": [
+    { "kind": "trigger", "prompt": "How much of my subscription quota is left, will I hit the limit before the 7-day reset?", "why": "quota d'abonnement et projection" },
+    { "kind": "no-trigger", "prompt": "Cap this mission at 5 USD.", "instead": "lsh-cap", "why": "plafond de dépense, pas quota" },
+    { "kind": "ambiguous", "prompt": "I'm hitting the limit, what can I do?", "candidates": ["lsh-quota", "lsh-cap", "lsh-cadence"], "why": "limite d'abonnement, plafond ou conseil de cadence" }
+  ],
+  "lsh-rules": [
+    { "kind": "trigger", "prompt": "Block rm -rf and allow npm test: write the permission rules and prove that the rule blocks.", "why": "écriture et test de règles de permission" },
+    { "kind": "no-trigger", "prompt": "Summarise the cost of this session per model.", "instead": "lsh-cost", "why": "rapport de coût" },
+    { "kind": "ambiguous", "prompt": "Why was my command denied?", "candidates": ["lsh-rules", "lsh-audit"], "why": "règle à déboguer ou décision à relire dans l'audit" }
+  ],
+  "lsh-context": [
+    { "kind": "trigger", "prompt": "The context is almost full: write a handoff of this session before I clear it.", "why": "handoff avant /clear" },
+    { "kind": "no-trigger", "prompt": "How much has this mission cost per model?", "instead": "lsh-cost", "why": "coût de la mission, pas le contexte" },
+    { "kind": "ambiguous", "prompt": "Why is this session so slow and expensive?", "candidates": ["lsh-context", "lsh-cost", "lsh-cadence"], "why": "contexte trop plein, coût ou mauvais palier de modèle" }
+  ],
+  "lsh-status": [
+    { "kind": "trigger", "prompt": "Where do things stand on the current mission: what is blocked and how much has it cost so far?", "why": "récapitulatif mission, blocages et coût" },
+    { "kind": "no-trigger", "prompt": "Export every denied decision of last week to CSV.", "instead": "lsh-audit", "why": "export du journal, pas un récapitulatif" },
+    { "kind": "ambiguous", "prompt": "Why did the agent stop?", "candidates": ["lsh-status", "lsh-cap", "lsh-audit"], "why": "plafond atteint, kill switch ou refus à relire" }
+  ],
+  "lsh-sync": [
+    { "kind": "trigger", "prompt": "Link this repository to the hosted dashboard with my token and push the pending events.", "why": "lien et envoi vers le dashboard hébergé" },
+    { "kind": "no-trigger", "prompt": "What did this mission cost per subagent?", "instead": "lsh-cost", "why": "rapport de coût local" },
+    { "kind": "ambiguous", "prompt": "What data about my sessions leaves my machine?", "candidates": ["lsh-sync", "lsh-cost"], "why": "envoi au dashboard ou collecte OpenTelemetry" }
+  ],
+  "lsh-prd": [
+    { "kind": "trigger", "prompt": "Write a PRD for issue 12 with numbered acceptance criteria, each with the command that proves it, and phases.", "why": "intention vers PRD à CA testables et phases" },
+    { "kind": "no-trigger", "prompt": "Rerun the acceptance criteria commands and give me the proof table.", "instead": "lsh-prove", "why": "rejouer les CA, pas les écrire" },
+    { "kind": "ambiguous", "prompt": "Scope this feature before we code it.", "candidates": ["lsh-prd", "lsh-scope"], "why": "PRD public portable ou spec interne du dépôt Leashr" }
+  ],
+  "lsh-prove": [
+    { "kind": "trigger", "prompt": "Prove the criteria of the approved PRD: replay each verification command and fill the pass or fail evidence table.", "why": "rejeu des commandes de vérification des CA" },
+    { "kind": "no-trigger", "prompt": "Review this branch diff against the PRD with another model and give a merge verdict.", "instead": "lsh-review", "why": "relecture indépendante, pas preuve par commandes" },
+    { "kind": "ambiguous", "prompt": "Is phase 2 done? Check it.", "candidates": ["lsh-prove", "lsh-ship"], "why": "rejouer les CA de la phase ou demander l'étape au run de livraison" }
+  ],
+  "lsh-review": [
+    { "kind": "trigger", "prompt": "Do an independent read-only review of this branch diff against its PRD, on another model family, verdict per criterion.", "why": "relecture indépendante d'un diff contre le PRD" },
+    { "kind": "no-trigger", "prompt": "Open the pull request with the proofs, link issue 12 and date the body.", "instead": "lsh-pr", "why": "ouverture de PR, pas relecture" },
+    { "kind": "ambiguous", "prompt": "Is this change ready to merge?", "candidates": ["lsh-review", "lsh-review-pr", "lsh-deliver"], "why": "relecture publique, relecture interne ou livraison complète" }
+  ],
+  "lsh-pr": [
+    { "kind": "trigger", "prompt": "Open the pull request: body with the proofs, tick only passing criteria, link the issues, dated update line and measured cost.", "why": "PR construite depuis les preuves" },
+    { "kind": "no-trigger", "prompt": "Write the PRD with acceptance criteria and phases for this idea.", "instead": "lsh-prd", "why": "cadrage, pas PR" },
+    { "kind": "ambiguous", "prompt": "Prepare the pull request for this branch.", "candidates": ["lsh-pr", "lsh-deliver"], "why": "PR publique portable ou livraison interne du dépôt Leashr" }
+  ],
+  "lsh-ship": [
+    { "kind": "trigger", "prompt": "Ship issue 12: take it from idea to a reviewed pull request, stopping only for PRD approval and merge.", "why": "chaîne complète, deux portes humaines" },
+    { "kind": "no-trigger", "prompt": "Show the audit trail of yesterday's denied commands.", "instead": "lsh-audit", "why": "lecture du journal" },
+    { "kind": "ambiguous", "prompt": "Resume the delivery run where it stopped.", "candidates": ["lsh-ship", "lsh-deliver"], "why": "reprise du run lsh-ship ou livraison interne" }
+  ]
+}

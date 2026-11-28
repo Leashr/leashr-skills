@@ -1,0 +1,35 @@
+{
+  "name": "leashr",
+  "description": "Leashr: governance skills for coding agents (rules, caps, cost, audit).",
+  "owner": {
+    "name": "leashr",
+    "url": "https://github.com/leashr"
+  },
+  "plugins": [
+    {
+      "name": "leashr",
+      "source": "./",
+      "description": "Governance for coding agents: permission rules, spending caps, estimated cost per mission, audit journal, named model-tier agents, and a delivery chain from PRD to reviewed pull request.",
+      "skills": [
+        "./skills/lsh-advisor",
+        "./skills/lsh-agents",
+        "./skills/lsh-audit",
+        "./skills/lsh-cap",
+        "./skills/lsh-context",
+        "./skills/lsh-cost",
+        "./skills/lsh-init",
+        "./skills/lsh-learn",
+        "./skills/lsh-mission",
+        "./skills/lsh-pr",
+        "./skills/lsh-prd",
+        "./skills/lsh-prove",
+        "./skills/lsh-quota",
+        "./skills/lsh-review",
+        "./skills/lsh-rules",
+        "./skills/lsh-ship",
+        "./skills/lsh-status",
+        "./skills/lsh-sync"
+      ]
+    }
+  ]
+}

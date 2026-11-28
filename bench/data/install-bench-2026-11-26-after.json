@@ -1,0 +1,33 @@
+{
+  "code": "after (fix/bench-gaps)",
+  "node_baseline_ms": {
+    "n": 10,
+    "median": 40
+  },
+  "first_run_ms": {
+    "n": 10,
+    "median": 95,
+    "min": 94,
+    "max": 96
+  },
+  "files_written": [
+    ".claude\\settings.json",
+    ".leashr\\.gitignore",
+    ".leashr\\bin\\audit.js",
+    ".leashr\\bin\\cap.js",
+    ".leashr\\bin\\evaluate.js",
+    ".leashr\\bin\\events.js",
+    ".leashr\\bin\\learn.js",
+    ".leashr\\bin\\mission.js",
+    ".leashr\\rules.json"
+  ],
+  "second_run": {
+    "code": 0,
+    "changed_lines": 0,
+    "unchanged_lines": 10
+  },
+  "dry_run": {
+    "code": 0,
+    "files_after": 0
+  }
+}

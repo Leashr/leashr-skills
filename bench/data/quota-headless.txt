@@ -1,0 +1,5 @@
+Quota: subscription rate limits. Source: lsh-cap statusline (rate_limits), C:/lshb/s/live/.leashr/state/quota.jsonl
+Samples: 0
+n/a: no rate_limits sample yet. Claude Code passes rate_limits to the statusline (interactive sessions only, after the first API response, observed with a Max subscription);
+the lsh-cap statusline records them. claude -p has no statusline, and API-key usage has no such quota (see lsh-cap for spend).
+OpenTelemetry: n/a: no rate-limit field in the Claude Code OpenTelemetry export (not seen in the 2.1.310 captures)

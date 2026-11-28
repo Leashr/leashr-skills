@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-21T06:48:26.456Z",
+  "runs": 20,
+  "results": {
+    "1000": {
+      "file_mb": 0.28,
+      "cap.js guard (both caps set)": {
+        "n": 20,
+        "median_ms": 55.5,
+        "p95_ms": 61.9,
+        "min_ms": 54.3,
+        "exit": 0,
+        "tail": ""
+      },
+      "evaluate.js (rules, no journal read)": {
+        "n": 20,
+        "median_ms": 50.2,
+        "p95_ms": 54.3,
+        "min_ms": 48.5,
+        "exit": 0,
+        "tail": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecision"
+      },
+      "audit.js --summary": {
+        "n": 20,
+        "median_ms": 63.4,
+        "p95_ms": 67.4,
+        "min_ms": 60.9,
+        "exit": 0,
+        "tail": "Journal: <tmp>/.mission/events"
+      },
+      "lsh-cost report.js": {
+        "n": 20,
+        "median_ms": 49.7,
+        "p95_ms": 55.6,
+        "min_ms": 47.9,
+        "exit": 0,
+        "tail": "Source: OpenTelemetry api_request events (cost as estimated by Claude Code, not a bill).\nRequests: 6"
+      }
+    },
+    "10000": {
+      "file_mb": 2.83,
+      "cap.js guard (both caps set)": {
+        "n": 20,
+        "median_ms": 80.8,
+        "p95_ms": 85.8,
+        "min_ms": 77.7,
+        "exit": 0,
+        "tail": ""
+      },
+      "evaluate.js (rules, no journal read)": {
+        "n": 20,
+        "median_ms": 50.9,
+        "p95_ms": 54.9,
+        "min_ms": 49.2,
+        "exit": 0,
+        "tail": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecision"
+      },
+      "audit.js --summary": {
+        "n": 20,
+        "median_ms": 106.1,
+        "p95_ms": 150.9,
+        "min_ms": 100.9,
+        "exit": 0,
+        "tail": "Journal: <tmp>/.mission/events"
+      },
+      "lsh-cost report.js": {
+        "n": 20,
+        "median_ms": 73.7,
+        "p95_ms": 81.3,
+        "min_ms": 72.3,
+        "exit": 0,
+        "tail": "Source: OpenTelemetry api_request events (cost as estimated by Claude Code, not a bill).\nRequests: 6"
+      }
+    },
+    "100000": {
+      "file_mb": 28.36,
+      "cap.js guard (both caps set)": {
+        "n": 20,
+        "median_ms": 300.5,
+        "p95_ms": 348.9,
+        "min_ms": 293.4,
+        "exit": 0,
+        "tail": ""
+      },
+      "evaluate.js (rules, no journal read)": {
+        "n": 20,
+        "median_ms": 50.1,
+        "p95_ms": 58.1,
+        "min_ms": 48.4,
+        "exit": 0,
+        "tail": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecision"
+      },
+      "audit.js --summary": {
+        "n": 5,
+        "median_ms": 435,
+        "p95_ms": 441.4,
+        "min_ms": 431.5,
+        "exit": 0,
+        "tail": "Journal: <tmp>/.mission/events"
+      },
+      "lsh-cost report.js": {
+        "n": 5,
+        "median_ms": 285.9,
+        "p95_ms": 290.3,
+        "min_ms": 278.8,
+        "exit": 0,
+        "tail": "Source: OpenTelemetry api_request events (cost as estimated by Claude Code, not a bill).\nRequests: 6"
+      }
+    }
+  }
+}
