@@ -11,11 +11,11 @@
 - **A spending cap** per mission and per day, with a kill switch.
 - **Cost per mission and a journal** of every decision, on your machine.
 
-[![status: pre-release](https://img.shields.io/badge/status-pre--release-1f7a4d?style=flat-square&labelColor=57606a)](#where-leashr-loses) [![Claude Code: 5 plugins](https://img.shields.io/badge/Claude%20Code-5%20plugins-1f7a4d?style=flat-square&labelColor=57606a)](#install-as-a-claude-code-plugin) [![Node 24](https://img.shields.io/badge/node-24-1f7a4d?style=flat-square&labelColor=57606a)](docs/install.md) [![tested on Claude Code 2.1.310](https://img.shields.io/badge/tested%20on-Claude%20Code%202.1.310-1f7a4d?style=flat-square&labelColor=57606a)](skills/lsh-init/SKILL.md) [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1f7a4d?style=flat-square&labelColor=57606a)](LICENSE)
+[![npm](https://img.shields.io/npm/v/leashr?style=flat-square&labelColor=57606a&color=1f7a4d)](https://www.npmjs.com/package/leashr) [![CI](https://img.shields.io/github/actions/workflow/status/Leashr/leashr-skills/ci.yml?branch=main&style=flat-square&labelColor=57606a&label=CI)](https://github.com/Leashr/leashr-skills/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-1f7a4d?style=flat-square&labelColor=57606a)](#where-leashr-loses) [![Claude Code: 5 plugins](https://img.shields.io/badge/Claude%20Code-5%20plugins-1f7a4d?style=flat-square&labelColor=57606a)](#install-as-a-claude-code-plugin) [![Node 24](https://img.shields.io/badge/node-24-1f7a4d?style=flat-square&labelColor=57606a)](docs/install.md) [![tested on Claude Code 2.1.310](https://img.shields.io/badge/tested%20on-Claude%20Code%202.1.310-1f7a4d?style=flat-square&labelColor=57606a)](skills/lsh-init/SKILL.md) [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1f7a4d?style=flat-square&labelColor=57606a)](LICENSE)
 
 ## Install as a Claude Code plugin
 
-One marketplace, `leashr`, five plugins. Take the bundle you need, or the complete plugin:
+One marketplace, `leashr`, five plugins, all defined in `.claude-plugin/marketplace.json`. Take the bundle you need, or the complete plugin:
 
 ```sh
 claude plugin marketplace add Leashr/leashr-skills

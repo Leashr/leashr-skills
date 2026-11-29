@@ -34,6 +34,11 @@
     { "kind": "no-trigger", "prompt": "Cadre cette idée de tableau de bord par équipe en spec courte.", "instead": "lsh-scope", "why": "cadrage de fonctionnalité" },
     { "kind": "ambiguous", "prompt": "Combien ça m'a coûté cette semaine ?", "candidates": ["lsh-cadence", "lsh-cost"], "why": "habitude de travail ou coût mesuré par la skill de coût" }
   ],
+  "lsh-ship-dev": [
+    { "kind": "trigger", "prompt": "L'issue #131, on fait ça comme PRD et tu la mènes jusqu'à la PR relue.", "why": "chaîne complète, de l'intention à la PR relue" },
+    { "kind": "no-trigger", "prompt": "Code la phase 1 de la spec du kill switch, tests d'abord.", "instead": "lsh-build", "why": "une seule phase à construire, pas la chaîne" },
+    { "kind": "ambiguous", "prompt": "Écris le PRD de la fonctionnalité et ouvre la PR en brouillon.", "candidates": ["lsh-ship-dev", "lsh-scope"], "why": "PRD seul (cadrage) ou début de la chaîne complète" }
+  ],
   "lsh-advisor": [
     { "kind": "trigger", "prompt": "Before the agent drops tables, runs a migration or edits the CI workflow, get a second opinion from a stronger model, capped per mission.", "why": "avis d'un modèle plus fort avant une étape risquée, plafonné" },
     { "kind": "no-trigger", "prompt": "Block git push --force for every agent in this repository.", "instead": "lsh-rules", "why": "règle de refus, pas un avis" },

@@ -1,0 +1,32 @@
+# Categories of the notes GitHub generates for a release (labels of the merged pull requests).
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot[bot]
+  categories:
+    - title: Rules
+      labels:
+        - "area: rules"
+    - title: Plugins
+      labels:
+        - "area: plugins"
+    - title: Command line
+      labels:
+        - "area: cli"
+    - title: Documentation
+      labels:
+        - "area: docs"
+    - title: Release and packaging
+      labels:
+        - "area: release"
+    - title: Fixes
+      labels:
+        - bug
+    - title: Improvements
+      labels:
+        - enhancement
+    - title: Other changes
+      labels:
+        - "*"
