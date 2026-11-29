@@ -73,6 +73,89 @@ function validateAll(skillsDir) {
 const PUBLIC_SKILLS = ['lsh-advisor', 'lsh-agents', 'lsh-audit', 'lsh-cap', 'lsh-context', 'lsh-cost', 'lsh-init', 'lsh-learn', 'lsh-mission', 'lsh-pr', 'lsh-prd', 'lsh-prove', 'lsh-quota', 'lsh-review', 'lsh-rules', 'lsh-ship', 'lsh-status', 'lsh-sync'];
 // Private skills live in this repository but are never shipped; each carries leashr-skill.json {"visibility": "private"}.
 const PRIVATE_SKILLS = ['lsh-custom'];
+// The plugins of the `leashr` marketplace (.claude-plugin/marketplace.json). `leashr` is the complete plugin; the four
+// bundles split the same skills, each skill in exactly one bundle. `dependencies` are plugins installed with it.
+const COMPLETE_PLUGIN = 'leashr';
+const BUNDLES = {
+  'leashr-cost': { skills: ['lsh-cost', 'lsh-quota', 'lsh-sync'], dependencies: [] },
+  'leashr-guard': { skills: ['lsh-audit', 'lsh-cap', 'lsh-init', 'lsh-learn', 'lsh-mission', 'lsh-rules', 'lsh-status'], dependencies: ['leashr-cost'] },
+  'leashr-learn': { skills: ['lsh-advisor', 'lsh-agents', 'lsh-context'], dependencies: ['leashr-guard'], commands: ['lsh-handoff', 'lsh-resume'] },
+  'leashr-ship': { skills: ['lsh-pr', 'lsh-prd', 'lsh-prove', 'lsh-review', 'lsh-ship'], dependencies: [] },
+};
+const PLUGIN_COMMANDS_DIR = 'plugin-commands';
+
+// Skills a plugin loads once its dependencies are installed.
+function pluginSkills(name, bundles = BUNDLES, seen = new Set()) {
+  if (seen.has(name)) return [];
+  seen.add(name);
+  const bundle = bundles[name];
+  return [...bundle.skills, ...bundle.dependencies.flatMap((dep) => pluginSkills(dep, bundles, seen))].sort();
+}
+
+const sameList = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+
+// Checks marketplace.json against the matrix and the skills folder. Returns the list of problems.
+function validatePlugins(marketplace, skillsDir, { publicNames = PUBLIC_SKILLS, privateNames = PRIVATE_SKILLS, bundles = BUNDLES } = {}) {
+  const errors = [];
+  const plugins = marketplace.plugins || [];
+  const names = plugins.map((p) => p.name);
+  const duplicates = names.filter((n, i) => names.indexOf(n) !== i);
+  if (duplicates.length) errors.push(`duplicate plugin names: ${[...new Set(duplicates)].join(', ')}`);
+  const expected = [COMPLETE_PLUGIN, ...Object.keys(bundles)];
+  if (!sameList(names, expected)) errors.push(`plugins are ${[...names].sort().join(', ')}, expected ${[...expected].sort().join(', ')}`);
+  const owner = new Map();
+  for (const [name, bundle] of Object.entries(bundles)) for (const skill of bundle.skills) owner.set(skill, [...(owner.get(skill) || []), name]);
+  for (const skill of publicNames) {
+    const where = owner.get(skill) || [];
+    if (where.length === 0) errors.push(`${skill} belongs to no bundle`);
+    if (where.length > 1) errors.push(`${skill} belongs to several bundles: ${where.join(', ')} (installed together they would load it twice)`);
+  }
+  for (const skill of owner.keys()) if (!publicNames.includes(skill)) errors.push(`bundle skill ${skill} is not a public skill`);
+  for (const [name, bundle] of Object.entries(bundles)) {
+    for (const dep of bundle.dependencies) if (!bundles[dep]) errors.push(`${name} depends on unknown plugin ${dep}`);
+    const walk = (current, trail) => {
+      for (const dep of (bundles[current] || { dependencies: [] }).dependencies) {
+        if (trail.includes(dep)) errors.push(`dependency cycle: ${[...trail, dep].join(' -> ')}`);
+        else walk(dep, [...trail, dep]);
+      }
+    };
+    walk(name, [name]);
+  }
+  const privateSet = new Set(privateNames);
+  const versions = new Set();
+  const allCommands = [...new Set(Object.values(bundles).flatMap((b) => b.commands || []))];
+  for (const plugin of plugins) {
+    const label = `plugin ${plugin.name}`;
+    const isComplete = plugin.name === COMPLETE_PLUGIN;
+    const bundle = bundles[plugin.name];
+    if (plugin.source !== './') errors.push(`${label}: source must be "./" (one repository, no copy of the skills)`);
+    if ('strict' in plugin) errors.push(`${label}: strict must stay unset (the marketplace entry is the manifest, there is no plugin.json)`);
+    versions.add(plugin.version);
+    if (!/^\d+\.\d+\.\d+$/.test(plugin.version || '')) errors.push(`${label}: version ${JSON.stringify(plugin.version)} is not x.y.z`);
+    if (!plugin.description) errors.push(`${label}: no description`);
+    const listed = (plugin.skills || []).map((p) => {
+      const match = /^\.\/skills\/([a-z0-9-]+)$/.exec(p);
+      if (!match) errors.push(`${label}: skills entry ${JSON.stringify(p)} is not ./skills/<name>`);
+      return match ? match[1] : p;
+    });
+    if (!isComplete && !bundle) continue;
+    const wantedSkills = isComplete ? publicNames : bundle.skills;
+    if (!sameList(listed, wantedSkills)) errors.push(`${label}: lists ${[...listed].sort().join(', ')}, expected ${[...wantedSkills].sort().join(', ')}`);
+    for (const skill of listed) {
+      if (privateSet.has(skill)) errors.push(`${label}: lists the private skill ${skill}`);
+      if (!fs.existsSync(path.join(skillsDir, skill, 'SKILL.md'))) errors.push(`${label}: references ${skill}, which has no SKILL.md`);
+    }
+    const wantedDeps = isComplete ? [] : bundle.dependencies;
+    if (!sameList(plugin.dependencies || [], wantedDeps)) errors.push(`${label}: dependencies ${JSON.stringify(plugin.dependencies || [])}, expected ${JSON.stringify(wantedDeps)}`);
+    const commands = (plugin.commands || []).map((c) => path.basename(c, '.md'));
+    const wantedCommands = isComplete ? allCommands : bundle.commands || [];
+    if (!sameList(commands, wantedCommands)) errors.push(`${label}: commands ${JSON.stringify(commands)}, expected ${JSON.stringify(wantedCommands)}`);
+    for (const command of plugin.commands || []) if (!command.startsWith(`./${PLUGIN_COMMANDS_DIR}/`)) errors.push(`${label}: command ${command} is outside ${PLUGIN_COMMANDS_DIR}/ (a default commands/ folder would load in every plugin)`);
+  }
+  if (versions.size > 1) errors.push(`plugins carry several versions: ${[...versions].join(', ')}`);
+  return errors;
+}
+
 const MARKER = 'leashr-skill.json';
 // A script named in SKILL.md as scripts/<file> (not <other-skill>/scripts/<file>) must exist in the skill.
 const OWN_SCRIPT = /(?<![\w/.-])scripts\/([\w.-]+\.(?:js|json))\b/g;
@@ -177,9 +260,16 @@ function main() {
   const { kinds } = repository;
   process.stdout.write(`${repository.errors.length ? 'FAIL' : 'OK'.padEnd(4)} set: ${results.length} skills (${kinds.public.length}/${PUBLIC_SKILLS.length} public, ${kinds.private.length} private, ${kinds.generated.length} generated), events.js identical in ${repository.eventsCopies.length}\n`);
   for (const error of repository.errors) process.stdout.write(`       - ${error}\n`);
-  process.exit(results.length && results.every((r) => !r.errors.length) && !repository.errors.length ? 0 : 1);
+  const marketplaceFile = path.join(skillsDir, '..', '.claude-plugin', 'marketplace.json');
+  const hasMarketplace = fs.existsSync(marketplaceFile);
+  const pluginErrors = hasMarketplace ? validatePlugins(JSON.parse(fs.readFileSync(marketplaceFile, 'utf8')), skillsDir) : [];
+  if (hasMarketplace) {
+    process.stdout.write(`${pluginErrors.length ? 'FAIL' : 'OK'.padEnd(4)} plugins: ${Object.keys(BUNDLES).length + 1} in the marketplace (${COMPLETE_PLUGIN}, ${Object.keys(BUNDLES).join(', ')}), every public skill in exactly one bundle\n`);
+    for (const error of pluginErrors) process.stdout.write(`       - ${error}\n`);
+  }
+  process.exit(results.length && results.every((r) => !r.errors.length) && !repository.errors.length && !pluginErrors.length ? 0 : 1);
 }
 
 if (require.main === module) main();
 
-module.exports = { parseFrontmatter, validateSkill, validateSkillText, validateAll, validateRepository, folderErrors, publicSkills, skillKind, PUBLIC_SKILLS, PRIVATE_SKILLS };
+module.exports = { BUNDLES, COMPLETE_PLUGIN, PLUGIN_COMMANDS_DIR, pluginSkills, validatePlugins, parseFrontmatter, validateSkill, validateSkillText, validateAll, validateRepository, folderErrors, publicSkills, skillKind, PUBLIC_SKILLS, PRIVATE_SKILLS };

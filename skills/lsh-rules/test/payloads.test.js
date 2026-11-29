@@ -316,7 +316,7 @@ test('ask policy: on Antigravity a shell ask is refused with exit 2 in the -p an
 });
 
 test('ask policy: with the default rules, the risky asks (publish, branch -D, sudo, rm -r, Leashr files) of real payloads are refused on Codex, Cursor and Antigravity, and still asked on Claude Code', () => {
-  const commands = ['npm publish', 'git branch -D old', 'sudo ls', 'rm -r build', 'kubectl delete pod x', 'node .leashr/bin/cap.js set 5'];
+  const commands = ['npm publish', 'git branch -D old', 'sudo ls', 'rm -r src', 'kubectl delete pod x', 'node .leashr/bin/cap.js set 5'];
   const codex = read('codex', 'Bash-command-2.json');
   const cursor = read('cursor', 'Shell-command_cwd_timeout.json');
   const agy = read('agy', 'run_command-print.json');

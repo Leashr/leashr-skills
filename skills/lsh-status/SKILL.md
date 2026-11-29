@@ -1,6 +1,6 @@
 ---
 name: lsh-status
-description: One read-only recap of a project governed by Leashr - the current mission, whether the kill switch is on, the estimated cost of the mission and of today against the caps, and what was refused, asked or failed in a loop recently. Reads only local files and prints n/a when a signal is missing. Use when the user asks where things stand, what is blocked, why the agent stopped, how much the mission has cost so far, or wants a status before resuming work.
+description: One read-only recap of a governed project (active mission, kill switch, estimated cost against the caps, what was refused or failed recently). Use when the user asks where things stand, what is blocked, why the agent stopped, or what the mission has cost so far. Not for a detailed cost breakdown (lsh-cost) or an audit export (lsh-audit).
 compatibility: Requires Node.js (tested on 24.14). Reads the files written by lsh-init, lsh-mission, lsh-rules, lsh-cap, lsh-cost and lsh-learn; works on any agent that can run node, but only Claude Code produces the cost signal today.
 ---
 

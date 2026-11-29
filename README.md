@@ -11,7 +11,30 @@
 - **A spending cap** per mission and per day, with a kill switch.
 - **Cost per mission and a journal** of every decision, on your machine.
 
-[![status: pre-release](https://img.shields.io/badge/status-pre--release-1f7a4d?style=flat-square&labelColor=57606a)](#where-leashr-loses) [![Claude Code plugin: leashr@leashr](https://img.shields.io/badge/Claude%20Code-plugin%20leashr%40leashr-1f7a4d?style=flat-square&labelColor=57606a)](#as-a-claude-code-plugin) [![Node 24](https://img.shields.io/badge/node-24-1f7a4d?style=flat-square&labelColor=57606a)](docs/install.md) [![tested on Claude Code 2.1.310](https://img.shields.io/badge/tested%20on-Claude%20Code%202.1.310-1f7a4d?style=flat-square&labelColor=57606a)](skills/lsh-init/SKILL.md) [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1f7a4d?style=flat-square&labelColor=57606a)](LICENSE)
+[![status: pre-release](https://img.shields.io/badge/status-pre--release-1f7a4d?style=flat-square&labelColor=57606a)](#where-leashr-loses) [![Claude Code: 5 plugins](https://img.shields.io/badge/Claude%20Code-5%20plugins-1f7a4d?style=flat-square&labelColor=57606a)](#install-as-a-claude-code-plugin) [![Node 24](https://img.shields.io/badge/node-24-1f7a4d?style=flat-square&labelColor=57606a)](docs/install.md) [![tested on Claude Code 2.1.310](https://img.shields.io/badge/tested%20on-Claude%20Code%202.1.310-1f7a4d?style=flat-square&labelColor=57606a)](skills/lsh-init/SKILL.md) [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-1f7a4d?style=flat-square&labelColor=57606a)](LICENSE)
+
+## Install as a Claude Code plugin
+
+One marketplace, `leashr`, five plugins. Take the bundle you need, or the complete plugin:
+
+```sh
+claude plugin marketplace add Leashr/leashr-skills
+claude plugin install leashr-guard@leashr
+```
+
+| Plugin | Skills | Install | Installs with it |
+|---|---|---|---|
+| **`leashr-guard`**<br>rules and a budget | `lsh-init` `lsh-rules` `lsh-cap` `lsh-mission` `lsh-audit` `lsh-status` `lsh-learn` | `claude plugin install leashr-guard@leashr` | `leashr-cost` |
+| **`leashr-cost`**<br>what agents cost | `lsh-cost` `lsh-quota` `lsh-sync` | `claude plugin install leashr-cost@leashr` | nothing |
+| **`leashr-ship`**<br>from intention to reviewed PR | `lsh-prd` `lsh-ship` `lsh-prove` `lsh-review` `lsh-pr` | `claude plugin install leashr-ship@leashr` | nothing |
+| **`leashr-learn`**<br>long sessions and named agents | `lsh-context` `lsh-advisor` `lsh-agents` and the commands `/lsh-handoff`, `/lsh-resume` | `claude plugin install leashr-learn@leashr` | `leashr-guard`, `leashr-cost` |
+| **`leashr`**<br>complete | all eighteen | `claude plugin install leashr@leashr` | nothing |
+
+- **Why the dependencies.** The cap reads the cost that `lsh-cost` collects, so `leashr-guard` brings `leashr-cost`. The context and advisor hooks are written by `lsh-init`, so `leashr-learn` brings `leashr-guard`. Claude Code installs them for you.
+- **Complete or bundles, not both.** Each skill is in exactly one bundle, and `leashr` holds all of them: installed together they would load every skill twice (`/leashr:lsh-init` and `/leashr-guard:lsh-init`).
+- **Names.** Skills appear as `/<plugin>:<skill>`, for example `/leashr-guard:lsh-init`.
+- **No hook in any plugin.** The rules, cap and journal hooks are written into each project by `lsh-init`, so a project without `.leashr/` is not governed and not blocked.
+- **From a clone**, replace `Leashr/leashr-skills` with the path of the clone. Details and the skill-to-plugin matrix: [`docs/install.md`](docs/install.md#plugins).
 
 ## See it refuse
 
@@ -30,7 +53,7 @@ The call never runs. The animation is generated from the shipped hooks in a thro
 
 ## Install
 
-Two ways in. The project install writes the hooks that govern; the plugin gives Claude Code the skills.
+Two ways in. The project install writes the hooks that govern; the plugins give Claude Code the skills.
 
 ### In a project
 
@@ -39,7 +62,7 @@ npx leashr init                                           # from npm (leashr@0.1
 node skills/lsh-init/scripts/init.js --target <project>   # or from a clone of this repository
 ```
 
-To remove it again: `npx leashr uninstall` (same availability), or `node skills/lsh-init/scripts/uninstall.js --target <project>` from a clone. It takes out only what `init` added and keeps your own hooks, rules and settings; add `--dry-run` to preview. The audit journal stays unless you pass `--purge-audit`.
+To remove it again: `npx leashr uninstall` (from leashr 0.1.1; 0.1.0 has no `uninstall` command), or `node skills/lsh-init/scripts/uninstall.js --target <project>` from a clone. It takes out only what `init` added and keeps your own hooks, rules and settings; add `--dry-run` to preview. The audit journal stays unless you pass `--purge-audit`.
 
 Needs Node 24 and Claude Code. `--dry-run` shows what would be written; restart Claude Code in the project afterwards.
 
@@ -48,18 +71,11 @@ Needs Node 24 and Claude Code. `--dry-run` shows what would be written; restart 
   <img src="docs/assets/chart-install-light.svg" alt="Install measured: 95 ms median over 10 runs, 9 files in the project, 0 lines changed by a second run, 0 files written by a dry run." width="640">
 </picture>
 
-Uninstall details, cost collection (OpenTelemetry) and missions: [`docs/install.md`](docs/install.md).
+Uninstall, cost collection (OpenTelemetry) and missions: [`docs/install.md`](docs/install.md).
 
 ### As a Claude Code plugin
 
-The clone is also a local plugin marketplace named `leashr` ([`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)), holding one plugin, `leashr` ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)), with the eighteen public skills:
-
-```sh
-claude plugin marketplace add <path-to-the-clone>
-claude plugin install leashr@leashr
-```
-
-The skills then appear in every session as `/leashr:lsh-init`, `/leashr:lsh-rules` and so on. The plugin declares no hook: the rules, cap and journal hooks are written into each project by `lsh-init`, so a project without `.leashr/` is not governed and not blocked.
+See [Install as a Claude Code plugin](#install-as-a-claude-code-plugin) above: five plugins, one command each. They give Claude Code the skills; `lsh-init` still writes the hooks into each project.
 
 ## What you get
 

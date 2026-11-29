@@ -378,6 +378,7 @@ test('a CONFLICT explains exit code 3 like init does, except in a dry run (CA-08
   init({ target: dir, userSettings: NO_USER });
   fs.appendFileSync(path.join(dir, '.leashr', 'bin', 'cap.js'), '// mine\n');
   assert.doesNotMatch(uninstall({ target: dir, dryRun: true }).text, /Exit code 3/);
+  assert.doesNotMatch(uninstall({ target: dir, dryRun: true }).text, /Done: only what Leashr added/);
   assert.match(uninstall({ target: dir }).text, /Exit code 3: .*1 item was left untouched \(see CONFLICT above\)/);
 });
 
@@ -409,4 +410,12 @@ test('SKILL.md, docs/install.md and the spec each describe the unreadable status
     const ok = lines.some((l) => l.includes('statusline-chain.json') && /unreadable|illisible/.test(l) && l.includes('cap.js') && l.includes('CONFLICT'));
     assert.ok(ok, `${file}: no line with statusline-chain.json, unreadable, cap.js and CONFLICT`);
   }
+});
+
+test('a clean uninstall ends with one sentence: what was removed, that yours is untouched, and the restart', () => {
+  const dir = tempDir();
+  init({ target: dir, userSettings: NO_USER });
+  const result = uninstall({ target: dir });
+  assert.equal(result.conflicts, 0);
+  assert.match(result.text, /Done: only what Leashr added was removed, your own hooks, rules and settings are untouched\. Restart Claude Code/);
 });

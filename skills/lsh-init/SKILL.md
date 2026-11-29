@@ -1,6 +1,6 @@
 ---
 name: lsh-init
-description: Install Leashr governance in a project - default permission rules, the PreToolUse guard hook, the spending cap hooks and statusline, the failure recorder that feeds lsh-learn, the session hook that links sessions to missions, the audit reader, the .mission folder, and the OpenTelemetry settings that let cost be collected. Idempotent, merges without overwriting (an existing statusline is a conflict unless chained), refuses to write outside its target, and has a dry run that shows the diff. Use when the user wants to set up, install, initialise or repair Leashr in a repository.
+description: Install, update or repair Leashr in a repository (default permission rules, guard and spending-cap hooks, statusline, audit and mission folder), idempotent, with a dry run that shows the diff. Use when the user wants to set up, install, initialise or repair Leashr. Not for installing project dependencies or editing rules afterwards (lsh-rules).
 compatibility: Requires Node.js (tested on 24.14). Writes Claude Code settings; tested with Claude Code 2.1.310 only.
 ---
 

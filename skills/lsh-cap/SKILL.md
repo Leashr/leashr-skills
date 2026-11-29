@@ -1,6 +1,6 @@
 ---
 name: lsh-cap
-description: Enforce a spending cap per mission and per day on coding agents, refuse tool calls and prompts before more is spent, and stop everything with a kill switch. Spend comes from the same Claude Code cost estimate as lsh-cost (statusline and OpenTelemetry), never from a price table; a missing or stale signal blocks (fail closed). Use when the user wants to cap or limit agent spend, set a budget for a mission or a day, see how much of a cap is left, stop a runaway agent, or understand why a call was blocked by the cap.
+description: Set and enforce a spending cap per mission and per day, refuse calls before more is spent, and stop everything with a kill switch. Use when the user wants to cap, limit or set a budget for agent spend, see how much of a cap is left, stop a runaway agent, or learn why the cap blocked a call. Not for the subscription quota (lsh-quota) or a cost report (lsh-cost).
 compatibility: Requires Node.js (tested on 24.14). Spend signals (statusline, OpenTelemetry) are Claude Code features, tested with Claude Code 2.1.310. Refusals of the hooks (kill switch, cap reached) tested end to end with Claude Code 2.1.310, Codex 0.171.0, Cursor CLI 2026.11.19 and Antigravity 1.5.14.
 ---
 

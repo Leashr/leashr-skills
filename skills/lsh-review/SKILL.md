@@ -1,6 +1,6 @@
 ---
 name: lsh-review
-description: Independent, read-only review of a branch diff against its PRD by another model family than the author, with a verdict per acceptance criterion and mechanical flags (liar or deleted tests, secrets, new dependencies, instructions aimed at the reviewer, CI or settings files), then a final verdict merge, human-review or fix. Use when the user asks to review a diff or a branch against the spec, asks if a change is ready to merge, or before opening a pull request.
+description: Independent read-only review of a branch diff against its PRD by another model family, with a verdict per criterion and flags for liar tests, secrets and new dependencies. Use when the user asks to review a diff or branch against the spec, or whether a change is ready to merge. Not for opening the PR (lsh-pr) or running the criteria (lsh-prove).
 compatibility: Requires Node.js 24 or later (tested on 24.14), git, and the lsh-prd skill next to it (same plugin). Launching the reviewer on another model uses the Claude Code Agent tool; other agents can run the same brief in a separate session.
 ---
 

@@ -1,13 +1,13 @@
 [
   {
-    "id": "leashr@0.1.0",
+    "id": "leashr@0.1.1",
     "name": "leashr",
-    "version": "0.1.0",
-    "size": 228807,
-    "unpackedSize": 975674,
-    "shasum": "d940c517c529549123e52235089eb1a4487ee0cc",
-    "integrity": "sha512-xrANsgfYBqi5lLPTw+8c42JUOiuYZ+F0XDp81TT6lCt+okpmCBfwdu2ij4wRsQl/KWi+BrZaFIlasC0gx3a+rA==",
-    "filename": "leashr-0.1.0.tgz",
+    "version": "0.1.1",
+    "size": 232616,
+    "unpackedSize": 1002532,
+    "shasum": "d731c2dd93492964a0c5630eb1fc3be69ccc410c",
+    "integrity": "sha512-ntnfWC35uxhmcakpmulvIlZY/tXIRgdz88dzRMoAIMKwVzJ+tMqGdJKCJSdr3r4ijLbe3YJ7yiZ6XEafFvPskA==",
+    "filename": "leashr-0.1.1.tgz",
     "files": [
       {
         "path": "LICENSE",
@@ -16,7 +16,7 @@
       },
       {
         "path": "README.md",
-        "size": 12120,
+        "size": 13702,
         "mode": 420
       },
       {
@@ -41,7 +41,7 @@
       },
       {
         "path": "skills/lsh-advisor/SKILL.md",
-        "size": 6124,
+        "size": 5897,
         "mode": 420
       },
       {
@@ -61,12 +61,12 @@
       },
       {
         "path": "skills/lsh-agents/SKILL.md",
-        "size": 10000,
+        "size": 9801,
         "mode": 420
       },
       {
         "path": "skills/lsh-audit/scripts/audit.js",
-        "size": 15623,
+        "size": 16352,
         "mode": 420
       },
       {
@@ -76,7 +76,7 @@
       },
       {
         "path": "skills/lsh-audit/SKILL.md",
-        "size": 4848,
+        "size": 5166,
         "mode": 420
       },
       {
@@ -91,7 +91,7 @@
       },
       {
         "path": "skills/lsh-cap/SKILL.md",
-        "size": 15530,
+        "size": 15375,
         "mode": 420
       },
       {
@@ -106,7 +106,7 @@
       },
       {
         "path": "skills/lsh-context/SKILL.md",
-        "size": 8022,
+        "size": 7632,
         "mode": 420
       },
       {
@@ -126,7 +126,7 @@
       },
       {
         "path": "skills/lsh-cost/SKILL.md",
-        "size": 5438,
+        "size": 5386,
         "mode": 420
       },
       {
@@ -146,22 +146,22 @@
       },
       {
         "path": "skills/lsh-init/scripts/init.js",
-        "size": 23902,
+        "size": 24312,
         "mode": 420
       },
       {
         "path": "skills/lsh-init/scripts/runtime-hashes.json",
-        "size": 3985,
+        "size": 4058,
         "mode": 420
       },
       {
         "path": "skills/lsh-init/scripts/uninstall.js",
-        "size": 10739,
+        "size": 10975,
         "mode": 420
       },
       {
         "path": "skills/lsh-init/SKILL.md",
-        "size": 12840,
+        "size": 12604,
         "mode": 420
       },
       {
@@ -176,7 +176,7 @@
       },
       {
         "path": "skills/lsh-learn/SKILL.md",
-        "size": 4605,
+        "size": 4449,
         "mode": 420
       },
       {
@@ -191,7 +191,7 @@
       },
       {
         "path": "skills/lsh-mission/SKILL.md",
-        "size": 6428,
+        "size": 6412,
         "mode": 420
       },
       {
@@ -206,7 +206,7 @@
       },
       {
         "path": "skills/lsh-pr/SKILL.md",
-        "size": 2966,
+        "size": 2899,
         "mode": 420
       },
       {
@@ -216,7 +216,7 @@
       },
       {
         "path": "skills/lsh-prd/SKILL.md",
-        "size": 3523,
+        "size": 3439,
         "mode": 420
       },
       {
@@ -231,7 +231,7 @@
       },
       {
         "path": "skills/lsh-prove/SKILL.md",
-        "size": 3059,
+        "size": 3003,
         "mode": 420
       },
       {
@@ -241,7 +241,7 @@
       },
       {
         "path": "skills/lsh-quota/SKILL.md",
-        "size": 2651,
+        "size": 2516,
         "mode": 420
       },
       {
@@ -256,22 +256,22 @@
       },
       {
         "path": "skills/lsh-review/SKILL.md",
-        "size": 3547,
+        "size": 3431,
         "mode": 420
       },
       {
         "path": "skills/lsh-rules/scripts/cases.json",
-        "size": 102843,
+        "size": 123603,
         "mode": 420
       },
       {
         "path": "skills/lsh-rules/scripts/default-rules-history.json",
-        "size": 6736,
+        "size": 7986,
         "mode": 420
       },
       {
         "path": "skills/lsh-rules/scripts/default-rules.json",
-        "size": 25872,
+        "size": 29580,
         "mode": 420
       },
       {
@@ -291,7 +291,7 @@
       },
       {
         "path": "skills/lsh-rules/SKILL.md",
-        "size": 34041,
+        "size": 34020,
         "mode": 420
       },
       {
@@ -306,7 +306,7 @@
       },
       {
         "path": "skills/lsh-ship/SKILL.md",
-        "size": 5309,
+        "size": 5171,
         "mode": 420
       },
       {
@@ -321,7 +321,7 @@
       },
       {
         "path": "skills/lsh-status/SKILL.md",
-        "size": 3411,
+        "size": 3297,
         "mode": 420
       },
       {
@@ -346,7 +346,7 @@
       },
       {
         "path": "skills/lsh-sync/SKILL.md",
-        "size": 4671,
+        "size": 4625,
         "mode": 420
       }
     ],

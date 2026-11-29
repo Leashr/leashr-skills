@@ -1,6 +1,6 @@
 ---
 name: lsh-ship
-description: Agent-driven delivery chain from an intention to a reviewed pull request with two human gates only, PRD approval and merge. Chains lsh-prd, a build per phase, lsh-prove, an independent lsh-review on another model and lsh-pr, with its state on disk so an interrupted run resumes at the same step, bounded retries and an audit event per step. Use when the user says ship this, ship issue 12, take this from idea to PR, run the whole chain, or resume a delivery run.
+description: Run the whole delivery chain from an intention to a reviewed pull request with two human gates (PRD approval, merge), resuming at the same step if interrupted. Use when the user says ship this, ship issue 12, take this from idea to PR, or resume a delivery run. Not for a single step (lsh-prd, lsh-prove, lsh-review, lsh-pr).
 compatibility: Requires Node.js 24 or later (tested on 24.14), git, and the sibling skills lsh-prd, lsh-prove, lsh-review and lsh-pr (same plugin). The GitHub CLI gh is needed only to open the pull request. Reviewer on another model uses the Claude Code Agent tool.
 ---
 

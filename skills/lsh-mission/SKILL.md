@@ -1,6 +1,6 @@
 ---
 name: lsh-mission
-description: Set, show and end the current Leashr mission of a project so that agent cost and audit events are attributed to it, including subagents, after /clear and after a resumed session. Use when the user starts or switches a mission, task or ticket, asks which mission is active, ends one, or asks why cost is not attributed to a mission.
+description: Set, show and end the current mission so that cost and audit events are attributed to it, subagents and resumed sessions included. Use when the user starts, switches or ends a mission, task or ticket, asks which mission is active, or why cost is not attributed. Not for budgets (lsh-cap) or cost reports (lsh-cost).
 compatibility: Requires Node.js (tested on 24.14). Cost attribution through OTEL_RESOURCE_ATTRIBUTES works with Claude Code only (tested on 2.1.310).
 ---
 

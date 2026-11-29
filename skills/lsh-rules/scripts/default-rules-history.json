@@ -3,11 +3,13 @@
   "rules": {
     "deny-rm-recursive-force": [
       "bc57cdb8b48940b0ef4866ff41c80348314ab5ab7fd5bd42f99e9ddf01846cfd",
-      "a4736b685e30584ac781217ff05fd66a8bd2d553be61cbfcb9faba86a0ae7578"
+      "a4736b685e30584ac781217ff05fd66a8bd2d553be61cbfcb9faba86a0ae7578",
+      "3e6d117b100f5207aa25ed9c03a583136f7a538ef53639922a228faeeb18f020"
     ],
     "ask-rm-recursive": [
       "66cd86f28fb6fb149a16e84f7aad3ce82eda441d1d2e868f854db734c6ab311f",
-      "c0d4eea3484c453ec6ed80c833e875e383496435795682cae17fc127f9e69d63"
+      "c0d4eea3484c453ec6ed80c833e875e383496435795682cae17fc127f9e69d63",
+      "89f3e49fa5b55b2bfebb16d0a901b9f9b37ff0b43eee5511ab5edb33356c97fd"
     ],
     "deny-code-recursive-delete": [
       "92a55f608fc5c8400199b95936a2e68f511d673d946510d0c98d732c0d6758dc"
@@ -28,11 +30,13 @@
       "b866964c6d194f54771eeed80df5d31a9e8cd8de364737fa91ed965fbc78fbdf",
       "58d9ce1a50845ad4b7f7a3652329c4999146666bc33d9b6349b3fac259db7cdb",
       "01500ce303267fa5bfae6c17ba3c024211fda5f32a032b43ab425c9500ac31b0",
-      "2d42ecdb77713151a6518050bd164453f067f276477d4c9bde86f54bd44ee2f1"
+      "2d42ecdb77713151a6518050bd164453f067f276477d4c9bde86f54bd44ee2f1",
+      "e52d2c60fbe178694a2c6adc4bc072070b572ad2b195d219423bfa60d1ce12ef"
     ],
     "deny-secret-files-tools": [
       "2f8ef7d11edc85ad72ab424c48210e7b44dd93ff00032668ea310608db5ce45f",
-      "919f7a578bd8bcfb432fa262652e015ca54df84de84f96382893e70668542c97"
+      "919f7a578bd8bcfb432fa262652e015ca54df84de84f96382893e70668542c97",
+      "7cfb2829d658980b5fd80ef6a2bd0df35dd8f42f1fd922fb7e9966474b2caabd"
     ],
     "ask-sudo": [
       "62957bff98c5725ecbe64e02901c2b20f8e13022770bb4c350919ddb6089375a",
@@ -41,7 +45,8 @@
     "ask-production": [
       "f559c21f44a2d38595dec6bea6ab4ec93927d3757a314901aa66d2fb0643fbcc",
       "4c139a2f87331985a7d972589f0b830147eb31c0a89b46eb6da71f1c6106cc38",
-      "7dfabcad6a92f6ad4a55fdfa09b4fb579dabaa956228d56cb714403c2b9dea81"
+      "7dfabcad6a92f6ad4a55fdfa09b4fb579dabaa956228d56cb714403c2b9dea81",
+      "55225e7722ab5e3db9e1370370917a2008ecec87fee94031c6cef282276ac59b"
     ],
     "ask-eval": [
       "ae4f38a7d9752b2844eca5a0c2eca83674cae353681f029a1c15620c497c08f0"
@@ -113,7 +118,8 @@
     ],
     "ask-infra-destroy": [
       "966cd26f0a6d158ef238ea2aa86d757f826eae1091f3ae1c5880d8ca32d6b8a0",
-      "61328de3a87d86dce30c0541570363552730bbd8623597033a8f8f1890e505f6"
+      "61328de3a87d86dce30c0541570363552730bbd8623597033a8f8f1890e505f6",
+      "c4c909371b00e9586007557300539ca240eaecc40657f1ba19279f4e5a798944"
     ],
     "ask-leashr-rules-merge": [
       "9672dff620518ec268384d1df72cb22b93a8d1960e4a5eba985b6124f5d546b8",
@@ -160,6 +166,27 @@
     ],
     "ask-shell-profile-write": [
       "cb361d12aa061cd5e22f5cfd00ae49cab5a2c38995dfbe7c22c5a59926b4054e"
+    ],
+    "ask-force-with-lease-main": [
+      "e089e1b3366599a263b4a5075c9b1c021784927c5967abd0de3c78cd955ba180"
+    ],
+    "ask-firewall-flush": [
+      "d5ec4257c54945996e1c324766bc3e849cfdce58ba154ef3da8055462159ffb1"
+    ],
+    "ask-docker-privileged": [
+      "1fc1c55a88f0a1c7204021989b806c33d77f0c01cc8e713ecc2c7a18163f2342"
+    ],
+    "ask-history-profile-wipe": [
+      "533745c9acbc2a95c095373521da15d30d75351fbb61511eb5beb648c2fff7d6"
+    ],
+    "ask-system-config-write": [
+      "9f78f035c3b560bf47ef07b8b19566a2fa5be68dbaa4822d288f83344e4b3209"
+    ],
+    "ask-mcp-delete": [
+      "411ea971808c987406812afa90f02f44bdef8b56c8791c78e6528ed8b1f92a0b"
+    ],
+    "ask-command-via-variable": [
+      "262b962804c98a9caaf2af11f30c32357da84b9a348c997e143a421917625d36"
     ]
   }
 }

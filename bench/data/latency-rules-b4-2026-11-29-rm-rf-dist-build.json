@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-29T01:17:41.254Z",
+  "command": "rm -rf dist && npm run build",
+  "transcript": false,
+  "results": {
+    "node-baseline": {
+      "n": 50,
+      "median_ms": 44.2,
+      "p95_ms": 76.4,
+      "min_ms": 38.4
+    },
+    "rules-before": {
+      "n": 50,
+      "median_ms": 68.7,
+      "p95_ms": 122.6,
+      "min_ms": 61.1
+    },
+    "rules-after": {
+      "n": 50,
+      "median_ms": 69.6,
+      "p95_ms": 145.3,
+      "min_ms": 61.9
+    }
+  }
+}

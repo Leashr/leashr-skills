@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-29T01:17:52.754Z",
+  "command": "rm -rf ~",
+  "transcript": false,
+  "results": {
+    "node-baseline": {
+      "n": 50,
+      "median_ms": 44.4,
+      "p95_ms": 111.9,
+      "min_ms": 37.1
+    },
+    "rules-before": {
+      "n": 50,
+      "median_ms": 66.4,
+      "p95_ms": 119.8,
+      "min_ms": 57.1
+    },
+    "rules-after": {
+      "n": 50,
+      "median_ms": 68.3,
+      "p95_ms": 124.9,
+      "min_ms": 59
+    }
+  }
+}

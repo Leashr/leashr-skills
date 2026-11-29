@@ -1,6 +1,6 @@
 ---
 name: lsh-audit
-description: Read the Leashr audit trail - every allow, deny, ask, defer and spending-cap decision made on agent tool calls and prompts, with the rule, session, agent, subagent and mission behind it - filtered by period, type, decision, rule, mission or session, summarised, or exported as JSON, JSONL or CSV. Read-only, and secrets are masked in every output. Use when the user asks what the agent was allowed or refused, why a call was blocked, which rule fired, what happened in a session or mission, or wants an audit export.
+description: Read the audit trail of what the agent was allowed, denied or asked to do, filtered by period, rule, mission or session, summarised or exported as JSON or CSV (read-only, secrets masked). Use when the user asks why a call was blocked or denied, which rule fired, what happened in a session or mission, or wants an audit export. Not for writing rules (lsh-rules) or costs (lsh-cost).
 compatibility: Requires Node.js (tested on 24.14). Reads the journal written by lsh-rules, lsh-cap, lsh-learn, lsh-mission and lsh-cost; any agent whose hooks write it.
 ---
 
@@ -37,6 +37,7 @@ Decision events carry `session`, `agent` (the sub-agent name Claude Code gives t
 Counts by type, decision, rule, mission, session, agent id and agent name (all runs of a name together); refused or asked calls; kill switch changes; and:
 
 - **Tool calls**: lsh-rules and lsh-cap each decide every call; events are joined by `session` + `tool_use_id`. The final decision is the strongest vote, as Claude Code applies it: deny over ask over allow, and a defer is no vote. A warning lists calls decided by fewer hooks than the others (hook missing, crashed or added later).
+- **lsh:merge decisions**: one `merge.decision` event per decision of the merge agent (`merge`, `ask-human`, `wait`), written by the lsh:merge workflow or its local agent. They are listed by default (`--type merge` to see only them), counted in `Decisions` and `By rule`, and a separate line gives how many were executed and how many only observed. Printed fields: `pr`, `head`, `base`, `mode`, `executed`, `cost_usd`, with the usual decision fields.
 - **Estimated cost in scope**: `cost.request` events, deduplicated by session and request id and attributed to missions by the same `events.js` code as `lsh-cost`, so the total equals the `lsh-cost` report for the same mission or session (tested). With `--since`/`--until` only requests in the period count.
 
 ## Privacy

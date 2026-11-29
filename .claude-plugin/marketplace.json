@@ -1,6 +1,6 @@
 {
   "name": "leashr",
-  "description": "Leashr: governance skills for coding agents (rules, caps, cost, audit).",
+  "description": "Leashr: governance for coding agents. One complete plugin (leashr) or four you install separately (leashr-guard, leashr-cost, leashr-ship, leashr-learn).",
   "owner": {
     "name": "leashr",
     "url": "https://github.com/leashr"
@@ -8,8 +8,24 @@
   "plugins": [
     {
       "name": "leashr",
+      "displayName": "Leashr",
+      "version": "0.1.1",
       "source": "./",
-      "description": "Governance for coding agents: permission rules, spending caps, estimated cost per mission, audit journal, named model-tier agents, and a delivery chain from PRD to reviewed pull request.",
+      "description": "The complete plugin, all eighteen skills: permission rules, spending caps, estimated cost per mission, audit journal, named model-tier agents, and a delivery chain from PRD to reviewed pull request. Do not install it next to the four leashr-* plugins: they hold the same skills.",
+      "author": {
+        "name": "leashr",
+        "url": "https://github.com/leashr"
+      },
+      "repository": "https://github.com/leashr/leashr-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "governance",
+        "permissions",
+        "hooks",
+        "cost",
+        "audit",
+        "spending-cap"
+      ],
       "skills": [
         "./skills/lsh-advisor",
         "./skills/lsh-agents",
@@ -29,6 +45,123 @@
         "./skills/lsh-ship",
         "./skills/lsh-status",
         "./skills/lsh-sync"
+      ],
+      "commands": [
+        "./plugin-commands/lsh-handoff.md",
+        "./plugin-commands/lsh-resume.md"
+      ]
+    },
+    {
+      "name": "leashr-guard",
+      "displayName": "Leashr Guard",
+      "version": "0.1.1",
+      "source": "./",
+      "description": "Keep an agent inside rules and a budget: install Leashr in a project, permission rules before each tool call, spending caps and kill switch, missions, audit journal, recap, failure-loop detection. Needs leashr-cost, installed with it: the caps read the cost collector.",
+      "author": {
+        "name": "leashr",
+        "url": "https://github.com/leashr"
+      },
+      "repository": "https://github.com/leashr/leashr-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "governance",
+        "permissions",
+        "hooks",
+        "audit",
+        "spending-cap"
+      ],
+      "dependencies": [
+        "leashr-cost"
+      ],
+      "skills": [
+        "./skills/lsh-audit",
+        "./skills/lsh-cap",
+        "./skills/lsh-init",
+        "./skills/lsh-learn",
+        "./skills/lsh-mission",
+        "./skills/lsh-rules",
+        "./skills/lsh-status"
+      ]
+    },
+    {
+      "name": "leashr-cost",
+      "displayName": "Leashr Cost",
+      "version": "0.1.1",
+      "source": "./",
+      "description": "See what coding agents cost: estimated cost and tokens per mission, model and agent from real signals, Claude subscription quota, and an opt-in push of metrics to the hosted dashboard. Standalone.",
+      "author": {
+        "name": "leashr",
+        "url": "https://github.com/leashr"
+      },
+      "repository": "https://github.com/leashr/leashr-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "cost",
+        "tokens",
+        "quota",
+        "opentelemetry"
+      ],
+      "skills": [
+        "./skills/lsh-cost",
+        "./skills/lsh-quota",
+        "./skills/lsh-sync"
+      ]
+    },
+    {
+      "name": "leashr-ship",
+      "displayName": "Leashr Ship",
+      "version": "0.1.1",
+      "source": "./",
+      "description": "From an intention to a reviewed pull request: PRD with numbered acceptance criteria, proof of each criterion, independent review, pull request built from evidence, and the two-gate chain that drives them. Standalone.",
+      "author": {
+        "name": "leashr",
+        "url": "https://github.com/leashr"
+      },
+      "repository": "https://github.com/leashr/leashr-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "prd",
+        "review",
+        "pull-request",
+        "delivery"
+      ],
+      "skills": [
+        "./skills/lsh-pr",
+        "./skills/lsh-prd",
+        "./skills/lsh-prove",
+        "./skills/lsh-review",
+        "./skills/lsh-ship"
+      ]
+    },
+    {
+      "name": "leashr-learn",
+      "displayName": "Leashr Learn",
+      "version": "0.1.1",
+      "source": "./",
+      "description": "Get more from long sessions: context report, handoff and guided compaction, governed second opinion before a risky step, and named model-tier agents. Needs leashr-guard, installed with it: the context and advisor hooks are written by lsh-init.",
+      "author": {
+        "name": "leashr",
+        "url": "https://github.com/leashr"
+      },
+      "repository": "https://github.com/leashr/leashr-skills",
+      "license": "Apache-2.0",
+      "keywords": [
+        "context",
+        "handoff",
+        "advisor",
+        "agents"
+      ],
+      "dependencies": [
+        "leashr-guard"
+      ],
+      "skills": [
+        "./skills/lsh-advisor",
+        "./skills/lsh-agents",
+        "./skills/lsh-context"
+      ],
+      "commands": [
+        "./plugin-commands/lsh-handoff.md",
+        "./plugin-commands/lsh-resume.md"
       ]
     }
   ]

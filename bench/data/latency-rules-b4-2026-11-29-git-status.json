@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-29T01:17:29.565Z",
+  "command": "git status",
+  "transcript": false,
+  "results": {
+    "node-baseline": {
+      "n": 50,
+      "median_ms": 39.5,
+      "p95_ms": 138,
+      "min_ms": 36.3
+    },
+    "rules-before": {
+      "n": 50,
+      "median_ms": 59.8,
+      "p95_ms": 97.2,
+      "min_ms": 56.2
+    },
+    "rules-after": {
+      "n": 50,
+      "median_ms": 61.6,
+      "p95_ms": 115.6,
+      "min_ms": 57.1
+    }
+  }
+}

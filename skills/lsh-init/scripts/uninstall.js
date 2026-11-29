@@ -176,6 +176,7 @@ function uninstall({ target, dryRun = false, purgeAudit = false }) {
   }
   const conflicts = plan.filter((s) => s.kind === 'conflict').length;
   if (conflicts && !dryRun) lines.push('', `Exit code 3: everything else Leashr added was removed or kept as listed, but ${conflicts} item${conflicts > 1 ? 's were' : ' was'} left untouched (see CONFLICT above). Resolve ${conflicts > 1 ? 'them' : 'it'} and re-run, or accept it as is.`);
+  if (!conflicts && !dryRun && plan.some((s) => s.kind !== 'same')) lines.push('', 'Done: only what Leashr added was removed, your own hooks, rules and settings are untouched. Restart Claude Code in the project to unload the hooks.');
   return { plan, conflicts, text: `${lines.join('\n')}\n` };
 }
 

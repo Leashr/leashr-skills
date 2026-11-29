@@ -12,7 +12,7 @@ const tls = require('node:tls');
 
 const ROOT = path.join(__dirname, '..');
 const marketplace = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
-const shipped = marketplace.plugins[0].skills.map((p) => p.slice('./skills/'.length));
+const shipped = marketplace.plugins.find((p) => p.name === 'leashr').skills.map((p) => p.slice('./skills/'.length));
 const NETWORK = /\bfetch\(|(?:require\s*\(|import\s*\(|\bfrom\s)\s*['"`](?:node:)?(?:http|https|http2|net|tls|dgram|dns|dns\/promises)['"`]|\b(?:curl|wget|ncat|telnet|scp)\b|Invoke-WebRequest|XMLHttpRequest|WebSocket/g;
 const ALLOWED = { 'lsh-sync/scripts/sync.js': ['fetch('], 'lsh-cost/scripts/collector.js': ["require('node:http'"] };
 const SYNC = path.join(ROOT, 'skills', 'lsh-sync', 'scripts', 'sync.js');

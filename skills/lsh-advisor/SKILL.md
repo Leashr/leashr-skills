@@ -1,6 +1,6 @@
 ---
 name: lsh-advisor
-description: Governed second opinion before a risky step - deterministic rules (recursive deletes, branch and database deletes, database resets and migrations, CI, auth and settings files, SQL policies and grants, the same call failing again and again) hold the call once until a stronger model (claude-opus-5-5 by default) has advised on a short brief, never the whole transcript. Calls and cost are capped per mission and journaled. Use when the user wants an expert check before destructive, security or migration work, wants to cap or audit advisor calls, or asks how often the advisor would have fired on past sessions.
+description: Get a stronger model's advice on a short brief before a risky step (recursive delete, branch or database delete, migration, CI or auth file edit, the same call failing again and again). Use when the user wants an expert check before destructive, security or migration work, or wants to cap or audit advisor calls. Not for permission rules (lsh-rules) or reviewing a diff (lsh-review).
 compatibility: Requires Node.js (tested on 24.14) and the claude CLI for the advice itself (tested with Claude Code 2.1.310). The hook is a Claude Code PreToolUse hook installed by lsh-init --advisor. The failures rule reads tool.failed events written by lsh-learn.
 ---
 

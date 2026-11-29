@@ -1,6 +1,6 @@
 ---
 name: lsh-quota
-description: Show how much of the Claude subscription quota (5-hour and 7-day rate limit windows) is used and remaining, when it resets, and a linear projection from the use observed in the current window - only from recorded rate_limits samples, printing n/a when there is no signal. Use when the user asks how much quota is left, whether they will hit the limit before the reset, how fast the quota is going, or when it resets.
+description: Show how much of the Claude subscription quota (5-hour and 7-day windows) is used, when it resets, and a projection. Use when the user asks how much quota is left, whether the limit will be hit before the reset, or when it resets. Not for spend limits (lsh-cap) or cost (lsh-cost).
 compatibility: Requires Node.js (tested on 24.14). Samples come from the Claude Code statusline (interactive sessions); tested with Claude Code 2.1.310 only.
 ---
 

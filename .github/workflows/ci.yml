@@ -47,6 +47,9 @@ jobs:
         run: node skills/lsh-rules/scripts/rules.js test
       - name: Repository scripts tests
         run: node --test "scripts/*.test.js"
+      - name: Friction non-regression (context tokens, benign interruptions, hook latency)
+        if: matrix.os == 'ubuntu-latest'
+        run: node --test bench/scripts/friction.test.js
 
   secrets:
     runs-on: ubuntu-latest

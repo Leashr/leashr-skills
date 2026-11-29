@@ -448,8 +448,8 @@ test('review P2 (3): MCP tools that write are refused to lsh:review; read tools 
   for (const tool of writing) {
     assert.equal(decide(compiled, tool, {}, 'lsh:review').decision, 'deny', tool);
     assert.equal(decide(compiled, tool, {}, 'lsh:review').rule, 'deny-review-write-tools', tool);
-    assert.equal(decide(compiled, tool, {}, 'lsh:standard').decision, 'defer', tool);
-    assert.equal(decide(compiled, tool, {}).decision, 'defer', tool);
+    assert.equal(decide(compiled, tool, {}, 'lsh:standard').decision, /delete/i.test(tool) ? 'ask' : 'defer', tool);
+    assert.equal(decide(compiled, tool, {}).decision, /delete/i.test(tool) ? 'ask' : 'defer', tool);
   }
   for (const tool of reading) assert.equal(decide(compiled, tool, {}, 'lsh:review').decision, 'defer', tool);
 });
@@ -623,7 +623,7 @@ test('tool adapters: another agent shell name is judged like Bash, the audit kee
 
 test('tool adapters: argv arrays are joined and bash -lc is an interpreter wrapper', () => {
   const compiled = compileRules(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
-  for (const toolInput of [{ command: ['bash', '-lc', 'rm -rf build'] }, { cmd: ['sh', '-c', "echo 'x' && rm -rf ~"] }, { cmd: 'rm -rf build' }]) {
+  for (const toolInput of [{ command: ['bash', '-lc', 'rm -rf src'] }, { cmd: ['sh', '-c', "echo 'x' && rm -rf ~"] }, { cmd: 'rm -rf src' }]) {
     assert.equal(decide(compiled, 'shell', toolInput).decision, 'deny', JSON.stringify(toolInput));
   }
   assert.equal(decide(compiled, 'shell', { command: ['bash', '-lc', 'git status'] }).decision, 'defer');
@@ -631,8 +631,8 @@ test('tool adapters: argv arrays are joined and bash -lc is an interpreter wrapp
 
 test('tool adapters: an unknown tool name is never denied by default and keeps matching its own rules', () => {
   const compiled = compileRules(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
-  assert.equal(decide(compiled, 'brand_new_shell', { command: 'rm -rf build' }).decision, 'defer');
-  assert.equal(decide(compiled, 'toString', { command: 'rm -rf build' }).decision, 'defer');
+  assert.equal(decide(compiled, 'brand_new_shell', { command: 'rm -rf src' }).decision, 'defer');
+  assert.equal(decide(compiled, 'toString', { command: 'rm -rf src' }).decision, 'defer');
   const own = compileRules({ version: 1, rules: [{ id: 'deny-own', decision: 'deny', tool: 'run_shell_command', command: 'ls' }] });
   assert.equal(decide(own, 'run_shell_command', { command: 'ls' }).decision, 'deny');
   const bashRule = compileRules({ version: 1, rules: [{ id: 'deny-bash', decision: 'deny', tool: 'Bash', command: 'ls' }] });
@@ -752,12 +752,12 @@ const SHELL_SPELLINGS = [
   ['git push -f', "git push -$'f'"],
   ['git push -f', 'git push -${x}f'],
   ['git reset --hard', 'git re\\set --hard'],
-  ['rm -rf build', 'r""m -rf build'],
-  ["rm -rf build", "r''m -rf build"],
-  ['rm -rf build', 'r\\m -rf build'],
-  ['rm -rf build', 'r$@m -rf build'],
-  ['rm -rf build', 'r${x}m -rf build'],
-  ['rm -rf build', 'rm -r$*f build'],
+  ['rm -rf src', 'r""m -rf src'],
+  ["rm -rf src", "r''m -rf src"],
+  ['rm -rf src', 'r\\m -rf src'],
+  ['rm -rf src', 'r$@m -rf src'],
+  ['rm -rf src', 'r${x}m -rf src'],
+  ['rm -rf src', 'rm -r$*f src'],
   ['git push -f', 'cat <<EOF | bash\ngit push -f\nEOF'],
   ['git push -f', "cat <<'EOF' | sudo bash -s\ngit push -f\nEOF"],
   ['git push -f', 'cat <<EOF\n$(git push -f)\nEOF'],
@@ -814,7 +814,7 @@ test('#47 shell spellings: what the shell only prints or reads as data keeps its
   const reviewer = (command) => decide(compiled, 'Bash', { command }, 'lsh:review').decision;
   for (const command of [
     "cat <<'EOF' > notes.md\nNever git push -f\nEOF",
-    'cat <<EOF > notes.md\nNever run rm -rf build\nEOF',
+    'cat <<EOF > notes.md\nNever run rm -rf src\nEOF',
     'git commit -m "$(cat <<\'EOF\'\nWhy git push --force is banned\nEOF\n)"',
     "echo 'never git push -f' | grep force",
     'echo "rm -rf is dangerous" && sh build.sh',

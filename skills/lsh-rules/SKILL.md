@@ -1,6 +1,6 @@
 ---
 name: lsh-rules
-description: Write, check and test the project's Leashr permission rules (allow, ask or deny per tool and command or path pattern) and run them as a PreToolUse hook that blocks dangerous agent actions and logs every decision. Use when the user wants to block or allow a command, review what the agent may run, add a guard rule, prove that a rule blocks, or debug a blocked tool call.
+description: Write, check and test permission rules (allow, ask or deny per command or path) that run as a PreToolUse hook and block dangerous agent actions. Use when the user wants to block or allow a command, add a guard rule, prove that a rule blocks, or debug a denied or blocked tool call. Not for reading past decisions (lsh-audit) or spend limits (lsh-cap).
 compatibility: Requires Node.js (tested on 24.14). Hook tested end to end with Claude Code 2.1.310, Codex 0.171.0, Cursor CLI 2026.11.19 and Antigravity 1.5.14.
 ---
 
@@ -51,7 +51,7 @@ Rules live in the project, in `.leashr/rules.json`, versioned with the code. `sc
    Side effects, by design: a word quoted alone is read without its quotes (`echo "rm" "-rf" "x"` is judged like `echo rm -rf x`); the quoted text of a stage piped into a shell or an interpreter is judged even when that one runs a script file (`echo "rm -rf x" | bash script.sh`). Still not seen: a command built at run time (`a=gi; ${a}t push -f`, `c=push; git $c -f`, `r$x` with `x=m`, `$(printf '\x72m') -rf x`, `base64 -d | bash`, a value read from a file or the network), a glob in a command path (`/bin/r?`), a group piped into a shell (`{ echo '...'; } | bash`), `xargs ... sh -c`, a function defined earlier, and a script called by name (`echo '...' > x.sh && bash x.sh`).
 2. For each segment, the most restrictive matching rule wins: `deny` over `ask` over `allow`, whatever the order in the file.
 3. A segment that no rule matches takes `default` (`allow`, `defer`, `ask` or `deny`). `defer` means Leashr has no opinion and the agent's own permission settings decide.
-4. The call takes the most restrictive segment decision (`deny` > `ask` > `defer` > `allow`). So `ls && rm -rf build` is denied, and `ls; curl x` is only allowed if every part is allowed.
+4. The call takes the most restrictive segment decision (`deny` > `ask` > `defer` > `allow`). So `ls && rm -rf src` is denied, and `ls; curl x` is only allowed if every part is allowed.
 
 ## Commands
 
