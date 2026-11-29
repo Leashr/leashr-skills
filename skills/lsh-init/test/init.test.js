@@ -391,7 +391,7 @@ test('exit 3 on an existing statusline is explained and the rest is written', ()
   const result = spawnSync(process.execPath, [INIT, '--target', dir, '--scope', 'project', '--user-settings', userSettings], { encoding: 'utf8' });
   assert.equal(result.status, 3);
   assert.match(result.stdout, /CONFLICT\s+\.claude\/settings\.json/);
-  assert.match(result.stdout, /Exit code 3: everything else was written and works/);
+  assert.match(result.stdout, /Exit code 3: everything else was written and works \(rules, guard hook, spending-cap hooks, audit\)\. Only your existing statusLine was left as it is\. .*re-run with --chain-statusline/);
   assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin')));
 });
 

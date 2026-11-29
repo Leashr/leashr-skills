@@ -1,6 +1,6 @@
 ---
 name: lsh-context
-description: See what fills the context of a Claude Code session (tokens of the last call, biggest tool results), write a handoff of the session before a /clear (user requests verbatim, commands that failed, refusals, proofs, files touched, decisions quoted from the transcript), and load that handoff back in a fresh session. With lsh-init --context, /compact itself is guided (requests, dead ends and files kept verbatim, no reply-only summary) and the dead ends are recalled once compacted. No model call for the facts, no network. Use when the context is getting full, before /clear or /compact, when the user asks for a handoff, a resume of the previous session, or why the session is slow or expensive.
+description: See what fills the session context, write a handoff before /clear or /compact, and load it back in a fresh session, with no model call. Use when the context is getting full, the session is slow or expensive, or the user asks for a handoff or to resume the previous session. Not for cost totals (lsh-cost).
 compatibility: Requires Node.js (tested on 24.14). Reads the Claude Code transcript format of version 2.1.310 (projects folder, JSONL); the report and the handoff need that format, other agents are not covered. Pairs with lsh-mission, lsh-audit and lsh-cost when they are installed.
 ---
 

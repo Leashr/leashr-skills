@@ -87,7 +87,22 @@
   "lsh-rules": [
     { "kind": "trigger", "prompt": "Block rm -rf and allow npm test: write the permission rules and prove that the rule blocks.", "why": "écriture et test de règles de permission" },
     { "kind": "no-trigger", "prompt": "Summarise the cost of this session per model.", "instead": "lsh-cost", "why": "rapport de coût" },
-    { "kind": "ambiguous", "prompt": "Why was my command denied?", "candidates": ["lsh-rules", "lsh-audit"], "why": "règle à déboguer ou décision à relire dans l'audit" }
+    { "kind": "ambiguous", "prompt": "Why was my command denied by the rules?", "candidates": ["lsh-rules", "lsh-audit"], "why": "règle à déboguer ou décision à relire dans l'audit" }
+  ],
+  "lsh-context": [
+    { "kind": "trigger", "prompt": "The context is almost full: write a handoff of this session before I clear it.", "why": "handoff avant /clear" },
+    { "kind": "no-trigger", "prompt": "How much has this mission cost per model?", "instead": "lsh-cost", "why": "coût de la mission, pas le contexte" },
+    { "kind": "ambiguous", "prompt": "Why is this session so slow and expensive?", "candidates": ["lsh-context", "lsh-cost", "lsh-cadence"], "why": "contexte trop plein, coût ou mauvais palier de modèle" }
+  ],
+  "lsh-context": [
+    { "kind": "trigger", "prompt": "The context is almost full: write a handoff of this session before I clear it.", "why": "handoff avant /clear" },
+    { "kind": "no-trigger", "prompt": "How much has this mission cost per model?", "instead": "lsh-cost", "why": "coût de la mission, pas le contexte" },
+    { "kind": "ambiguous", "prompt": "Why is this session so slow and expensive?", "candidates": ["lsh-context", "lsh-cost", "lsh-cadence"], "why": "contexte trop plein, coût ou mauvais palier de modèle" }
+  ],
+  "lsh-status": [
+    { "kind": "trigger", "prompt": "Where do things stand on the current mission: what is blocked and how much has it cost so far?", "why": "récapitulatif mission, blocages et coût" },
+    { "kind": "no-trigger", "prompt": "Export every denied decision of last week to CSV.", "instead": "lsh-audit", "why": "export du journal, pas un récapitulatif" },
+    { "kind": "ambiguous", "prompt": "Why did the agent stop?", "candidates": ["lsh-status", "lsh-cap", "lsh-audit"], "why": "plafond atteint, kill switch ou refus à relire" }
   ],
   "lsh-context": [
     { "kind": "trigger", "prompt": "The context is almost full: write a handoff of this session before I clear it.", "why": "handoff avant /clear" },

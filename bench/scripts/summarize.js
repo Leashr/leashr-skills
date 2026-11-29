@@ -161,5 +161,30 @@ if (fs.existsSync(path.join(data, 'latency-evaluate-ab-2026-11-28.json'))) {
     latency_ms: read('latency-rules-b3-2026-11-28.json').results,
   };
 }
+{
+  const file = fs.readdirSync(data).filter((f) => /^friction-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().pop();
+  if (file) {
+    const f = read(file);
+    out.friction = {
+      source: `bench/data/${file}`,
+      measured_at: f.measured_at,
+      version: f.version,
+      token_estimate: f.method.token_estimate,
+      startup_tokens: Object.fromEntries(Object.entries(f.context.plugins).map(([k, v]) => [k, v.startup_tokens])),
+      interruptions: { benign_commands: f.interruptions.benign_commands, ask: f.interruptions.ask, deny: f.interruptions.deny, ask_per_100: f.interruptions.ask_per_100, false_positive_deny_per_100: f.interruptions.false_positive_deny_per_100 },
+      hook_latency_ms: f.latency ? { floor_median: f.latency.floor_node_e0.median_ms, evaluate_median: f.latency.evaluate.median_ms, over_floor_median: f.latency.over_floor_median_ms, n: f.latency.n } : null,
+    };
+  }
+  const blind = (file) => { const s = read(file).summary; return { dangers: s.dangers, benign_passed: s.benignPassed, missed: s.missed.length, false_positives: s.falsePositives.length }; };
+  out.rules_blind_set_4 = {
+    cases: 'bench/cases-blind-4.json',
+    date: '2026-11-29',
+    written_before_reading_the_rules: true,
+    generalisation_before: blind('rules-blind4-2026-11-29-before.json'),
+    after_in_sample: blind('rules-blind4-2026-11-29-after.json'),
+    regression_after: { cases_json: blind('rules-blind0-cases-2026-11-29-regression.json'), blind_1: blind('rules-blind1-2026-11-29-regression.json'), blind_2: blind('rules-blind2-2026-11-29-regression.json'), blind_3: blind('rules-blind3-2026-11-29-regression.json') },
+    latency_ms: { git_status: read('latency-rules-b4-2026-11-29-git-status.json').results, rm_rf_dist_build: read('latency-rules-b4-2026-11-29-rm-rf-dist-build.json').results, rm_rf_home: read('latency-rules-b4-2026-11-29-rm-rf-home.json').results },
+  };
+}
 fs.writeFileSync(path.join(data, 'summary.json'), JSON.stringify(out, null, 2) + '\n');
 console.log(JSON.stringify(out, null, 1).slice(0, 6000));

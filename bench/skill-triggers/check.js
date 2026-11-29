@@ -139,7 +139,8 @@ function main(argv) {
     outer: for (const [name, list] of Object.entries(cases)) {
       for (const c of list) {
         if (spent >= o.budget) { console.log(`STOP: budget ${o.budget} USD reached`); failed = true; break outer; }
-        const r = askModel(c.prompt, skills, o.model);
+        let r = askModel(c.prompt, skills, o.model);
+        for (let retry = 0; retry < 2 && r.pick === 'unparsed'; retry++) { spent += r.costUsd; r = askModel(c.prompt, skills, o.model); }
         spent += r.costUsd;
         const ok = liveOk(c.kind, name, c, r.pick);
         if (!ok) failed = true;
@@ -158,4 +159,4 @@ if (require.main === module) {
   try { process.exitCode = main(process.argv.slice(2)); } catch (err) { console.error(err.message); process.exitCode = 2; }
 }
 
-module.exports = { discoverSkills, rank, validateCases, coherence, tokens };
+module.exports = { discoverSkills, rank, validateCases, coherence, tokens, askModel, fold };

@@ -1,0 +1,553 @@
+{
+  "date": "2026-11-29T01:34:28.235Z",
+  "model": "claude-haiku-5-5",
+  "totalCostUsd": 0.64408874,
+  "rows": [
+    {
+      "skill": "lsh-scope",
+      "kind": "trigger",
+      "pick": "lsh-scope",
+      "ok": true,
+      "costUsd": 0.00820189
+    },
+    {
+      "skill": "lsh-scope",
+      "kind": "no-trigger",
+      "pick": "lsh-ui",
+      "ok": true,
+      "costUsd": 0.00831299
+    },
+    {
+      "skill": "lsh-scope",
+      "kind": "ambiguous",
+      "pick": "lsh-scope",
+      "ok": true,
+      "costUsd": 0.008141960000000002
+    },
+    {
+      "skill": "lsh-build",
+      "kind": "trigger",
+      "pick": "lsh-build",
+      "ok": true,
+      "costUsd": 0.008118090000000001
+    },
+    {
+      "skill": "lsh-build",
+      "kind": "no-trigger",
+      "pick": "lsh-review-pr",
+      "ok": true,
+      "costUsd": 0.008485059999999999
+    },
+    {
+      "skill": "lsh-build",
+      "kind": "ambiguous",
+      "pick": "lsh-build",
+      "ok": true,
+      "costUsd": 0.00822666
+    },
+    {
+      "skill": "lsh-review-pr",
+      "kind": "trigger",
+      "pick": "lsh-review-pr",
+      "ok": true,
+      "costUsd": 0.00824896
+    },
+    {
+      "skill": "lsh-review-pr",
+      "kind": "no-trigger",
+      "pick": "lsh-pr",
+      "ok": true,
+      "costUsd": 0.00832199
+    },
+    {
+      "skill": "lsh-review-pr",
+      "kind": "ambiguous",
+      "pick": "lsh-review-pr",
+      "ok": true,
+      "costUsd": 0.00809496
+    },
+    {
+      "skill": "lsh-deliver",
+      "kind": "trigger",
+      "pick": "lsh-deliver",
+      "ok": true,
+      "costUsd": 0.00803676
+    },
+    {
+      "skill": "lsh-deliver",
+      "kind": "no-trigger",
+      "pick": "lsh-cadence",
+      "ok": true,
+      "costUsd": 0.00807946
+    },
+    {
+      "skill": "lsh-deliver",
+      "kind": "ambiguous",
+      "pick": "lsh-deliver",
+      "ok": true,
+      "costUsd": 0.00807916
+    },
+    {
+      "skill": "lsh-ui",
+      "kind": "trigger",
+      "pick": "lsh-ui",
+      "ok": true,
+      "costUsd": 0.00814009
+    },
+    {
+      "skill": "lsh-ui",
+      "kind": "no-trigger",
+      "pick": "lsh-prove-hook",
+      "ok": true,
+      "costUsd": 0.00807726
+    },
+    {
+      "skill": "lsh-ui",
+      "kind": "ambiguous",
+      "pick": "lsh-ui",
+      "ok": true,
+      "costUsd": 0.00811819
+    },
+    {
+      "skill": "lsh-prove-hook",
+      "kind": "trigger",
+      "pick": "lsh-prove-hook",
+      "ok": true,
+      "costUsd": 0.00801086
+    },
+    {
+      "skill": "lsh-prove-hook",
+      "kind": "no-trigger",
+      "pick": "lsh-cadence",
+      "ok": true,
+      "costUsd": 0.008598390000000001
+    },
+    {
+      "skill": "lsh-prove-hook",
+      "kind": "ambiguous",
+      "pick": "lsh-prove-hook",
+      "ok": true,
+      "costUsd": 0.008284960000000001
+    },
+    {
+      "skill": "lsh-cadence",
+      "kind": "trigger",
+      "pick": "lsh-cadence",
+      "ok": true,
+      "costUsd": 0.00852589
+    },
+    {
+      "skill": "lsh-cadence",
+      "kind": "no-trigger",
+      "pick": "lsh-scope",
+      "ok": true,
+      "costUsd": 0.00813019
+    },
+    {
+      "skill": "lsh-cadence",
+      "kind": "ambiguous",
+      "pick": "lsh-cost",
+      "ok": true,
+      "costUsd": 0.00812979
+    },
+    {
+      "skill": "lsh-advisor",
+      "kind": "trigger",
+      "pick": "lsh-advisor",
+      "ok": true,
+      "costUsd": 0.00808206
+    },
+    {
+      "skill": "lsh-advisor",
+      "kind": "no-trigger",
+      "pick": "lsh-rules",
+      "ok": true,
+      "costUsd": 0.00804326
+    },
+    {
+      "skill": "lsh-advisor",
+      "kind": "ambiguous",
+      "pick": "lsh-advisor",
+      "ok": true,
+      "costUsd": 0.00804926
+    },
+    {
+      "skill": "lsh-agents",
+      "kind": "trigger",
+      "pick": "lsh-agents",
+      "ok": true,
+      "costUsd": 0.00807826
+    },
+    {
+      "skill": "lsh-agents",
+      "kind": "no-trigger",
+      "pick": "lsh-audit",
+      "ok": true,
+      "costUsd": 0.00805246
+    },
+    {
+      "skill": "lsh-agents",
+      "kind": "ambiguous",
+      "pick": "lsh-agents",
+      "ok": true,
+      "costUsd": 0.00830079
+    },
+    {
+      "skill": "lsh-audit",
+      "kind": "trigger",
+      "pick": "lsh-audit",
+      "ok": true,
+      "costUsd": 0.00800206
+    },
+    {
+      "skill": "lsh-audit",
+      "kind": "no-trigger",
+      "pick": "lsh-rules",
+      "ok": true,
+      "costUsd": 0.00812179
+    },
+    {
+      "skill": "lsh-audit",
+      "kind": "ambiguous",
+      "pick": "lsh-audit",
+      "ok": true,
+      "costUsd": 0.00810156
+    },
+    {
+      "skill": "lsh-cap",
+      "kind": "trigger",
+      "pick": "lsh-cap",
+      "ok": true,
+      "costUsd": 0.00854379
+    },
+    {
+      "skill": "lsh-cap",
+      "kind": "no-trigger",
+      "pick": "lsh-quota",
+      "ok": true,
+      "costUsd": 0.00808269
+    },
+    {
+      "skill": "lsh-cap",
+      "kind": "ambiguous",
+      "pick": "lsh-cap",
+      "ok": true,
+      "costUsd": 0.00072025
+    },
+    {
+      "skill": "lsh-cost",
+      "kind": "trigger",
+      "pick": "lsh-cost",
+      "ok": true,
+      "costUsd": 0.00812359
+    },
+    {
+      "skill": "lsh-cost",
+      "kind": "no-trigger",
+      "pick": "lsh-custom",
+      "ok": true,
+      "costUsd": 0.008526990000000002
+    },
+    {
+      "skill": "lsh-cost",
+      "kind": "ambiguous",
+      "pick": "lsh-quota",
+      "ok": true,
+      "costUsd": 0.008634890000000001
+    },
+    {
+      "skill": "lsh-custom",
+      "kind": "trigger",
+      "pick": "lsh-custom",
+      "ok": true,
+      "costUsd": 0.00813549
+    },
+    {
+      "skill": "lsh-custom",
+      "kind": "no-trigger",
+      "pick": "lsh-init",
+      "ok": true,
+      "costUsd": 0.008050090000000001
+    },
+    {
+      "skill": "lsh-custom",
+      "kind": "ambiguous",
+      "pick": "ask",
+      "ok": true,
+      "costUsd": 0.00849579
+    },
+    {
+      "skill": "lsh-init",
+      "kind": "trigger",
+      "pick": "lsh-init",
+      "ok": true,
+      "costUsd": 0.00811369
+    },
+    {
+      "skill": "lsh-init",
+      "kind": "no-trigger",
+      "pick": "lsh-learn",
+      "ok": true,
+      "costUsd": 0.008149090000000001
+    },
+    {
+      "skill": "lsh-init",
+      "kind": "ambiguous",
+      "pick": "lsh-init",
+      "ok": true,
+      "costUsd": 0.00847199
+    },
+    {
+      "skill": "lsh-learn",
+      "kind": "trigger",
+      "pick": "lsh-learn",
+      "ok": true,
+      "costUsd": 0.008528290000000001
+    },
+    {
+      "skill": "lsh-learn",
+      "kind": "no-trigger",
+      "pick": "lsh-mission",
+      "ok": true,
+      "costUsd": 0.00850699
+    },
+    {
+      "skill": "lsh-learn",
+      "kind": "ambiguous",
+      "pick": "lsh-learn",
+      "ok": true,
+      "costUsd": 0.00856369
+    },
+    {
+      "skill": "lsh-mission",
+      "kind": "trigger",
+      "pick": "lsh-mission",
+      "ok": true,
+      "costUsd": 0.00804169
+    },
+    {
+      "skill": "lsh-mission",
+      "kind": "no-trigger",
+      "pick": "lsh-quota",
+      "ok": true,
+      "costUsd": 0.00855149
+    },
+    {
+      "skill": "lsh-mission",
+      "kind": "ambiguous",
+      "pick": "lsh-mission",
+      "ok": true,
+      "costUsd": 0.00854079
+    },
+    {
+      "skill": "lsh-quota",
+      "kind": "trigger",
+      "pick": "lsh-quota",
+      "ok": true,
+      "costUsd": 0.00895979
+    },
+    {
+      "skill": "lsh-quota",
+      "kind": "no-trigger",
+      "pick": "lsh-advisor",
+      "ok": true,
+      "costUsd": 0.00847179
+    },
+    {
+      "skill": "lsh-quota",
+      "kind": "ambiguous",
+      "pick": "lsh-quota",
+      "ok": true,
+      "costUsd": 0.008604690000000002
+    },
+    {
+      "skill": "lsh-rules",
+      "kind": "trigger",
+      "pick": "lsh-rules",
+      "ok": true,
+      "costUsd": 0.00853839
+    },
+    {
+      "skill": "lsh-rules",
+      "kind": "no-trigger",
+      "pick": "lsh-cost",
+      "ok": true,
+      "costUsd": 0.008531790000000001
+    },
+    {
+      "skill": "lsh-rules",
+      "kind": "ambiguous",
+      "pick": "lsh-audit",
+      "ok": true,
+      "costUsd": 0.00853279
+    },
+    {
+      "skill": "lsh-context",
+      "kind": "trigger",
+      "pick": "lsh-context",
+      "ok": true,
+      "costUsd": 0.008504890000000001
+    },
+    {
+      "skill": "lsh-context",
+      "kind": "no-trigger",
+      "pick": "lsh-cost",
+      "ok": true,
+      "costUsd": 0.008540389999999998
+    },
+    {
+      "skill": "lsh-context",
+      "kind": "ambiguous",
+      "pick": "lsh-context",
+      "ok": true,
+      "costUsd": 0.00858179
+    },
+    {
+      "skill": "lsh-status",
+      "kind": "trigger",
+      "pick": "lsh-status",
+      "ok": true,
+      "costUsd": 0.008591090000000001
+    },
+    {
+      "skill": "lsh-status",
+      "kind": "no-trigger",
+      "pick": "lsh-audit",
+      "ok": true,
+      "costUsd": 0.008512690000000002
+    },
+    {
+      "skill": "lsh-status",
+      "kind": "ambiguous",
+      "pick": "lsh-status",
+      "ok": true,
+      "costUsd": 0.00851739
+    },
+    {
+      "skill": "lsh-sync",
+      "kind": "trigger",
+      "pick": "lsh-sync",
+      "ok": true,
+      "costUsd": 0.00856289
+    },
+    {
+      "skill": "lsh-sync",
+      "kind": "no-trigger",
+      "pick": "lsh-cost",
+      "ok": true,
+      "costUsd": 0.008523490000000002
+    },
+    {
+      "skill": "lsh-sync",
+      "kind": "ambiguous",
+      "pick": "lsh-sync",
+      "ok": true,
+      "costUsd": 0.00852539
+    },
+    {
+      "skill": "lsh-prd",
+      "kind": "trigger",
+      "pick": "lsh-prd",
+      "ok": true,
+      "costUsd": 0.008585490000000001
+    },
+    {
+      "skill": "lsh-prd",
+      "kind": "no-trigger",
+      "pick": "lsh-prove",
+      "ok": true,
+      "costUsd": 0.00816849
+    },
+    {
+      "skill": "lsh-prd",
+      "kind": "ambiguous",
+      "pick": "lsh-scope",
+      "ok": true,
+      "costUsd": 0.00855879
+    },
+    {
+      "skill": "lsh-prove",
+      "kind": "trigger",
+      "pick": "lsh-prove",
+      "ok": true,
+      "costUsd": 0.00855959
+    },
+    {
+      "skill": "lsh-prove",
+      "kind": "no-trigger",
+      "pick": "lsh-review",
+      "ok": true,
+      "costUsd": 0.008553390000000001
+    },
+    {
+      "skill": "lsh-prove",
+      "kind": "ambiguous",
+      "pick": "lsh-prove",
+      "ok": true,
+      "costUsd": 0.008989190000000001
+    },
+    {
+      "skill": "lsh-review",
+      "kind": "trigger",
+      "pick": "lsh-review",
+      "ok": true,
+      "costUsd": 0.008984390000000002
+    },
+    {
+      "skill": "lsh-review",
+      "kind": "no-trigger",
+      "pick": "lsh-pr",
+      "ok": true,
+      "costUsd": 0.008539689999999999
+    },
+    {
+      "skill": "lsh-review",
+      "kind": "ambiguous",
+      "pick": "lsh-review",
+      "ok": true,
+      "costUsd": 0.00865959
+    },
+    {
+      "skill": "lsh-pr",
+      "kind": "trigger",
+      "pick": "lsh-pr",
+      "ok": true,
+      "costUsd": 0.00899119
+    },
+    {
+      "skill": "lsh-pr",
+      "kind": "no-trigger",
+      "pick": "lsh-prd",
+      "ok": true,
+      "costUsd": 0.008631489999999999
+    },
+    {
+      "skill": "lsh-pr",
+      "kind": "ambiguous",
+      "pick": "lsh-pr",
+      "ok": true,
+      "costUsd": 0.00814769
+    },
+    {
+      "skill": "lsh-ship",
+      "kind": "trigger",
+      "pick": "lsh-deliver",
+      "ok": false,
+      "costUsd": 0.008004790000000001
+    },
+    {
+      "skill": "lsh-ship",
+      "kind": "no-trigger",
+      "pick": "lsh-audit",
+      "ok": true,
+      "costUsd": 0.008104690000000001
+    },
+    {
+      "skill": "lsh-ship",
+      "kind": "ambiguous",
+      "pick": "lsh-ship",
+      "ok": true,
+      "costUsd": 0.008134690000000002
+    }
+  ]
+}

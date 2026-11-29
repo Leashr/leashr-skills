@@ -1,6 +1,6 @@
 ---
 name: lsh-prd
-description: Turn an intention (issue, request, transcript) into a short PRD with numbered acceptance criteria that each name the command proving them, phases with a model tier, out of scope and open questions with defaults, then lint it and stop for the user's approval. Use when the user says write a PRD or spec, scope this feature, define acceptance criteria, split this into phases, or before any code for a new feature.
+description: Turn an intention (issue, request, transcript) into a short PRD with numbered acceptance criteria that each name the command proving them, phases, out of scope and open questions, then stop for approval. Use when the user says write a PRD or spec, scope a feature or define acceptance criteria. Not for small edits or bug fixes.
 compatibility: Requires Node.js 24 or later (tested on 24.14). The script works with any agent; the approval gate relies on the agent asking the user.
 ---
 

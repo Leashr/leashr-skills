@@ -1,7 +1,7 @@
 // Usage: node agents-compare.js <scratch-dir> <codex-bin>
-// Prerequis : <scratch>/pg = projet initialise par lsh-init (voir bench/AGENTS-COMPARE.md), <scratch>/empty.rules vide.
-// 1. Codex `execpolicy check` sans regle utilisateur, sur les cas Bash de bench/cases.json (via `bash -lc`).
-// 2. lsh-rules alimente avec une charge PreToolUse a la forme documentee par Codex, puis Gemini (tool_name run_shell_command).
+// Prerequisite: <scratch>/pg = project initialized by lsh-init (see bench/AGENTS-COMPARE.md), <scratch>/empty.rules empty.
+// 1. Codex `execpolicy check` with no user rule, on the Bash cases of bench/cases.json (via `bash -lc`).
+// 2. lsh-rules fed with a PreToolUse payload in the form documented by Codex, then Gemini (tool_name run_shell_command).
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), path = require('node:path');
 const sp = path.resolve(process.argv[2]), codex = process.argv[3];

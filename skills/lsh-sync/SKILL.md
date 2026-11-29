@@ -1,6 +1,6 @@
 ---
 name: lsh-sync
-description: Send the cost, token and rule-decision metrics of the local Leashr journal to the hosted Leashr dashboard, only after an explicit link with a per-repository token. Use when the user wants to connect a repository to the dashboard, push or check pending events, unlink a repository, or asks what leaves the machine.
+description: Send cost, token and rule-decision metrics of the local journal to the hosted Leashr dashboard, only after an explicit per-repository link. Use when the user wants to connect a repository to the dashboard, push pending events, unlink, or asks what leaves the machine.
 compatibility: Requires Node.js (tested on 24.14). Talks to a Leashr dashboard that serves POST /api/v1/events (wire format leashr.events/1).
 ---
 

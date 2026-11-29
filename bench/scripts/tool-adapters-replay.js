@@ -1,9 +1,9 @@
 // Usage: node bench/scripts/tool-adapters-replay.js [--before-ref <git ref>]
-// Rejoue les 46 cas Bash de bench/cases.json dans lsh-rules (defauts) avec une charge PreToolUse a la forme documentee
-// de chaque agent (d'apres la doc, non capturee) : Claude Code (Bash), Codex (Bash + turn_id/model, puis shell en argv
-// bash -lc), Gemini CLI (run_shell_command), Cursor (Shell). Ecrit bench/data/tool-adapters-replay.json.
-// --before-ref : exporte evaluate.js et events.js de ce ref (ex. origin/main) dans un dossier jetable, pour le score avant
-// correction. Echoue bruyamment si un evaluateur plante (autre chose qu'un refus ou un passage) ou si le ref est illisible.
+// Replays the 46 Bash cases of bench/cases.json through lsh-rules (defaults) with a PreToolUse payload in the documented form
+// of each agent (from the docs, not captured): Claude Code (Bash), Codex (Bash + turn_id/model, then shell as argv
+// bash -lc), Gemini CLI (run_shell_command), Cursor (Shell). Writes bench/data/tool-adapters-replay.json.
+// --before-ref: exports evaluate.js and events.js from that ref (e.g. origin/main) into a throwaway folder, for the score before
+// the fix. Fails loudly if an evaluator crashes (anything other than a refusal or a pass) or if the ref is unreadable.
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const root = path.join(__dirname, '..', '..');

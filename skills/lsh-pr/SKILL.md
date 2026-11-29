@@ -1,6 +1,6 @@
 ---
 name: lsh-pr
-description: Open or update a pull request whose body is built from evidence, a short section for the reviewer that says mergeable or not, a dated update line, linked issues, each acceptance criterion ticked only when its proof passed, the independent review verdict and the measured cost (or not measured, never 0). Use when the user asks to open the PR, prepare the pull request, update the PR body with proofs, or link the issues to a branch.
+description: Open or update a pull request whose body is built from evidence (reviewer summary, linked issues, acceptance criteria ticked only when proved, review verdict, measured cost). Use when the user asks to open the PR, prepare the pull request or update its body with proofs. Not for reviewing the diff (lsh-review), the whole delivery chain (lsh-ship) or plain commits.
 compatibility: Requires Node.js 24 or later (tested on 24.14), the lsh-prd skill next to it (same plugin), and the GitHub CLI gh to open the pull request. The body is plain markdown and works with any host.
 ---
 

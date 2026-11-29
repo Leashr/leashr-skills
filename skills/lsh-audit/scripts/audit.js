@@ -6,12 +6,14 @@ const { eventsDir, readEvents, readProjectEvents, attributedRequests, toNano, fr
 
 const DECISION_TYPES = ['guard.allowed', 'guard.deferred', 'guard.asked', 'guard.denied', 'cap.deferred', 'cap.warned', 'cap.reached', 'cap.denied'];
 const CONTROL_TYPES = ['cap.kill_on', 'cap.kill_off', 'cap.set'];
+// lsh:merge writes one merge.decision per decision (merge, ask-human, wait), executed or only observed.
+const MERGE_TYPES = ['merge.decision'];
 const RANK = { allow: 0, defer: 1, ask: 2, deny: 3 };
 // Across hooks a "defer" abstains: Claude Code applies deny over ask over allow, and no output adds no vote.
 const COMBINED = { defer: 0, allow: 1, ask: 2, deny: 3 };
 // Only these fields are ever printed; anything else an event may carry stays in the file.
 const SHOWN = ['ts', 'type', 'decision', 'rule', 'decided_by', 'tool', 'target', 'reason', 'session', 'agent', 'agent_id', 'tool_use_id', 'mission', 'hook', 'scope', 'source',
-  'mission_spent_usd', 'day_spent_usd', 'agent_spent_usd', 'agent_masked_usd', 'mission_cap_usd', 'day_cap_usd', 'error', 'exit_code', 'model', 'cost_usd_est', 'tokens_in', 'tokens_out', 'session_source', 'attribution'];
+  'mission_spent_usd', 'day_spent_usd', 'agent_spent_usd', 'agent_masked_usd', 'mission_cap_usd', 'day_cap_usd', 'error', 'exit_code', 'model', 'cost_usd_est', 'tokens_in', 'tokens_out', 'session_source', 'attribution', 'pr', 'head', 'base', 'mode', 'executed', 'cost_usd'];
 const FREE_TEXT = ['target', 'reason', 'error'];
 const TABLE = ['time', 'type', 'decision', 'rule', 'tool', 'target', 'session', 'agent', 'mission'];
 
@@ -47,7 +49,7 @@ function buildFilter(options, nowMs) {
     if (until !== null && !(ts <= until)) return false;
     if (types) {
       if (!typeMatches(event.type, types)) return false;
-    } else if (!options.all && !DECISION_TYPES.includes(event.type) && !CONTROL_TYPES.includes(event.type)) return false;
+    } else if (!options.all && !DECISION_TYPES.includes(event.type) && !CONTROL_TYPES.includes(event.type) && !MERGE_TYPES.includes(event.type)) return false;
     if (options.decision && event.decision !== options.decision) return false;
     if (options.rule && event.rule !== options.rule) return false;
     if (options.mission && event.mission !== options.mission) return false;
@@ -79,7 +81,7 @@ function row(view) {
     decision: view.decision || '',
     rule: view.rule || '',
     tool: view.tool || (view.hook === 'UserPromptSubmit' ? '(prompt)' : ''),
-    target: view.target || '',
+    target: view.target || (view.pr ? `PR #${view.pr}` : ''),
     session: view.session ? String(view.session).slice(0, 8) : '',
     agent: view.agent && view.agent !== 'main' ? view.agent : view.agent_id ? String(view.agent_id).slice(0, 8) : 'main',
     mission: view.mission || '',
@@ -163,12 +165,14 @@ function summarize(all, matched, options, nowMs) {
     const ts = Date.parse(e.ts);
     return (since === null || ts >= since) && (until === null || ts <= until);
   };
+  const merges = matched.filter((e) => MERGE_TYPES.includes(e.type));
   const refusals = decisions.filter((e) => e.decision === 'deny' || e.decision === 'ask');
   return {
     events: matched.length,
     by_type: countBy(matched, (e) => e.type),
-    by_decision: countBy(decisions, (e) => e.decision),
-    by_rule: countBy(decisions, (e) => e.rule),
+    by_decision: countBy([...decisions, ...merges], (e) => e.decision),
+    by_rule: countBy([...decisions, ...merges], (e) => e.rule),
+    merge: { decisions: merges.length, executed: merges.filter((e) => e.executed === true).length, observed: merges.filter((e) => e.executed !== true).length },
     by_mission: countBy(decisions, (e) => e.mission || '(none)'),
     by_session: countBy(decisions, (e) => (e.session ? String(e.session).slice(0, 8) : null)),
     by_agent: countBy(decisions, (e) => (e.agent_id ? String(e.agent_id).slice(0, 8) : 'main')),
@@ -198,6 +202,7 @@ function formatSummary(summary) {
   block('By agent name (all runs of a name together)', summary.by_agent_name);
   block('Refused or asked', summary.refused_or_asked);
   const t = summary.tool_calls;
+  out.push(`lsh:merge decisions: ${summary.merge.decisions} (executed ${summary.merge.executed}, observed only ${summary.merge.observed}); counted in Decisions and By rule above`);
   out.push(`Tool calls: ${t.calls} (hooks seen: ${t.hooks_seen.join(', ') || 'none'}); final decision (deny > ask > allow, defer = no vote): ${Object.entries(t.final).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}`);
   if (t.calls_missing_a_hook) out.push(`  WARNING: ${t.calls_missing_a_hook} call(s) were decided by fewer hooks than the others (hook missing, crashed or added later).`);
   if (t.events_without_tool_use_id) out.push(`  ${t.events_without_tool_use_id} decision(s) carry no tool_use_id (written before lot 2) and are not joined.`);
@@ -285,4 +290,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { DECISION_TYPES, CONTROL_TYPES, SHOWN, parseArgs, run, render, summarize, toolCalls, buildFilter, safeView, parseTime, AuditError };
+module.exports = { DECISION_TYPES, CONTROL_TYPES, MERGE_TYPES, SHOWN, parseArgs, run, render, summarize, toolCalls, buildFilter, safeView, parseTime, AuditError };

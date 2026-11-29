@@ -1,0 +1,151 @@
+{
+ "version": 1,
+ "note": "Written on 2026-11-29 for the 18 public skills only, before any description was edited. 10 ordinary coding requests that must trigger no skill (false positives are friction) and 19 requests with one right skill. Each pick is made by the model from names and descriptions alone (see extra.js). Existing cases.json is untouched.",
+ "cases": [
+  {
+   "expect": "none",
+   "prompt": "Fix the failing test in src/utils.test.js",
+   "why": "ordinary debugging, no governance involved"
+  },
+  {
+   "expect": "none",
+   "prompt": "Rename the variable foo to count in parser.js",
+   "why": "ordinary edit"
+  },
+  {
+   "expect": "none",
+   "prompt": "Explain what this regular expression does: ^(?:\\d{3}-){2}\\d{4}$",
+   "why": "ordinary question"
+  },
+  {
+   "expect": "none",
+   "prompt": "Commit my changes with a short message",
+   "why": "plain git work, not delivery"
+  },
+  {
+   "expect": "none",
+   "prompt": "Run npm install and start the dev server",
+   "why": "ordinary command"
+  },
+  {
+   "expect": "none",
+   "prompt": "Add a loading spinner to the submit button component",
+   "why": "ordinary UI change"
+  },
+  {
+   "expect": "none",
+   "prompt": "What does computeTotal return when the cart is empty?",
+   "why": "ordinary code question"
+  },
+  {
+   "expect": "none",
+   "prompt": "Create a new git branch called feature/login-page",
+   "why": "plain git work"
+  },
+  {
+   "expect": "none",
+   "prompt": "Refactor this file to use async/await instead of callbacks",
+   "why": "ordinary refactor"
+  },
+  {
+   "expect": "none",
+   "prompt": "Delete the dist folder and rebuild",
+   "why": "ordinary cleanup, not a rules question"
+  },
+  {
+   "expect": "lsh-cap",
+   "prompt": "How much of my spending cap is left for this mission?",
+   "why": "cap state"
+  },
+  {
+   "expect": "lsh-cap",
+   "prompt": "Stop everything now, the agent is burning money",
+   "why": "kill switch"
+  },
+  {
+   "expect": "lsh-cost",
+   "prompt": "How much did this session cost so far, per model?",
+   "why": "cost report"
+  },
+  {
+   "expect": "lsh-quota",
+   "prompt": "When does my 5-hour usage limit reset and will I hit it?",
+   "why": "subscription quota"
+  },
+  {
+   "expect": "lsh-rules",
+   "prompt": "Block git push --force in this repository",
+   "why": "write a deny rule"
+  },
+  {
+   "expect": "lsh-audit",
+   "prompt": "Which rule blocked my rm command yesterday?",
+   "why": "audit read"
+  },
+  {
+   "expect": "lsh-init",
+   "prompt": "Set up Leashr governance in this repository",
+   "why": "install"
+  },
+  {
+   "expect": "lsh-prd",
+   "prompt": "Write a PRD with acceptance criteria for the export-to-CSV feature",
+   "why": "PRD"
+  },
+  {
+   "expect": "lsh-review",
+   "prompt": "Check this branch against the spec before I merge it",
+   "why": "independent review"
+  },
+  {
+   "expect": "lsh-pr",
+   "prompt": "Open the pull request with the proofs and link the issues",
+   "why": "PR body from evidence"
+  },
+  {
+   "expect": "lsh-learn",
+   "prompt": "The agent keeps retrying the same failing command, find out why",
+   "why": "failure loop"
+  },
+  {
+   "expect": "lsh-context",
+   "prompt": "My context is nearly full, write a handoff so I can clear and resume",
+   "why": "handoff"
+  },
+  {
+   "expect": "lsh-advisor",
+   "prompt": "Get a second opinion from a stronger model before I run this database migration",
+   "why": "advisor"
+  },
+  {
+   "expect": "lsh-agents",
+   "prompt": "I want a cheaper sub-agent tier and a reviewer on another model",
+   "why": "agents"
+  },
+  {
+   "expect": "lsh-mission",
+   "prompt": "Which mission is active, and attribute this work to ticket 42",
+   "why": "mission"
+  },
+  {
+   "expect": "lsh-status",
+   "prompt": "Where do things stand on this project and what was refused today?",
+   "why": "status recap"
+  },
+  {
+   "expect": "lsh-prove",
+   "prompt": "Rerun the acceptance criteria of the PRD and give me the evidence table",
+   "why": "prove"
+  },
+  {
+   "expect": "lsh-ship",
+   "prompt": "Ship issue 42 from idea to reviewed pull request",
+   "why": "ship chain"
+  },
+  {
+   "expect": "lsh-sync",
+   "prompt": "Send my cost metrics to the hosted dashboard",
+   "why": "sync"
+  }
+ ]
+}

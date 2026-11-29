@@ -1,6 +1,6 @@
 ---
 name: lsh-prove
-description: Replay the Verify line of every acceptance criterion of an approved PRD and produce a CA to evidence table (pass, fail, unproved, or refused by the project rules) with exit codes and the tail of each output, secrets masked. Use when the user asks to prove the criteria, check that a phase is done, rerun the acceptance tests, or fill the proof table of a pull request.
+description: Replay the Verify line of each acceptance criterion of an approved PRD and produce a criterion-to-evidence table with exit codes. Use when the user asks to prove the criteria, check that a phase is done, or fill the proof table of a pull request. Not for writing the PRD (lsh-prd) or reviewing code (lsh-review).
 compatibility: Requires Node.js 24 or later (tested on 24.14) and the lsh-prd skill next to it (same plugin). Works with any agent that can run a shell command.
 ---
 

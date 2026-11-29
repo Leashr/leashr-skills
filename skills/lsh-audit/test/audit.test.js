@@ -263,3 +263,23 @@ test('CA-19 a per-agent cap decision shows the agent spend and its masked part',
   assert.equal(view.agent_spent_usd, 0.0028);
   assert.equal(view.agent_masked_usd, 0.0028);
 });
+
+test('CA-14 merge.decision events of lsh:merge: listed with pr, head, base, mode, executed and cost; the summary counts the three decisions', () => {
+  const dir = tempProject();
+  const event = (decision, rule, pr, executed, cost) => ({ ts: new Date().toISOString(), type: 'merge.decision', pr, head: 'a'.repeat(40), base: 'main', mode: 'observe', decision, rule, reasons: ['secret ghp_FAKEFAKEFAKEFAKE1234'], cost_usd: cost, executed, decided_by: 'lsh:merge', prompt: 'never printed' });
+  append(dir, [event('merge', 'docs-only', 148, false, 0.4), event('ask-human', 'floor:policy-changed', 149, false, null), event('wait', 'floor:checks-pending', 150, false, 0.91), event('merge', 'docs-only', 151, true, 0.2)]);
+  const file = journal(dir);
+  const out = audit(['--events', file, '--type', 'merge', '--summary']).stdout;
+  assert.match(out, /Decisions:\n\s+2\s+merge\n\s+1\s+ask-human\n\s+1\s+wait\n/);
+  assert.match(out, /By rule:[\s\S]*\s2\s+docs-only/);
+  assert.match(out, /lsh:merge decisions: 4 \(executed 1, observed only 3\)/);
+  const [first, second] = run(parseArgs(['--events', file, '--type', 'merge'])).views;
+  assert.deepEqual({ pr: first.pr, base: first.base, mode: first.mode, executed: first.executed, cost_usd: first.cost_usd, head: first.head }, { pr: 148, base: 'main', mode: 'observe', executed: false, cost_usd: 0.4, head: 'a'.repeat(40) });
+  assert.equal(second.cost_usd, null);
+  assert.equal(run(parseArgs(['--dir', dir])).views.length, 4, 'merge.decision is in the default view');
+  for (const format of ['table', 'json', 'jsonl', 'csv']) {
+    const text = audit(['--events', file, '--type', 'merge', '--format', format]).stdout;
+    assert.ok(!text.includes('FAKEFAKE') && !text.includes('never printed'), `${format} leaks`);
+  }
+  assert.match(audit(['--events', file, '--type', 'merge']).stdout, /PR #148/);
+});

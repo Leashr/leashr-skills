@@ -1,6 +1,6 @@
 ---
 name: lsh-learn
-description: Spot agent tool calls that fail in a loop (the same command or file failing again and again) and calls the agent keeps retrying after a Leashr refusal, then propose a lsh-rules rule, a fix to look for, or an instruction for AGENTS.md - never applied automatically. Thresholds are explicit and configurable. Use when the user asks why the agent is stuck, which commands keep failing, wants rules learned from past sessions, or wants to stop an agent retrying the same broken command.
+description: Spot tool calls that fail in a loop or that the agent keeps retrying after a refusal, and propose a rule, a fix or an AGENTS.md instruction, never applied automatically. Use when the user asks why the agent is stuck, which commands keep failing, or wants rules learned from past sessions. Not for one blocked call (lsh-audit).
 compatibility: Requires Node.js (tested on 24.14). The PostToolUseFailure hook is a Claude Code event, observed on Claude Code 2.1.310.
 ---
 

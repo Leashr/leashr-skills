@@ -137,7 +137,7 @@ function statusLinePlan(target, settings, { chainStatusline, userSettings }) {
     return { added: 'statusLine' };
   }
   if (!chainStatusline) {
-    return { conflict: { kind: 'conflict', file: path.join(target, '.claude', 'settings.json'), note: `a statusLine is already set in ${from}; not replaced. Re-run with --chain-statusline to keep it and add the cap state after it` } };
+    return { conflict: { kind: 'conflict', chainable: true, file: path.join(target, '.claude', 'settings.json'), note: `a statusLine is already set in ${from}; not replaced. Re-run with --chain-statusline to keep it and add the cap state after it` } };
   }
   if (typeof existing.command !== 'string' || !existing.command) {
     return { conflict: { kind: 'conflict', file: path.join(target, '.claude', 'settings.json'), note: `the statusLine in ${from} has no command to chain; not replaced` } };
@@ -362,7 +362,12 @@ function init({ target, scope = 'project', dryRun = false, endpoint = DEFAULT_EN
     for (const [key, value] of Object.entries(otelEnv(endpoint))) lines.push(`  export ${key}=${value}`);
   }
   const conflicts = plan.filter((s) => s.kind === 'conflict').length;
-  if (conflicts && !dryRun) lines.push('', `Exit code 3: everything else was written and works, but ${conflicts} item${conflicts > 1 ? 's were' : ' was'} left untouched (see CONFLICT above). Resolve ${conflicts > 1 ? 'them' : 'it'} and re-run, or accept it as is.`);
+  if (conflicts && !dryRun) {
+    const onlyStatusLine = plan.filter((s) => s.kind === 'conflict').every((s) => s.chainable);
+    lines.push('', onlyStatusLine
+      ? 'Exit code 3: everything else was written and works (rules, guard hook, spending-cap hooks, audit). Only your existing statusLine was left as it is. To show the cap state in it, re-run with --chain-statusline: your statusline is kept and runs first.'
+      : `Exit code 3: everything else was written and works, but ${conflicts} item${conflicts > 1 ? 's were' : ' was'} left untouched (see CONFLICT above). Resolve ${conflicts > 1 ? 'them' : 'it'} and re-run, or accept it as is.`);
+  }
   return { plan, conflicts, text: `${lines.join('\n')}\n` };
 }
 

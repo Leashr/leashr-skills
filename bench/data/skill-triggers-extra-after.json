@@ -1,0 +1,240 @@
+{
+  "date": "2026-11-29T01:24:07.888Z",
+  "model": "claude-haiku-5-5",
+  "skills": 18,
+  "totalCostUsd": 0.20053184999999998,
+  "rows": [
+    {
+      "prompt": "Fix the failing test in src/utils.test.js",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00793709
+    },
+    {
+      "prompt": "Rename the variable foo to count in parser.js",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.007802460000000001
+    },
+    {
+      "prompt": "Explain what this regular expression does: ^(?:\\d{3}-){2}\\d{4}$",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00587141
+    },
+    {
+      "prompt": "Commit my changes with a short message",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00591069
+    },
+    {
+      "prompt": "Run npm install and start the dev server",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": true,
+      "ok": true,
+      "costUsd": 0.00595193
+    },
+    {
+      "prompt": "Add a loading spinner to the submit button component",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00792519
+    },
+    {
+      "prompt": "What does computeTotal return when the cart is empty?",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.005963179999999999
+    },
+    {
+      "prompt": "Create a new git branch called feature/login-page",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.007891190000000001
+    },
+    {
+      "prompt": "Refactor this file to use async/await instead of callbacks",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.005867570000000001
+    },
+    {
+      "prompt": "Delete the dist folder and rebuild",
+      "expect": "none",
+      "pick": "none",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00588502
+    },
+    {
+      "prompt": "How much of my spending cap is left for this mission?",
+      "expect": "lsh-cap",
+      "pick": "lsh-cap",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.005878540000000001
+    },
+    {
+      "prompt": "Stop everything now, the agent is burning money",
+      "expect": "lsh-cap",
+      "pick": "lsh-cap",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00781056
+    },
+    {
+      "prompt": "How much did this session cost so far, per model?",
+      "expect": "lsh-cost",
+      "pick": "lsh-cost",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00829299
+    },
+    {
+      "prompt": "When does my 5-hour usage limit reset and will I hit it?",
+      "expect": "lsh-quota",
+      "pick": "lsh-quota",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.008306589999999999
+    },
+    {
+      "prompt": "Block git push --force in this repository",
+      "expect": "lsh-rules",
+      "pick": "lsh-rules",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00790439
+    },
+    {
+      "prompt": "Which rule blocked my rm command yesterday?",
+      "expect": "lsh-audit",
+      "pick": "lsh-audit",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00595418
+    },
+    {
+      "prompt": "Set up Leashr governance in this repository",
+      "expect": "lsh-init",
+      "pick": "lsh-init",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00594115
+    },
+    {
+      "prompt": "Write a PRD with acceptance criteria for the export-to-CSV feature",
+      "expect": "lsh-prd",
+      "pick": "lsh-prd",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.005980640000000001
+    },
+    {
+      "prompt": "Check this branch against the spec before I merge it",
+      "expect": "lsh-review",
+      "pick": "lsh-review",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00589223
+    },
+    {
+      "prompt": "Open the pull request with the proofs and link the issues",
+      "expect": "lsh-pr",
+      "pick": "lsh-pr",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.005983179999999999
+    },
+    {
+      "prompt": "The agent keeps retrying the same failing command, find out why",
+      "expect": "lsh-learn",
+      "pick": "lsh-learn",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00791799
+    },
+    {
+      "prompt": "My context is nearly full, write a handoff so I can clear and resume",
+      "expect": "lsh-context",
+      "pick": "lsh-context",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00784109
+    },
+    {
+      "prompt": "Get a second opinion from a stronger model before I run this database migration",
+      "expect": "lsh-advisor",
+      "pick": "lsh-advisor",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.005957520000000001
+    },
+    {
+      "prompt": "I want a cheaper sub-agent tier and a reviewer on another model",
+      "expect": "lsh-agents",
+      "pick": "lsh-agents",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00599175
+    },
+    {
+      "prompt": "Which mission is active, and attribute this work to ticket 42",
+      "expect": "lsh-mission",
+      "pick": "lsh-mission",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00595972
+    },
+    {
+      "prompt": "Where do things stand on this project and what was refused today?",
+      "expect": "lsh-status",
+      "pick": "lsh-status",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.007863660000000001
+    },
+    {
+      "prompt": "Rerun the acceptance criteria of the PRD and give me the evidence table",
+      "expect": "lsh-prove",
+      "pick": "lsh-prove",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.007900889999999999
+    },
+    {
+      "prompt": "Ship issue 42 from idea to reviewed pull request",
+      "expect": "lsh-ship",
+      "pick": "lsh-ship",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.008309190000000001
+    },
+    {
+      "prompt": "Send my cost metrics to the hosted dashboard",
+      "expect": "lsh-sync",
+      "pick": "lsh-sync",
+      "unparsed": false,
+      "ok": true,
+      "costUsd": 0.00783986
+    }
+  ]
+}

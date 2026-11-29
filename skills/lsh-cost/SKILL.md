@@ -1,6 +1,6 @@
 ---
 name: lsh-cost
-description: Collect and report the estimated cost and tokens of coding-agent work per mission, per model and per agent or subagent, from real signals only (OpenTelemetry, or Claude Code transcripts as a token-only fallback). Use when the user asks what a mission, a session or a subagent cost, wants a cost breakdown, wants to check a cost total, or wants to start cost collection.
+description: Report the estimated cost and tokens of agent work per mission, model and subagent from real signals only, and start cost collection. Use when the user asks what a mission, session or subagent cost or wants a cost breakdown. Not for caps (lsh-cap), the subscription quota (lsh-quota) or a general status (lsh-status).
 compatibility: Requires Node.js (tested on 24.14). Native cost signal tested with Claude Code 2.1.310 only.
 ---
 
