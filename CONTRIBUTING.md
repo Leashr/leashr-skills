@@ -15,7 +15,7 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Se
 Skills need Node.js 24 (the version CI uses) and no dependencies: nothing to install.
 
 ```sh
-git clone https://github.com/leashr/leashr-skills.git
+git clone https://github.com/Leashr/leashr-skills.git
 ```
 
 Run the commands below from the root of the clone.
