@@ -1,5 +1,5 @@
 # Release to npm, on a version tag only.
-# Guards: runs only in leashr/leashr-skills (never in a fork or a copy); the tag must be v<package.json version> and point to a
+# Guards: runs only in Leashr/leashr-skills (never in a fork or a copy); the tag must be v<package.json version> and point to a
 # commit of main; the full test suite and the package content check pass first; the publish job runs in the `npm`
 # environment (add required reviewers in Settings > Environments) and stops before publishing when NPM_TOKEN is not set.
 # Publishes with provenance (npm attestation linked to this workflow run).
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'leashr/leashr-skills'
+    if: github.repository == 'Leashr/leashr-skills'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -66,7 +66,7 @@ jobs:
 
   publish:
     needs: verify
-    if: github.repository == 'leashr/leashr-skills'
+    if: github.repository == 'Leashr/leashr-skills'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm

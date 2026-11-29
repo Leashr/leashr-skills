@@ -6,7 +6,7 @@
   "author": "Thomas Devulder",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/leashr/leashr-skills.git"
+    "url": "git+https://github.com/Leashr/leashr-skills.git"
   },
   "bin": {
     "leashr": "bin/leashr.js"
@@ -43,7 +43,7 @@
     "provenance": true
   },
   "bugs": {
-    "url": "https://github.com/leashr/leashr-skills/issues"
+    "url": "https://github.com/Leashr/leashr-skills/issues"
   },
-  "homepage": "https://github.com/leashr/leashr-skills#readme"
+  "homepage": "https://github.com/Leashr/leashr-skills#readme"
 }

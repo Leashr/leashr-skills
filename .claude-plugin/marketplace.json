@@ -2,8 +2,8 @@
   "name": "leashr",
   "description": "Leashr: governance for coding agents. One complete plugin (leashr) or four you install separately (leashr-guard, leashr-cost, leashr-ship, leashr-learn).",
   "owner": {
-    "name": "leashr",
-    "url": "https://github.com/leashr"
+    "name": "Leashr",
+    "url": "https://github.com/Leashr"
   },
   "plugins": [
     {
@@ -13,10 +13,10 @@
       "source": "./",
       "description": "The complete plugin, all eighteen skills: permission rules, spending caps, estimated cost per mission, audit journal, named model-tier agents, and a delivery chain from PRD to reviewed pull request. Do not install it next to the four leashr-* plugins: they hold the same skills.",
       "author": {
-        "name": "leashr",
-        "url": "https://github.com/leashr"
+        "name": "Leashr",
+        "url": "https://github.com/Leashr"
       },
-      "repository": "https://github.com/leashr/leashr-skills",
+      "repository": "https://github.com/Leashr/leashr-skills",
       "license": "Apache-2.0",
       "keywords": [
         "governance",
@@ -58,10 +58,10 @@
       "source": "./",
       "description": "Keep an agent inside rules and a budget: install Leashr in a project, permission rules before each tool call, spending caps and kill switch, missions, audit journal, recap, failure-loop detection. Needs leashr-cost, installed with it: the caps read the cost collector.",
       "author": {
-        "name": "leashr",
-        "url": "https://github.com/leashr"
+        "name": "Leashr",
+        "url": "https://github.com/Leashr"
       },
-      "repository": "https://github.com/leashr/leashr-skills",
+      "repository": "https://github.com/Leashr/leashr-skills",
       "license": "Apache-2.0",
       "keywords": [
         "governance",
@@ -90,10 +90,10 @@
       "source": "./",
       "description": "See what coding agents cost: estimated cost and tokens per mission, model and agent from real signals, Claude subscription quota, and an opt-in push of metrics to the hosted dashboard. Standalone.",
       "author": {
-        "name": "leashr",
-        "url": "https://github.com/leashr"
+        "name": "Leashr",
+        "url": "https://github.com/Leashr"
       },
-      "repository": "https://github.com/leashr/leashr-skills",
+      "repository": "https://github.com/Leashr/leashr-skills",
       "license": "Apache-2.0",
       "keywords": [
         "cost",
@@ -114,10 +114,10 @@
       "source": "./",
       "description": "From an intention to a reviewed pull request: PRD with numbered acceptance criteria, proof of each criterion, independent review, pull request built from evidence, and the two-gate chain that drives them. Standalone.",
       "author": {
-        "name": "leashr",
-        "url": "https://github.com/leashr"
+        "name": "Leashr",
+        "url": "https://github.com/Leashr"
       },
-      "repository": "https://github.com/leashr/leashr-skills",
+      "repository": "https://github.com/Leashr/leashr-skills",
       "license": "Apache-2.0",
       "keywords": [
         "prd",
@@ -140,10 +140,10 @@
       "source": "./",
       "description": "Get more from long sessions: context report, handoff and guided compaction, governed second opinion before a risky step, and named model-tier agents. Needs leashr-guard, installed with it: the context and advisor hooks are written by lsh-init.",
       "author": {
-        "name": "leashr",
-        "url": "https://github.com/leashr"
+        "name": "Leashr",
+        "url": "https://github.com/Leashr"
       },
-      "repository": "https://github.com/leashr/leashr-skills",
+      "repository": "https://github.com/Leashr/leashr-skills",
       "license": "Apache-2.0",
       "keywords": [
         "context",
