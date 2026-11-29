@@ -1,1 +1,202 @@
-# Automated review of pull requests: advisory
+# Automated review of pull requests: advisory, read-only, never merges.
+#
+# What it does: a model reads the diff of a pull request and the files it touches in the base branch, then posts ONE
+# comment (updated on every new commit) starting with a marker line:
+#   <!-- leashr-review verdict=<ok|fix|human> model=<model> head=<sha> -->
+# and sets the commit status `review`. The status is advisory: do not add it to the required checks of `main`.
+#
+# Setup (nothing runs before): add the repository secret LSH_REVIEW_API_KEY (used for this and nothing else).
+# Without it the workflow ends cleanly with
+# "review skipped: no key". Optional: LSH_REVIEW_APP_ID and LSH_REVIEW_APP_KEY (a GitHub App installed on the
+# organization, so comments appear under the App instead of github-actions[bot]); the repository variable
+# LSH_REVIEW_MODEL overrides the model.
+#
+# Security rules (see CONTRIBUTING.md, "Automated review"):
+#   - Triggers: pull_request only for pull requests whose branch lives in THIS repository and that are not drafts, and
+#     workflow_dispatch (maintainers only, the way to review a pull request from a fork). Never pull_request_target.
+#   - The code of the pull request is never checked out and never executed. The checkout is the BASE commit; the diff
+#     is read through the API and written to a file. The title and description are data, not instructions.
+#   - The reviewer is one request to the model made by .github/review/review.mjs (the BASE version of the script).
+#     No tool, no shell, no third-party action, no dependency. The script refuses to send more than 1 USD of input.
+#   - The token can read contents and write pull-request comments and commit statuses. Nothing here can push or merge.
+#   - The review secret exists only in the step that asks the model; a report that contains something shaped like a
+#     credential is not published.
+#   - Cost per run is one request: at most 300 KB of diff, 12 files of 800 lines, 2500 tokens of output.
+
+name: review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the pull request to review (use it for a pull request from a fork)
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.repository == 'Leashr/leashr-skills' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.pull_request.draft == false &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Key and App are configured
+        id: key
+        env:
+          HAS_KEY: ${{ secrets.LSH_REVIEW_API_KEY != '' }}
+          HAS_APP: ${{ secrets.LSH_REVIEW_APP_ID != '' && secrets.LSH_REVIEW_APP_KEY != '' }}
+        run: |
+          set -euo pipefail
+          echo "app=$HAS_APP" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_KEY" = true ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::review skipped: no key (add the secret LSH_REVIEW_API_KEY to turn the review on)"
+          fi
+
+      - name: Pull request data (API)
+        id: pr
+        if: steps.key.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          set -euo pipefail
+          case "$NUMBER" in ''|*[!0-9]*) echo "::error::invalid pull request number"; exit 1 ;; esac
+          gh api "repos/$REPO/pulls/$NUMBER" --jq '[.state, .base.sha, .head.sha] | @tsv' > "$RUNNER_TEMP/pr.tsv"
+          IFS=$'\t' read -r state base head < "$RUNNER_TEMP/pr.tsv"
+          if [ "$state" != open ]; then echo "::error::pull request #$NUMBER is not open"; exit 1; fi
+          for sha in "$base" "$head"; do
+            if ! printf '%s' "$sha" | grep -qE '^[0-9a-f]{40}$'; then echo "::error::unexpected commit id"; exit 1; fi
+          done
+          {
+            echo "number=$NUMBER"
+            echo "base=$base"
+            echo "head=$head"
+          } >> "$GITHUB_OUTPUT"
+
+      # The base commit only: what the pull request would change, never what it contains.
+      - name: Checkout of the base commit
+        if: steps.key.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.base }}
+          persist-credentials: false
+
+      - name: Diff and description, read through the API into files
+        if: steps.key.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          mkdir .review
+          if gh pr diff "$NUMBER" --repo "$REPO" > "$RUNNER_TEMP/full.patch" 2> "$RUNNER_TEMP/diff.err"; then
+            head -c 300000 "$RUNNER_TEMP/full.patch" > .review/diff.patch
+            if [ "$(wc -c < "$RUNNER_TEMP/full.patch")" -gt 300000 ]; then echo "[diff truncated after 300000 bytes]" >> .review/diff.patch; fi
+          else
+            echo "[diff unavailable: the API refused it (too large?)]" > .review/diff.patch
+            echo "::warning::diff unavailable: $(head -c 200 "$RUNNER_TEMP/diff.err")"
+          fi
+          { gh api "repos/$REPO/pulls/$NUMBER/files" --paginate --jq '.[] | "\(.status)\t+\(.additions) -\(.deletions)\t\(.filename)"' || true; } | head -n 300 > .review/files.txt
+          { gh api "repos/$REPO/pulls/$NUMBER" --jq '"Title: \(.title)\n\n\(.body // "")"' || true; } | head -c 6000 > .review/pr.md
+
+      # One request to the model, no tool, no third-party action. The secret exists in this step only.
+      - name: Review
+        id: review
+        if: steps.key.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          LSH_REVIEW_API_KEY: ${{ secrets.LSH_REVIEW_API_KEY }}
+          LSH_REVIEW_MODEL: ${{ vars.LSH_REVIEW_MODEL }}
+          HEAD: ${{ steps.pr.outputs.head }}
+        run: node .github/review/review.mjs
+
+      # Optional: comments under the App "Leashr Review". Without the secrets, github-actions[bot] posts.
+      - name: Token of the App
+        id: app
+        if: always() && steps.key.outputs.ready == 'true' && steps.key.outputs.app == 'true'
+        continue-on-error: true
+        # create-github-app-token v3.4.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          app-id: ${{ secrets.LSH_REVIEW_APP_ID }}
+          private-key: ${{ secrets.LSH_REVIEW_APP_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+          permission-issues: write
+          permission-contents: read
+
+      - name: Comment and status
+        if: always() && steps.key.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          STATUS_TOKEN: ${{ github.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD: ${{ steps.pr.outputs.head }}
+          MODEL: ${{ steps.review.outputs.model || vars.LSH_REVIEW_MODEL || 'claude-haiku-5-5' }}
+          VERDICT: ${{ steps.review.outputs.verdict }}
+          STATE: ${{ steps.review.outputs.state }}
+          COST: ${{ steps.review.outputs.cost }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          me="github-actions[bot]"
+          if [ -n "${APP_SLUG:-}" ]; then me="${APP_SLUG}[bot]"; fi
+          verdict=${VERDICT:-human}
+          STATE=${STATE:-incomplete}
+          report="$GITHUB_WORKSPACE/.review/report.md"
+          if [ ! -f "$report" ]; then echo "The review did not finish (no verdict). A maintainer should read the pull request. See the run log." > "$RUNNER_TEMP/report.md"; report="$RUNNER_TEMP/report.md"; fi
+          body="$RUNNER_TEMP/comment.md"
+          {
+            echo "<!-- leashr-review verdict=$verdict model=$MODEL head=$HEAD -->"
+            echo "> **Automated review** of \`${HEAD:0:7}\`: verdict \`$verdict\` (model \`$MODEL\`). Advisory only: a maintainer decides."
+            echo "> Estimated cost ${COST:-unknown} USD · [run]($RUN_URL)"
+            echo
+            cat "$report"
+          } > "$body"
+          # One comment per pull request, written by our own author: updated when it exists, created otherwise.
+          comment_id=$(gh api --paginate "repos/$REPO/issues/$NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"$me\" and (.body | startswith(\"<!-- leashr-review \"))) | .id" | head -n 1 || true)
+          if [ -z "$comment_id" ] || ! gh api -X PATCH "repos/$REPO/issues/comments/$comment_id" -F "body=@$body" > /dev/null; then
+            gh api "repos/$REPO/issues/$NUMBER/comments" -F "body=@$body" > /dev/null
+          fi
+          case "$STATE:$verdict" in
+            incomplete:*) status=error; description="Review did not finish" ;;
+            ok:ok) status=success; description="No verified finding" ;;
+            ok:fix) status=failure; description="Findings to fix" ;;
+            *) status=success; description="A maintainer should read this pull request" ;;
+          esac
+          GH_TOKEN=$STATUS_TOKEN gh api "repos/$REPO/statuses/$HEAD" -f state="$status" -f context=review \
+            -f description="$description" -f target_url="$RUN_URL" > /dev/null \
+            || echo "::warning::status not set (the commit is probably not in this repository)"
+          {
+            echo "## Automated review: pull request #$NUMBER"
+            echo
+            echo "| Item | Value |"
+            echo "| --- | --- |"
+            echo "| Commit | \`$HEAD\` |"
+            echo "| Model | $MODEL |"
+            echo "| Verdict | $verdict ($STATE) |"
+            echo "| Estimated cost (USD) | ${COST:-unknown} |"
+          } >> "$GITHUB_STEP_SUMMARY"
