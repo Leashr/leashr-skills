@@ -7,7 +7,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/), versions follow
 Patch: no change to the rules, the skills or the command. Files of the repository only.
 
 ### Added
-- Automated review of pull requests (`.github/workflows/review.yml`, repository only, not in the npm package): advisory, read-only reviewer for pull requests from branches of this repository; a maintainer can run it on a fork's pull request with `workflow_dispatch`. One updated comment with a verdict marker, a non-required `review` status, 1.5 USD and 20 turns per run.
+- Automated review of pull requests (`.github/workflows/review.yml`, repository only, not in the npm package): advisory, read-only reviewer for pull requests from branches of this repository; a maintainer can run it on a fork's pull request with `workflow_dispatch`. One updated comment with a verdict marker, a non-required `review` status. The reviewer is one request to the model made by `.github/review/review.mjs` (no tool, no third-party action, no dependency), capped at 1 USD of input per run.
 - A draft GitHub Release is opened from each release tag (`release-draft` job), with the CHANGELOG section and the release notes template; `.github/release.yml` groups generated notes by label.
 - `.github/dependabot.yml` (weekly updates of GitHub Actions and npm), `.github/CODEOWNERS` (workflows, `lsh-rules`, scripts), `SUPPORT.md`, and README badges (npm version, license, CI).
 
