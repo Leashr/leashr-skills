@@ -8,12 +8,12 @@ The short version is in the [README](../README.md#install). This page holds the 
 node skills/lsh-init/scripts/init.js --target <project>   # from a clone of this repository
 ```
 
-Needs Node 24 and Claude Code. Add `--dry-run` to see what would be written, then restart Claude Code in the project. `npx leashr init` does the same once the npm package `leashr` is published; it is not available before that. Everything `init` writes and every flag are in [`skills/lsh-init/SKILL.md`](../skills/lsh-init/SKILL.md).
+Needs Node 24 and Claude Code. Add `--dry-run` to see what would be written, then restart Claude Code in the project. `npx leashr init` does the same from the npm package `leashr`. Everything `init` writes and every flag are in [`skills/lsh-init/SKILL.md`](../skills/lsh-init/SKILL.md).
 
 ## Uninstall
 
 ```sh
-npx leashr uninstall [--target <your-project>] [--dry-run] [--purge-audit]   # after the npm release; default target: the current directory
+npx leashr uninstall [--target <your-project>] [--dry-run] [--purge-audit]   # default target: the current directory
 node skills/lsh-init/scripts/uninstall.js --target <your-project> [--dry-run] [--purge-audit]   # from a clone
 ```
 

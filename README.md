@@ -35,8 +35,8 @@ Two ways in. The project install writes the hooks that govern; the plugin gives 
 ### In a project
 
 ```sh
-npx leashr init                                           # after the npm release, not available yet
-node skills/lsh-init/scripts/init.js --target <project>   # today, from a clone of this repository
+npx leashr init                                           # from npm (leashr@0.1.0)
+node skills/lsh-init/scripts/init.js --target <project>   # or from a clone of this repository
 ```
 
 To remove it again: `npx leashr uninstall` (same availability), or `node skills/lsh-init/scripts/uninstall.js --target <project>` from a clone. It takes out only what `init` added and keeps your own hooks, rules and settings; add `--dry-run` to preview. The audit journal stays unless you pass `--purge-audit`.
