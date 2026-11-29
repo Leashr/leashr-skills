@@ -1,0 +1,24 @@
+name: diag-key
+on:
+  pull_request:
+    paths: ['.github/workflows/diag-key.yml']
+permissions: {}
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      KEY: ${{ secrets.LSH_REVIEW_API_KEY }}
+    steps:
+      - name: Key shape and one direct call (no value printed)
+        run: |
+          k="$KEY"
+          echo "length=${#k}"
+          echo "prefix=${k:0:7}"
+          case "$k" in *$'\n'*) echo "has_newline=yes" ;; *) echo "has_newline=no" ;; esac
+          case "$k" in *' '*) echo "has_space=yes" ;; *) echo "has_space=no" ;; esac
+          case "$k" in *'"'*|*"'"*) echo "has_quote=yes" ;; *) echo "has_quote=no" ;; esac
+          for m in claude-haiku-5-5 claude-sonnet-5-5; do
+            code=$(curl -s -o /tmp/r.json -w '%{http_code}' https://api.anthropic.com/v1/messages -H "x-api-key: $k" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" -d "{\"model\":\"$m\",\"max_tokens\":8,\"messages\":[{\"role\":\"user\",\"content\":\"OK\"}]}")
+            echo "$m http=$code type=$(jq -r '.error.type // "ok"' /tmp/r.json) msg=$(jq -r '.error.message // ""' /tmp/r.json | cut -c1-100)"
+          done
