@@ -1,8 +1,12 @@
 # Release to npm, on a version tag only.
 # Guards: runs only in Leashr/leashr-skills (never in a fork or a copy); the tag must be v<package.json version> and point to a
 # commit of main; the full test suite and the package content check pass first; the publish job runs in the `npm`
-# environment (add required reviewers in Settings > Environments) and stops before publishing when NPM_TOKEN is not set.
-# Publishes with provenance (npm attestation linked to this workflow run).
+# environment (add required reviewers in Settings > Environments).
+# Trusted publishing: no npm token is stored anywhere. npm checks the OIDC identity of this run against the Trusted
+# Publisher configured on npmjs.com for the leashr package (organization or user Leashr, repository leashr-skills,
+# workflow release.yml, environment npm; the case matters). Publishes with provenance (npm attestation linked to this
+# workflow run). A last job, release-draft, opens a DRAFT GitHub Release from the tag and the CHANGELOG section; it is the
+# only job with contents: write and it never publishes the release (a maintainer reads, completes and publishes it).
 
 name: release
 
@@ -74,11 +78,6 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: NPM_TOKEN is set (nothing is published without it)
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NPM_TOKEN" ]; then echo "::error::NPM_TOKEN is not set: nothing is published"; exit 1; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -88,9 +87,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: npm supports provenance (11.5.1 or later)
         run: node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); if (a*1e6+b*1e3+c < 11005001) { console.error("::error::npm " + process.argv[1] + " < 11.5.1"); process.exit(1); }' "$(npm --version)"
-      - name: Publish with provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish with provenance (trusted publishing, no token)
         run: npm publish --provenance --access public
       - name: Published version is visible on the registry
         env:
@@ -98,8 +95,61 @@ jobs:
         run: |
           set -euo pipefail
           name=$(node -p "require('./package.json').name")
-          for i in 1 2 3 4 5 6; do
+          for i in $(seq 1 18); do
             if [ "$(npm view "$name@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then echo "$name@$VERSION is on npm"; exit 0; fi
             sleep 10
           done
-          echo "::error::$name@$VERSION not visible on npm after 60 s"; exit 1
+          echo "::error::$name@$VERSION not visible on npm after 3 minutes. npm publish succeeded, so the package is probably published: check the registry again before re-running anything."; exit 1
+
+  release-draft:
+    needs: [verify, publish]
+    if: github.repository == 'Leashr/leashr-skills'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Draft GitHub Release from the tag and the CHANGELOG section
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          # Stable: the last number is 0 or a multiple of 10, and 0.1.1 (first of the 0.1 line). Everything else is a patch.
+          patch_no=${VERSION##*.}
+          if [ $((patch_no % 10)) -eq 0 ] || [ "$VERSION" = 0.1.1 ]; then type=stable; else type=patch; fi
+          awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 { on = 1; next } /^## \[/ { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/changes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/changes.md"; then echo "::error::no CHANGELOG section for $VERSION"; exit 1; fi
+          {
+            echo "Release type: $type"
+            echo
+            echo "## Highlights"
+            echo
+            echo "TODO: two or three lines, written by a maintainer before publishing."
+            echo
+            echo "## Install or upgrade"
+            echo
+            echo '```sh'
+            echo "npx leashr@$VERSION init"
+            echo '```'
+            echo
+            echo "## Verify what you install"
+            echo
+            echo '```sh'
+            echo "npm view leashr@$VERSION dist.attestations"
+            echo "npm audit signatures"
+            echo '```'
+            echo
+            echo "## Known issues"
+            echo
+            echo "None known."
+            echo
+            echo "## What changed"
+            cat "$RUNNER_TEMP/changes.md"
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --draft --verify-tag --title "v$VERSION ($type)" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

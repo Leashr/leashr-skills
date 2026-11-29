@@ -2,7 +2,26 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/), versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.1] - unreleased
+## [0.1.2] - 2026-11-29
+
+Patch: no change to the rules, the skills or the command. Files of the repository only.
+
+### Added
+- Automated review of pull requests (`.github/workflows/review.yml`, repository only, not in the npm package): advisory, read-only reviewer for pull requests from branches of this repository; a maintainer can run it on a fork's pull request with `workflow_dispatch`. One updated comment with a verdict marker, a non-required `review` status, 1.5 USD and 20 turns per run.
+- A draft GitHub Release is opened from each release tag (`release-draft` job), with the CHANGELOG section and the release notes template; `.github/release.yml` groups generated notes by label.
+- `.github/dependabot.yml` (weekly updates of GitHub Actions and npm), `.github/CODEOWNERS` (workflows, `lsh-rules`, scripts), `SUPPORT.md`, and README badges (npm version, license, CI).
+
+### Changed
+- Publication to npm uses trusted publishing: no npm token is stored, the release workflow proves its identity to npm (OIDC) and still publishes with provenance.
+
+### Fixed
+- The release workflow waits up to 3 minutes (18 tries, 10 seconds apart) for the published version to appear on the registry, and says that `npm publish` succeeded when it does not appear.
+
+### Docs
+- `CONTRIBUTING.md`: release levels (stable and patch, numbering, title, notes template) and the automated review.
+- README: the five plugins are defined in `.claude-plugin/marketplace.json`.
+
+## [0.1.1] - 2026-11-29
 
 Five Claude Code plugins in the `leashr` marketplace.
 
@@ -16,7 +35,7 @@ Five Claude Code plugins in the `leashr` marketplace.
 ### Changed
 - `leashr@leashr` still installs all eighteen skills and the two commands, with the same `/leashr:` names. `.claude-plugin/plugin.json` is gone: every plugin is an entry of `.claude-plugin/marketplace.json` (a shared `plugin.json` would name all five plugins `leashr`). The commands moved from `commands/` to `plugin-commands/`, because a default `commands/` folder loads in every plugin. The npm package is unchanged: it ships the skills, not the plugin manifests.
 - README: the plugin install is at the top, with one command per plugin; `docs/install.md` holds the skill-to-plugin matrix.
-- README and `docs/install.md`: `npx leashr init` is available from npm (`leashr@0.1.0`); the "not available yet" lines are gone.
+- README and `docs/install.md`: `npx leashr init` is available from npm; the "not available yet" lines are gone.
 - Skill descriptions (what Claude reads to pick a skill) are shorter and each names what the skill is not for. The eighteen descriptions now add about 1,600 tokens to a session start, down from about 2,200 (characters / 4).
 - `lsh-init` ends an install that kept your own statusLine (exit code 3) with one sentence: what works, and `--chain-statusline` as the only thing left to do. `uninstall` ends with what was removed and the restart.
 

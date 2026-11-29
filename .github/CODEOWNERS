@@ -1,0 +1,4 @@
+# Review is requested from the owner for the files that decide what is allowed, what runs and what ships.
+/.github/workflows/ @TomaTV
+/skills/lsh-rules/ @TomaTV
+/scripts/ @TomaTV
