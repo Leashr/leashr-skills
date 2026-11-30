@@ -209,6 +209,37 @@ The largest bodies, read only on invocation: `lsh-rules` 8,333 tokens, `lsh-cap`
 
 Not proved: the real Claude Code skill listing differs from this one-word classification (it can truncate descriptions and the model decides with the whole conversation); the figures are a proxy measured on one model, not a guarantee in a live session.
 
+## Friction (0.1.3 patch, 2026-11-30): body of lsh-rules
+
+`skills/lsh-rules/SKILL.md` was the largest body read on invocation (8,333 tokens, estimated as characters / 4). It keeps the rule format, the commands, the hook contract, the audit trail and the limits; the field reference and bundled defaults, the evaluation order and the per-agent details moved to `skills/lsh-rules/references/` (`rules-format.md`, `evaluation-order.md`, `other-agents.md`), each linked from SKILL.md. No sentence was dropped (checked line by line against the previous file); one limit now points to the ask policy in `other-agents.md`. Rules unchanged: `node skills/lsh-rules/scripts/rules.js test` 555/555. Data: `bench/data/friction-2026-11-30.json` (the 11-29 files are not modified); non-regression: `node --test bench/scripts/friction.test.js` (new frozen threshold: largest body 3,646 tokens).
+
+| | 0.1.1 (before) | 0.1.3 (after) |
+|---|---|---|
+| `lsh-rules` body, read on invocation | 8,333 tokens | 2,170 tokens |
+| Largest body of any skill | `lsh-rules` 8,333 | `lsh-cap` 3,646 |
+| Bodies if every skill is invoked (leashr, complete) | 31,028 | 25,008 |
+| Startup tokens (leashr, complete) | 1,632 | 1,632 (unchanged) |
+
+Not proved: the references are read on demand by the agent, and an agent that skips them sees less detail. Whether a model still uses the skill correctly after the split is measured by the trigger evals (descriptions are unchanged) but not by a live task run. The latency run used n = 30, not 50.
+
+## Friction (0.1.3 patch, 2026-11-30): bodies of lsh-cap, lsh-init and lsh-agents
+
+Same split as `lsh-rules`, for the three next largest bodies. Each `SKILL.md` keeps its commands, files, decision order, guarantees and one line per safety limit ("guard rail, not a barrier"); the measurements, per-agent tables, rare procedures and details moved verbatim to `references/` (`lsh-cap`: `spend-signals.md`, `decision-order.md`, `limits.md`, `other-agents.md`; `lsh-init`: `statusline.md`, `update-runtime.md`, `uninstall.md`, `user-scope.md`, `versions.md`; `lsh-agents`: `install.md`, `measured.md`, `limits.md`), each linked from its SKILL.md. No sentence was dropped, no sentence was rewritten (`node --test scripts/skill-split.test.js`, origin frozen in `scripts/fixtures/skill-split.json`). Rules unchanged: `node skills/lsh-rules/scripts/rules.js test` 555/555, `skills/*/scripts` identical to `d196d99`. Data: `bench/data/friction-2026-11-30-skills.json` (the 11-29 and 11-30 files are not modified); non-regression: `node --test bench/scripts/friction.test.js` (new frozen threshold: largest body 2,170 tokens).
+
+| Body read on invocation | 0.1.1 (before) | 0.1.3 (after) | Target |
+|---|---|---|---|
+| `lsh-rules` | 8,333 tokens | 2,170 | 2,170 |
+| `lsh-cap` | 3,646 | 1,328 | 1,800 |
+| `lsh-init` | 2,997 | 1,895 | 1,900 |
+| `lsh-agents` | 2,288 | 1,477 | 1,500 |
+| Largest body of any skill | `lsh-rules` 8,333 | `lsh-rules` 2,170 | |
+| Bodies if every skill is invoked (leashr, complete) | 31,028 | 20,777 | |
+| Startup tokens (leashr, complete) | 1,632 | 1,632 (unchanged) | |
+
+No target was raised. `bench/scripts/summarize.js` now also accepts a `friction-<date>-skills.json` file and takes the latest by name, so `summary.json` points on the new measurement.
+
+Non proved: a model that skips a link to `references/` sees less detail, and no real task was replayed with the new bodies (descriptions are unchanged, so the trigger evals do not move). Token figures are characters / 4, not a tokenizer. The latency figures of this measurement are a new run, not a comparison with the 11-30 one (machine load differs).
+
 ---
 
 # Results of the 2026-11-26 replay (current code, isolated harness)

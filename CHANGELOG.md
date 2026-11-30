@@ -2,6 +2,13 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-11-30
+
+Patch: no change to the rules. Rule files, `default-rules.json` and the descriptions of the skills are unchanged.
+
+### Changed
+- Four skills are split so that an invocation reads less: the long reference parts moved to `references/*.md` files, read only when needed (size of `SKILL.md` in tokens, before and after): `lsh-rules` 8,333 to 2,170, `lsh-cap` 3,646 to 1,328, `lsh-init` 2,997 to 1,895, `lsh-agents` 2,288 to 1,477. Startup tokens of the plugins are unchanged.
+
 ## [0.1.2] - 2026-11-29
 
 Patch: no change to the rules, the skills or the command. Files of the repository only.

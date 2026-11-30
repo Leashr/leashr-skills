@@ -27,7 +27,7 @@ Not analysed: the hosted dashboard (not built, `site/app/dashboard/` is a mock f
 | Cost state (`.leashr/state/`) | project, git-ignored (`skills/lsh-init/SKILL.md:20`) | The liveness and spend signal of the cap. |
 | Journal (`.mission/events/<day>.jsonl`) | project | Audit evidence. It holds commands and paths (masked, cut at 300 characters: `skills/lsh-rules/scripts/events.js:10`, `:302-322`). |
 | Secrets in the user's environment and files | `.env*`, shell environment, CI secrets | What an attacker wants. `.env*` reads are denied by default (`default-rules.json:46`, `:53`); `env` sent to another host is denied (`:197`). |
-| CI secrets `LSH_REVIEW_API_KEY`, `LSH_REVIEW_OAUTH_TOKEN`, `LSH_REVIEW_APP_ID`, `LSH_REVIEW_APP_KEY` | GitHub Actions | Spend money or write to the repository as the review App (`.github/workflows/lsh-review.yml:135-136`, `:417-418`, `:564-565`). |
+| CI secrets `LSH_REVIEW_API_KEY`, `LSH_REVIEW_OAUTH_TOKEN`, `LSH_REVIEW_APP_ID`, `LSH_REVIEW_APP_KEY` | GitHub Actions | Spend the API credits or the review quota, or write to the repository as the review App. The API key is read only by the Agent SDK step (`.github/review/sdk-review.mjs`, SDK pinned by lockfile, installed with `npm ci --ignore-scripts`, subprocess without the other secrets); daily caps of 3 reviews per PR and 3 USD bound the spend (`.github/workflows/lsh-review.yml`, steps `cap`, `sdk`, `fallback`, `publish`). |
 | The user's money | provider account | The cap exists to protect it. |
 | Source code of the project | working tree | Integrity (destructive commands) and confidentiality (exfiltration). |
 
@@ -37,7 +37,7 @@ Not analysed: the hosted dashboard (not built, `site/app/dashboard/` is a mock f
 2. **Project files to the agent.** Everything the agent reads (code, issues, web pages, tool results) may carry instructions. Leashr does not read or filter prompts; it only sees the resulting tool calls. The `UserPromptSubmit` hook checks the cap, never the content (`skills/lsh-cap/SKILL.md:47`, `:57`).
 3. **Hook to journal and state files.** Hooks and the collector write plain files in the project. Any process of the same user can write them (see T-T3).
 4. **Collector to the local network.** The OTLP collector listens on `127.0.0.1:4318` by default (`collector.js:190`, `:224`) and has no authentication (`collector.js:144-176`).
-5. **Repository to CI.** Pull request content reaches GitHub Actions. Secrets exist only in the `lsh-review` job and the App-token job (`lsh-review.yml:113`, `:318`, `:555-570`).
+5. **Repository to CI.** Pull request content reaches GitHub Actions. Secrets exist only in the `lsh-review` job (SDK and fallback steps) and the App-token job (`lsh-review.yml`, steps `sdk`, `fallback`, `publish`).
 6. **Leashr to the outside.** The skills open no outbound connection: the only network code is the collector's `http.createServer` (`grep` of `node:http|https|net|fetch(` over `skills/**/scripts/*.js`, 2026-11-23: one match, `collector.js:4`). `lsh-init` accepts only a local `--endpoint` (`init.js:361`). Approval by phone and the hosted dashboard do not exist in the code yet.
 
 ## 4. Attackers
@@ -147,7 +147,7 @@ These are not vulnerabilities; they are the edges of the product. Each has a ref
 | O1 | Nothing asks before the agent edits `.claude/settings.json` (hooks, permissions, statusline) or `.claude/settings.local.json`; one edit removes every hook | Measured 2026-11-23, see T-T2 | Decided 2026-11-24: a default `ask` rule (not `deny`) on `.claude/settings*.json` for edit tools and shell writes, with a case in `cases.json` (tracked in #131; it changes default rules and `runtime-hashes`) |
 | O2 | The journal, the state files and the collector have no integrity or authentication; a local process can forge spend or events | `events.js:45-49`, `collector.js:144-176` | Decide whether A5 is in scope. If yes: signed or hash-chained journal, collector token. If no: say it in the public docs. |
 | O3 | A cloned repository's `.leashr/` and `.claude/settings.json` are trusted as the user's | `skills/lsh-rules/SKILL.md:97`; Claude Code's folder trust is the only gate (`skills/lsh-init/SKILL.md:83`) | Document: review `.leashr/` and `.claude/` of any repository before trusting the folder |
-| O4 | Anyone with write access to the repository can make the CI reviewer run with the API key, within a per-run budget | `lsh-review.yml:123-125`, `:425` | Accept (private repository, one maintainer) or require approval; revisit when the repository is public and has contributors (#79) |
+| O4 | Anyone with write access to the repository can make the CI reviewer run with the review secret, within a per-run budget | `lsh-review.yml:153`, `:552` | Accept (private repository, one maintainer) or require approval; revisit when the repository is public and has contributors (#79) |
 | O5 | `.mission/` journal not git-ignored by `lsh-init` | `init.js:229-232` | Decide: ignore it, or document why it is committed (it is the cost attribution source) |
 | O6 | No telemetry policy or test yet; hosted dashboard ingestion will need its own model | #86, #87 | Extend this document when the dashboard exists |
 | O7 | Public repository hygiene: secret scan of history and export, private vulnerability reporting, branch protection | #85, #121, #79, #84 | Tracked in those issues |

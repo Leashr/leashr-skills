@@ -406,7 +406,8 @@ test('SKILL.md, docs/install.md and the spec each describe the unreadable status
   // so only SKILL.md and docs/install.md are checked there. Wherever specs/ exists, the spec is required.
   const spec = fs.existsSync(path.join(root, 'specs')) ? ['private-spec/uninstall.md'] : [];
   for (const file of ['skills/lsh-init/SKILL.md', 'docs/install.md', ...spec]) {
-    const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
+    const extra = file === 'skills/lsh-init/SKILL.md' ? ['skills/lsh-init/references/uninstall.md'] : [];
+    const lines = [file, ...extra].flatMap((f) => fs.readFileSync(path.join(root, f), 'utf8').split(/\r?\n/));
     const ok = lines.some((l) => l.includes('statusline-chain.json') && /unreadable|illisible/.test(l) && l.includes('cap.js') && l.includes('CONFLICT'));
     assert.ok(ok, `${file}: no line with statusline-chain.json, unreadable, cap.js and CONFLICT`);
   }

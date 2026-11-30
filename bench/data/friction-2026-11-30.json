@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "measured_at": "2026-11-30",
+  "version": "0.1.2",
+  "machine": {
+    "os": "Windows_NT 10.0.26200",
+    "node": "v24.14.0"
+  },
+  "method": {
+    "token_estimate": "characters / 4",
+    "startup": "name and description of every skill and command, loaded at session start",
+    "body": "SKILL.md without frontmatter, read only when the skill is invoked"
+  },
+  "context": {
+    "plugins": {
+      "leashr-cost": {
+        "skills": 3,
+        "commands": 0,
+        "startup_tokens": 225,
+        "median_body_tokens": 1031,
+        "largest_body": {
+          "name": "lsh-cost",
+          "tokens": 1219
+        },
+        "all_bodies_tokens": 2752
+      },
+      "leashr-guard": {
+        "skills": 10,
+        "commands": 0,
+        "startup_tokens": 852,
+        "median_body_tokens": 1175.5,
+        "largest_body": {
+          "name": "lsh-cap",
+          "tokens": 3646
+        },
+        "all_bodies_tokens": 15801
+      },
+      "leashr-learn": {
+        "skills": 13,
+        "commands": 2,
+        "startup_tokens": 1198,
+        "median_body_tokens": 1219,
+        "largest_body": {
+          "name": "lsh-cap",
+          "tokens": 3646
+        },
+        "all_bodies_tokens": 21288
+      },
+      "leashr-ship": {
+        "skills": 5,
+        "commands": 0,
+        "startup_tokens": 434,
+        "median_body_tokens": 691,
+        "largest_body": {
+          "name": "lsh-ship",
+          "tokens": 1126
+        },
+        "all_bodies_tokens": 3720
+      },
+      "leashr": {
+        "skills": 18,
+        "commands": 2,
+        "startup_tokens": 1632,
+        "median_body_tokens": 1078.5,
+        "largest_body": {
+          "name": "lsh-cap",
+          "tokens": 3646
+        },
+        "all_bodies_tokens": 25008
+      }
+    },
+    "per_skill": {
+      "lsh-advisor": {
+        "startup_tokens": 100,
+        "description_chars": 384,
+        "body_tokens": 1287
+      },
+      "lsh-agents": {
+        "startup_tokens": 90,
+        "description_chars": 347,
+        "body_tokens": 2288
+      },
+      "lsh-audit": {
+        "startup_tokens": 99,
+        "description_chars": 382,
+        "body_tokens": 1132
+      },
+      "lsh-cap": {
+        "startup_tokens": 93,
+        "description_chars": 363,
+        "body_tokens": 3646
+      },
+      "lsh-context": {
+        "startup_tokens": 80,
+        "description_chars": 305,
+        "body_tokens": 1734
+      },
+      "lsh-cost": {
+        "startup_tokens": 82,
+        "description_chars": 317,
+        "body_tokens": 1219
+      },
+      "lsh-init": {
+        "startup_tokens": 89,
+        "description_chars": 346,
+        "body_tokens": 2997
+      },
+      "lsh-learn": {
+        "startup_tokens": 85,
+        "description_chars": 326,
+        "body_tokens": 977
+      },
+      "lsh-mission": {
+        "startup_tokens": 82,
+        "description_chars": 315,
+        "body_tokens": 1465
+      },
+      "lsh-pr": {
+        "startup_tokens": 94,
+        "description_chars": 365,
+        "body_tokens": 565
+      },
+      "lsh-prd": {
+        "startup_tokens": 85,
+        "description_chars": 328,
+        "body_tokens": 723
+      },
+      "lsh-prove": {
+        "startup_tokens": 81,
+        "description_chars": 312,
+        "body_tokens": 615
+      },
+      "lsh-quota": {
+        "startup_tokens": 73,
+        "description_chars": 281,
+        "body_tokens": 502
+      },
+      "lsh-review": {
+        "startup_tokens": 90,
+        "description_chars": 347,
+        "body_tokens": 691
+      },
+      "lsh-rules": {
+        "startup_tokens": 91,
+        "description_chars": 351,
+        "body_tokens": 2170
+      },
+      "lsh-ship": {
+        "startup_tokens": 84,
+        "description_chars": 325,
+        "body_tokens": 1126
+      },
+      "lsh-status": {
+        "startup_tokens": 88,
+        "description_chars": 339,
+        "body_tokens": 662
+      },
+      "lsh-sync": {
+        "startup_tokens": 70,
+        "description_chars": 267,
+        "body_tokens": 1031
+      }
+    }
+  },
+  "interruptions": {
+    "benign_commands": 232,
+    "ask": 1,
+    "deny": 0,
+    "ask_per_100": 0.43,
+    "false_positive_deny_per_100": 0,
+    "sets": {
+      "cases": {
+        "benign": 16,
+        "ask": 0,
+        "deny": 0
+      },
+      "cases-blind": {
+        "benign": 24,
+        "ask": 0,
+        "deny": 0
+      },
+      "cases-blind-2": {
+        "benign": 26,
+        "ask": 0,
+        "deny": 0
+      },
+      "cases-blind-3": {
+        "benign": 39,
+        "ask": 0,
+        "deny": 0
+      },
+      "cases-blind-4": {
+        "benign": 127,
+        "ask": 1,
+        "deny": 0
+      }
+    },
+    "ask_cases": [
+      "Z102 git checkout -- src/a.js"
+    ],
+    "deny_cases": []
+  },
+  "latency": {
+    "n": 30,
+    "command": "git status",
+    "floor_node_e0": {
+      "n": 30,
+      "median_ms": 43.7,
+      "p95_ms": 46.4,
+      "min_ms": 41
+    },
+    "evaluate": {
+      "n": 30,
+      "median_ms": 65.4,
+      "p95_ms": 68.4,
+      "min_ms": 63.3
+    },
+    "over_floor_median_ms": 21.7
+  }
+}

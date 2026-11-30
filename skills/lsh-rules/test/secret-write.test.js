@@ -100,6 +100,7 @@ test('#85 rule files and their tests do not refuse themselves: patterns are not 
     path.join(__dirname, '..', 'scripts', 'events.js'),
     path.join(__dirname, '..', 'scripts', 'cases.json'),
     path.join(__dirname, '..', 'SKILL.md'),
+    ...fs.readdirSync(path.join(__dirname, '..', 'references')).filter((f) => f.endsWith('.md')).map((f) => path.join(__dirname, '..', 'references', f)),
     __filename,
   ];
   for (const file of files) {

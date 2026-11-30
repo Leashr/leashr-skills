@@ -9,7 +9,12 @@ const { RUNTIME, OPTIONAL_RUNTIME } = require('../skills/lsh-init/scripts/init.j
 
 const SKILLS = path.join(__dirname, '..', 'skills');
 const names = publicSkills(SKILLS);
-const read = (name) => fs.readFileSync(path.join(SKILLS, name, 'SKILL.md'), 'utf8');
+const referencesOf = (name) => {
+  const dir = path.join(SKILLS, name, 'references');
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : [];
+};
+const readSkill = (name) => fs.readFileSync(path.join(SKILLS, name, 'SKILL.md'), 'utf8');
+const read = (name) => [readSkill(name), ...referencesOf(name).map((f) => fs.readFileSync(path.join(SKILLS, name, 'references', f), 'utf8'))].join('\n');
 const runtimeFiles = new Set([...RUNTIME, ...OPTIONAL_RUNTIME].map((item) => path.basename(item.to)));
 const slashCommands = new Set(['lsh-handoff', 'lsh-resume']);
 const notSkills = new Set(['lsh-local', 'lsh-compact']);
@@ -20,6 +25,17 @@ function scriptOf(owner, file) {
 
 test('there are public skills to check', () => {
   assert.ok(names.length >= 18, `public skills found: ${names.length}`);
+});
+
+test('every file of a skill references/ is linked from its SKILL.md, and every references/ link of a SKILL.md exists', () => {
+  const problems = [];
+  for (const name of names) {
+    const text = readSkill(name);
+    const linked = new Set([...text.matchAll(/\]\(references\/([^)#\s]+)\)/g)].map((m) => m[1]));
+    for (const file of referencesOf(name)) if (!linked.has(file)) problems.push(`${name}: references/${file} is not linked`);
+    for (const file of linked) if (!fs.existsSync(path.join(SKILLS, name, 'references', file))) problems.push(`${name}: link to missing references/${file}`);
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('every .leashr/bin/<file>.js a SKILL.md runs is a file lsh-init installs', () => {
