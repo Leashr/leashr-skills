@@ -1756,9 +1756,9 @@
     }
   },
   "friction": {
-    "source": "bench/data/friction-2026-11-29.json",
-    "measured_at": "2026-11-29",
-    "version": "0.1.1",
+    "source": "bench/data/friction-2026-11-30-skills.json",
+    "measured_at": "2026-11-30",
+    "version": "0.1.2",
     "token_estimate": "characters / 4",
     "startup_tokens": {
       "leashr-cost": 225,
@@ -1775,10 +1775,10 @@
       "false_positive_deny_per_100": 0
     },
     "hook_latency_ms": {
-      "floor_median": 38,
-      "evaluate_median": 59.7,
-      "over_floor_median": 21.7,
-      "n": 50
+      "floor_median": 44.5,
+      "evaluate_median": 67.2,
+      "over_floor_median": 22.7,
+      "n": 30
     }
   },
   "rules_blind_set_4": {

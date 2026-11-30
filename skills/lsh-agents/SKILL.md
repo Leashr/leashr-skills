@@ -50,28 +50,18 @@ Generated agent files carry `<!-- lsh-agents:generated sha256=... -->`. A hand-e
 
 ## Activate
 
-`install` declares the marketplace with an absolute path, so the default scope is `local` (`.claude/settings.local.json`, not shared): each developer runs `sync` (or just clones) then `install`. Measured with `--scope project`: `.claude/settings.json` gets `extraKnownMarketplaces` with the absolute path and `enabledPlugins`, and the plugin loads with `--setting-sources project` alone; but a copy of the project at another path still loads the agents of the original folder (its new agent was missing), and on another machine the path does not exist. Do not commit a project-scope install. Editing `agents.json` and running `sync` takes effect at the next session start (the marketplace is read from its folder, no `plugin update`). For one session without installing: `claude --plugin-dir .leashr/marketplace/plugins/lsh`. Declaring `extraKnownMarketplaces` and `enabledPlugins` by hand in `.claude/settings.json` did not load the plugin in `claude -p` (not installed).
+`install` declares the marketplace with an absolute path, so the default scope is `local` (`.claude/settings.local.json`, not shared): each developer runs `sync` then `install`. Do not commit a project-scope install. Editing `agents.json` and running `sync` takes effect at the next session start. Measurements and the one-session option: [references/install.md](references/install.md).
 
 ## Calling the agents from a skill or plugin
 
 Use the Agent tool with `subagent_type: "lsh:standard"` (or `lsh:fast`, `lsh:expert`, `lsh:review`, `lsh:<custom>`), a `description` built from the run label, and a self-contained `prompt`: the agent does not see the conversation, so give files, criteria and the expected reply format. The agent cannot launch sub-agents; the caller orchestrates. To know what exists, run `node <skill dir>/scripts/agents.js list --json` (fields `name`, `project`, `label`, `tier`, `model`, `effort`, `tools`, `description`, `file`, `status`); if the agent is missing, fall back to the session's model instead of failing. Names `lsh:fast`, `lsh:standard`, `lsh:expert` and `lsh:review` are stable.
 
-Run label: `label` is `<project> · <summary>`; replace `<summary>` with what this run does, in a few words, and pass it as the Agent tool `description` (`leashr · fix force-push regex`). Each agent also opens its final report with that line. Measured on 2.1.310: the `description` is what the agents panel shows (`lsh:review(leashr · ...)`, `Agent "leashr · ..." finished`), and it is in the stream-json `task_started` event and the sub-agent's `.meta.json`. Not controllable: a sub-agent has no title of its own besides this `description` (the Agent tool has no name parameter; its parameters are `description`, `prompt`, `subagent_type`, `model`, `effort`, `isolation`, `run_in_background`), the frontmatter `name` is the agent type (`lsh:standard`) and its `description` is the text of the agent picker. The main conversation can be named with `claude -n "leashr · p2 governance"` (stream-json `session_title_changed`, transcript `custom-title`). The Agent tool also takes `effort`, which overrides the tier for one run.
+Run label: `label` is `<project> · <summary>`; replace `<summary>` with what this run does, in a few words, and pass it as the Agent tool `description` (`leashr · fix force-push regex`). Each agent also opens its final report with that line. Measurements and what a run label cannot do: [references/measured.md](references/measured.md).
 
 ## Measured (Claude Code 2.1.310, `claude -p`, plugin agents)
 
-| Question | Observed |
-|---|---|
-| Name | `plugin.json` plus `agents/<name>.md` is enough; the agent is `lsh:<name>`; the file name is the name when `name` is absent |
-| Model and effort of the frontmatter | Applied to the sub-agent (`modelUsage`, `cost.request`, hook input `effort`) |
-| Project hooks in a plugin sub-agent | Run (the plugin ignores `hooks` in its own frontmatter, not the project's `settings.json`); the hook input has `agent_id` and `agent_type: "lsh:<name>"`; the main session has neither; an exit 2 on `lsh:lawyer` blocked its tool |
-| Name in OpenTelemetry | `agent.name` is `custom` unless `OTEL_LOG_TOOL_DETAILS=1`; then `lsh:<name>`. Set it before relying on cost per agent name |
-| Governance by name | A rule with `agent: "lsh:review"` refused the reviewer's `echo x > f.txt`, `git add` and (with `Write` added to its file by hand) `Write`, in `claude -p` and in an interactive session; `lsh:standard` created its files. An `agent_usd` cap on `lsh:fast` refused its tool call (`cap-agent`) while `lsh:standard` and the main session went on |
-| Effort of `fast` | Inherited from the calling session (`--effort low` gives `low`, `--effort high` gives `high`) |
+For the effects of the frontmatter, project hooks, OpenTelemetry names and governance by name: [references/measured.md](references/measured.md).
 
 ## Limits
 
-- Plugin agents have the lowest priority and ignore `hooks`, `mcpServers` and `permissionMode` in their frontmatter; a project agent with the same name would shadow them.
-- A `review` agent keeps `Bash` to run `git diff` and tests, so it is not strictly read-only: the default rules `deny-review-not-allowed` (an allow list of reads and known checks, everything else denied), `deny-review-writes` and `deny-review-write-tools` (also MCP tools that write) of `lsh-rules` (on the name `lsh:review`) are a second guard, not a barrier: a script called by name (`node fix.js`, `npm run format`, `make`, a test that writes) is allowed, and so is whatever it does. A sub-agent call without `agent_type` gets the same rules (journal field `agent_unknown`). Per-agent caps are `agent_usd` in `lsh-cap` and need the `lsh-cost` collector.
-- Two different models do not make a review good; `review-check` only checks that they differ.
-- Only Claude Code is verified. Other tools: see the compatibility note in a private note, not published. Without this plugin, `show <name>` prints the role text and model to paste by hand, and every other `lsh-*` skill keeps working. What is lost: the `lsh:` name in the cost and audit views, and per-agent caps and rules.
+- A `review` agent keeps `Bash`, so it is not strictly read-only: the default rules `deny-review-*` of `lsh-rules` are a second guard, not a barrier (a script called by name is allowed, and so is whatever it does). Two different models do not make a review good. All limits: [references/limits.md](references/limits.md).

@@ -1,0 +1,5 @@
+# Activate
+
+Detail of the activation shown in `SKILL.md`.
+
+`install` declares the marketplace with an absolute path, so the default scope is `local` (`.claude/settings.local.json`, not shared): each developer runs `sync` (or just clones) then `install`. Measured with `--scope project`: `.claude/settings.json` gets `extraKnownMarketplaces` with the absolute path and `enabledPlugins`, and the plugin loads with `--setting-sources project` alone; but a copy of the project at another path still loads the agents of the original folder (its new agent was missing), and on another machine the path does not exist. Do not commit a project-scope install. Editing `agents.json` and running `sync` takes effect at the next session start (the marketplace is read from its folder, no `plugin update`). For one session without installing: `claude --plugin-dir .leashr/marketplace/plugins/lsh`. Declaring `extraKnownMarketplaces` and `enabledPlugins` by hand in `.claude/settings.json` did not load the plugin in `claude -p` (not installed).

@@ -162,7 +162,7 @@ if (fs.existsSync(path.join(data, 'latency-evaluate-ab-2026-11-28.json'))) {
   };
 }
 {
-  const file = fs.readdirSync(data).filter((f) => /^friction-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().pop();
+  const file = fs.readdirSync(data).filter((f) => /^friction-\d{4}-\d{2}-\d{2}(?:-skills)?\.json$/.test(f)).sort((a, b) => a.replace(/\.json$/, '').localeCompare(b.replace(/\.json$/, ''))).pop();
   if (file) {
     const f = read(file);
     out.friction = {

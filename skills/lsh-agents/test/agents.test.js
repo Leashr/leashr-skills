@@ -61,7 +61,7 @@ test('CA-03 tier defaults match the grid and no model is an alias', () => {
   assert.deepEqual([t.review.model, t.review.effort, t.review.tools], ['claude-opus-5-5', 'medium', ['Read', 'Grep', 'Glob', 'Bash']]);
   const dir = project(FOUR);
   cli(dir, ['sync']);
-  const files = [path.join(SKILL, 'scripts', 'default-agents.json'), path.join(SKILL, 'SKILL.md'), ...fs.readdirSync(path.dirname(agentFile(dir, 'x'))).map((f) => path.join(path.dirname(agentFile(dir, 'x')), f))];
+  const files = [path.join(SKILL, 'scripts', 'default-agents.json'), path.join(SKILL, 'SKILL.md'), ...fs.readdirSync(path.join(SKILL, 'references')).filter((f) => f.endsWith('.md')).map((f) => path.join(SKILL, 'references', f)), ...fs.readdirSync(path.dirname(agentFile(dir, 'x'))).map((f) => path.join(path.dirname(agentFile(dir, 'x')), f))];
   for (const file of files) {
     for (const line of read(file).split('\n')) {
       assert.ok(!/^\s*(?:"model":\s*"|model:\s*)(haiku|sonnet|opus|inherit)\b/.test(line), `${file}: alias in ${line}`);
