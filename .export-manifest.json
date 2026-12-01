@@ -1,14 +1,14 @@
 {
   "source": {
-    "ref": "origin/main",
-    "commit": "faf8a423147ac7f10e5124132ee1b91444847d08"
+    "ref": "origin/fix/ask-eval-command-position",
+    "commit": "c3b8a5431f00cbbd23696dc0397537b81b93d15b"
   },
   "repository": "Leashr/leashr-skills",
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
-      "size": 5327,
-      "sha256": "cf6ea5a28d8bebacc2271d0c666f6aaba1c44502392e5016a05627a3dc3944c6",
+      "size": 5332,
+      "sha256": "b4173bd069b8bbd9f7da50bcc588b5e5021af3803d0033431a3999366c554406",
       "source": "repo"
     },
     {
@@ -97,8 +97,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "size": 6311,
-      "sha256": "0e31130e1f5334a73a83194db4fa8f9114a4e88a5cbb395be2e90e54d5f1e769",
+      "size": 7706,
+      "sha256": "0774f209e04a9d01da72efaed8259e7e1a87b8c4e914bdc0215f149e940261a2",
       "source": "repo"
     },
     {
@@ -121,8 +121,8 @@
     },
     {
       "path": "README.md",
-      "size": 13943,
-      "sha256": "cca22b6227d7856afddbc6122d4a5d550baad54dfb81c54e5da622e488d3d7cb",
+      "size": 14045,
+      "sha256": "25aa2eedbada58c14b0d09aa4592f4b3b9d229be186f822ebb8c0e4d81b462bc",
       "source": "repo"
     },
     {
@@ -1381,14 +1381,14 @@
     },
     {
       "path": "docs/threat-model.md",
-      "size": 23831,
-      "sha256": "c8db63b8699e7039817f3f80e9ff5551320a1d2a7afdc7d00206778a73ec840b",
+      "size": 24271,
+      "sha256": "9373067f84785c785fdbbc0605e1d12e21f957a75032077f4d96e39f4aa8007c",
       "source": "repo"
     },
     {
       "path": "package.json",
-      "size": 1203,
-      "sha256": "e72f782d470df4fcb3ff7c22c7d702772c1f5ca8651a929d2f064a1175d9264e",
+      "size": 1204,
+      "sha256": "4210467884bc77874267321ea77092a20e82231d815042c3d4b825fddf18fc79",
       "source": "repo"
     },
     {
@@ -1783,8 +1783,8 @@
     },
     {
       "path": "skills/lsh-init/scripts/runtime-hashes.json",
-      "size": 3987,
-      "sha256": "f309483fbb403dc9202c1207e3b3576f51efd6d6a60516ba30dc0312ff9f0a26",
+      "size": 4131,
+      "sha256": "baabab2408eac8fe9e6575f909dcda3fc39e0074b656dc34e2f3e72c97f14407",
       "source": "repo"
     },
     {
@@ -1987,8 +1987,8 @@
     },
     {
       "path": "skills/lsh-rules/SKILL.md",
-      "size": 9230,
-      "sha256": "0568ce710a98228632f07eac44c912ea10db4a75217f023c2b1fd1d1e328a753",
+      "size": 9222,
+      "sha256": "2a2923fcc0e89274d8ea4796ff3f1ffc8330f868885cb1cf5c86d18229f2b6e3",
       "source": "repo"
     },
     {
@@ -2005,32 +2005,32 @@
     },
     {
       "path": "skills/lsh-rules/references/rules-format.md",
-      "size": 10548,
-      "sha256": "82edf09d41681a64e11d65fb0a3d1de8ca18f209ceb80ff0e239bd9e4361b6dc",
+      "size": 11166,
+      "sha256": "435309659980337d4fceb772b615fe1e324db79a75f29bec6f4e3b50ac133e63",
       "source": "repo"
     },
     {
       "path": "skills/lsh-rules/scripts/cases.json",
-      "size": 123043,
-      "sha256": "794b66a3bf2adce8bf8a88e3b8a652968f276407c2fa850d4c567b87c22b2014",
+      "size": 125754,
+      "sha256": "ab39a02147c8f80c5a18058a49301b693aef24f0bb2ca4b293d435ce964b220c",
       "source": "repo"
     },
     {
       "path": "skills/lsh-rules/scripts/default-rules-history.json",
-      "size": 7794,
-      "sha256": "765150e0422a23a879b9fc28901a1ae4fdf58d3d0e286a74d7d11016930688c3",
+      "size": 10088,
+      "sha256": "c61422633f2fb8d1dbb5e3b3b370e5e7cde5194cea452a1b1e497e732e2ca3fb",
       "source": "repo"
     },
     {
       "path": "skills/lsh-rules/scripts/default-rules.json",
-      "size": 29154,
-      "sha256": "d65487583a164a2cff1c49b1f8b756038c45ffda54b7e920bc98719152f4a612",
+      "size": 29596,
+      "sha256": "e4f8446560bdf44e8071d8dbc3c88fea7f9190416944aa45579242444d596953",
       "source": "repo"
     },
     {
       "path": "skills/lsh-rules/scripts/evaluate.js",
-      "size": 52371,
-      "sha256": "bcb59be7ddb83e700169295f29a25943d47a341ecd903f7b035e0a69997464ae",
+      "size": 53730,
+      "sha256": "7cfa9def064ff64e4ef3f509136fdd460ce5959d804f45e7a613ffb5e4ce6fb7",
       "source": "repo"
     },
     {
@@ -2251,8 +2251,8 @@
     },
     {
       "path": "skills/lsh-rules/test/rules.test.js",
-      "size": 53448,
-      "sha256": "8230c0ae176ca62b66157c6e3db00c00c0512597c167ba67a285fba4e9141b4b",
+      "size": 56685,
+      "sha256": "104f7c2c2afd1de036abfbf4881004941579e6280e7ebf9ae6295153b0c45e23",
       "source": "repo"
     },
     {

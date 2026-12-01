@@ -7,7 +7,7 @@
 
 **Leashr decides every tool call your coding agent makes, before it runs.** Eighteen skills, plain Node, no dependencies. Built for Claude Code.
 
-- **Rules before the tool.** Allow, ask or deny each call; a broken hook input is refused, not let through.
+- **Rules before the tool.** Allow, ask or deny each call; a broken hook input is refused, not let through. In Claude Code auto mode, only human gates ask: rules of doubt are left to Claude Code and journaled.
 - **A spending cap** per mission and per day, with a kill switch.
 - **Cost per mission and a journal** of every decision, on your machine.
 

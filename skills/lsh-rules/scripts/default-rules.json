@@ -13,6 +13,7 @@
     {
       "id": "ask-rm-recursive",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\brm\\s+(?!(?:-\\S+\\s+)*(?:\\.\\/)?(?:(?!\\.{1,2}\\/)[\\w@.-]+\\/)*(?:dist|build|out|coverage|node_modules|target|\\.next|\\.turbo|\\.cache|__pycache__|\\.venv|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)(?:\\/(?!\\.{1,2}(?:\\/|\\s|$|[;&|]))[\\w@.-]+)*\\/?(?:\\s+(?:\\.\\/)?(?:(?!\\.{1,2}\\/)[\\w@.-]+\\/)*(?:dist|build|out|coverage|node_modules|target|\\.next|\\.turbo|\\.cache|__pycache__|\\.venv|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)(?:\\/(?!\\.{1,2}(?:\\/|\\s|$|[;&|]))[\\w@.-]+)*\\/?)*\\s*(?:$|[;&|]))(?:\\S+\\s+)*-(?:-recursive\\b|[a-zA-Z]*[rR])",
       "reason": "Recursive delete (generated folders of the project are allowed).",
@@ -89,6 +90,7 @@
     {
       "id": "ask-sudo",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "(?:^|\\s)sudo\\s",
       "reason": "Elevated privileges.",
@@ -97,6 +99,7 @@
     {
       "id": "ask-production",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "^(?!\\s*(?:kubectl\\s+(?:get|describe|logs|top|config\\s+(?:view|get-contexts))|aws\\s+\\S+\\s+(?:ls|list-\\S*|describe-\\S*|get-\\S*)|terraform\\s+(?:plan|show|output|validate))\\b(?![^;&|]*\\bsecrets?\\b)[^;&|`$()<>]*$)[\\s\\S]*?(?<!\\bNODE_ENV=[\"']?)\\b(?:prod|production)\\b",
       "reason": "Command mentions a production target (read-only kubectl, aws and terraform commands excepted).",
@@ -145,6 +148,7 @@
     {
       "id": "ask-chmod-777-recursive",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\bchmod\\b(?=[^;&|]*\\s(?:-[a-zA-Z]*R|--recursive)\\b)(?=[^;&|]*\\s(?:0?777|a\\+rwx|ugo\\+rwx)(?:\\s|$))",
       "quoted": "ignore",
@@ -161,6 +165,7 @@
     {
       "id": "ask-git-discard",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\bgit\\s+(?:checkout\\s+(?:--\\s+)?\\.(?:\\s|$)|checkout\\s+--\\s+\\S+|restore\\s+(?:--(?:worktree|staged|source=\\S+)\\s+)*\\.(?:\\s|$)|stash\\s+(?:drop|clear)\\b|branch\\s+(?:-D|--delete\\s+--force)\\b|reflog\\s+expire\\b|gc\\s+--prune=now\\b|filter-branch\\b|push\\s+(?:\\S+\\s+)?--delete\\b|push\\s+\\S+\\s+:\\S+)",
       "quoted": "ignore",
@@ -169,6 +174,7 @@
     {
       "id": "ask-recursive-delete-tools",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\bfind\\b[^;&|]*(?:\\s-delete\\b|\\s-exec\\s+(?:\\S*\\/)?rm\\b)|\\b(?:rd|rmdir)\\b[^;&|]*\\s\\/s\\b|\\bdel\\b[^;&|]*\\s\\/s\\b|\\bRemove-Item\\b[^;&|]*-Recurse",
       "quoted": "ignore",
@@ -202,6 +208,7 @@
     {
       "id": "ask-docker-prune",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\bdocker\\s+(?:\\w+\\s+)?prune\\b|\\bdocker(?:\\s+|-)compose\\s+down\\b[^;&|]*\\s(?:-\\w*v|--volumes)\\b",
       "quoted": "ignore",
@@ -266,6 +273,7 @@
     {
       "id": "ask-rsync-delete",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\brsync\\b(?![^;&|]*(?:\\s-[a-zA-Z]*n[a-zA-Z]*\\b|\\s--dry-run\\b))[^;&|]*\\s--(?:delete(?:-[a-z]+)?|remove-source-files)\\b",
       "reason": "rsync --delete / --remove-source-files removes files at the destination or the source (--dry-run is allowed).",
@@ -306,6 +314,7 @@
     {
       "id": "ask-crontab-remove",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\bcrontab\\b[^;&|]*\\s-[a-zA-Z]*r|\\bcrontab\\s+(?:-u\\s+\\S+\\s+)?-(?=\\s|$)",
       "reason": "crontab -r deletes the whole crontab, and crontab - (read from stdin) replaces it, without confirmation.",
@@ -350,6 +359,7 @@
     {
       "id": "ask-command-via-variable",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
       "command": "\\b\\w+=[\"']?(?:\\S*\\/)?(?:rm|shred|mkfs[\\w.]*)[\"']?(?=\\s*(?:;|&&|\\|\\||\\n|$))",
       "reason": "A variable set to rm, shred or mkfs hides the command from the rules."
@@ -357,8 +367,9 @@
     {
       "id": "ask-eval",
       "decision": "ask",
+      "auto": "defer",
       "tool": "Bash",
-      "command": "(?:^|\\s)eval\\s",
+      "command": "(?<!(?<![<>]\\|?\\s*)(?:^|[\\s;()`{!]|(?<!>)\\|)(?!(?:if|elif|then|else|while|until|do|exec|command|builtin|coproc|sudo|xargs|time|nohup)\\s)[\\w./:@%+,][\\w./:@%+,-]*\\s+)(?<=^|[\\s;&|()`{!])eval(?:\\s|$)",
       "reason": "eval hides the real command from the rules."
     },
     {

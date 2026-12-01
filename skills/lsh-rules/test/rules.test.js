@@ -70,6 +70,58 @@ test('rules.js test leaves a project with an active mission untouched and keeps 
   assert.deepEqual(readProjectEvents(project).events, [], 'the test run must not write to the project journal');
 });
 
+test('auto mode: a plain ask is left to Claude Code (no output) and journaled as deferred by auto-mode', () => {
+  const project = tempProject(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
+  const result = runHook(project, { ...bash('eval "$CMD"'), permission_mode: 'auto' });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, '');
+  const [event] = auditOf(project);
+  assert.equal(event.type, 'guard.deferred');
+  assert.equal(event.rule, 'ask-eval');
+  assert.equal(event.decided_by, 'auto-mode');
+});
+
+test('auto mode: an ask not marked "auto": "defer" still asks, deny still denies, and the default mode still asks', () => {
+  const project = tempProject(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
+  const gate = runHook(project, { ...bash('npm publish'), permission_mode: 'auto' });
+  assert.equal(JSON.parse(gate.stdout).hookSpecificOutput.permissionDecision, 'ask');
+  assert.match(gate.stdout, /ask-publish/);
+  const deny = runHook(project, { ...bash('git push --force origin main'), permission_mode: 'auto' });
+  assert.equal(deny.status, 2);
+  const normal = runHook(project, { ...bash('eval "$CMD"'), permission_mode: 'default' });
+  assert.equal(JSON.parse(normal.stdout).hookSpecificOutput.permissionDecision, 'ask');
+});
+
+test('auto mode: a user ask rule without "auto" keeps asking (an older rules file fails closed)', () => {
+  const project = tempProject({ version: 1, default: 'defer', rules: [{ id: 'my-ask', decision: 'ask', tool: 'Bash', command: '\\bdeploy\\b' }] });
+  const result = runHook(project, { ...bash('deploy now'), permission_mode: 'auto' });
+  assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'ask');
+});
+
+test('auto mode: a command matching an auto ask and a gate ask keeps the gate ask', () => {
+  const project = tempProject(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
+  const result = runHook(project, { ...bash('eval x && npm publish'), permission_mode: 'auto' });
+  assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'ask');
+  assert.match(result.stdout, /ask-publish/);
+});
+
+test('auto mode: the analysis limit still asks, even behind an auto ask', () => {
+  const project = tempProject(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
+  const tail = Array.from({ length: 5000 }, (_, i) => `echo ${i}`).join('; ');
+  for (const command of [tail, 'eval x; ' + tail]) {
+    const result = runHook(project, { ...bash(command), permission_mode: 'auto' });
+    assert.equal(JSON.parse(result.stdout).hookSpecificOutput.permissionDecision, 'ask');
+    assert.match(result.stdout, /analysis-limit/);
+  }
+});
+
+test('"auto" is only accepted as "defer" on an ask rule', () => {
+  assert.throws(() => compileRules({ version: 1, rules: [{ id: 'a', decision: 'deny', tool: 'Bash', auto: 'defer' }] }), RulesError);
+  assert.throws(() => compileRules({ version: 1, rules: [{ id: 'a', decision: 'ask', tool: 'Bash', auto: true }] }), RulesError);
+  assert.equal(compileRules({ version: 1, rules: [{ id: 'a', decision: 'ask', tool: 'Bash', auto: 'defer' }] }).rules[0].human, false);
+  assert.equal(compileRules({ version: 1, rules: [{ id: 'a', decision: 'ask', tool: 'Bash' }] }).rules[0].human, true);
+});
+
 test('deny exits 2 with a reason on stderr and writes guard.denied', () => {
   const project = tempProject(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
   const result = runHook(project, bash('git push --force origin main'));

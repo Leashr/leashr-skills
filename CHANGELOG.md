@@ -2,6 +2,19 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.10] - 2026-12-01
+
+Stable: changes the behaviour of the rules.
+
+### Changed
+- Claude Code auto mode is no longer stopped by rules of doubt. In auto mode (`permission_mode: "auto"` in the hook input), an `ask` from a rule marked `"auto": "defer"` becomes a `defer`: Claude Code decides, and the journal keeps it (`guard.deferred`, `decided_by: "auto-mode"`, the rule id). Marked by default: `rm -r`, recursive delete tools, `sudo`, production, `chmod -R 777`, git discards, `docker prune`, `rsync --delete`, `crontab -r`, a command set in a variable, `eval`. Every other `ask` still stops for a human, a rule of your own or an older `rules.json` included: `.leashr/` and `.mission/`, caps, kill switch, rules merge, publication, destructive SQL, infrastructure, MCP deletes. The analysis limit always asks. `deny`, the other modes and the other agents are unchanged.
+- New optional rule key `auto` (`"defer"`, on an `ask` rule only).
+
+### Fixed
+- `ask-eval` no longer asks when `eval` is a plain argument of another command (`orca eval`, `grep eval`, a quoted `"eval "`; after an option such as `grep -rn eval` it still asks); everywhere else it still asks, fail closed (`if eval`, `case … *) eval`, `2>&1 eval`, `<<<x eval`, `A=1 eval`, `$(eval …)`, `coproc eval`, `command -p eval`).
+
+To update a project: `npx leashr init --update-runtime`, then `rules.js merge-defaults --write`.
+
 ## [0.1.3] - 2026-11-30
 
 Patch: no change to the rules. Rule files, `default-rules.json` and the descriptions of the skills are unchanged.
