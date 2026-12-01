@@ -25,7 +25,7 @@ Rules live in the project, in `.leashr/rules.json`, versioned with the code. `sc
 }
 ```
 
-Fields of a rule: `id`, `decision` (`allow`, `ask`, `deny`), `tool`, and one of `command`, `path` or `content`; optional `agent`, `reason`, `quoted`, `flags`. Any other key is an error. Full field reference, the bundled defaults and the per-agent rules: [references/rules-format.md](references/rules-format.md).
+Fields of a rule: `id`, `decision` (`allow`, `ask`, `deny`), `tool`, and one of `command`, `path` or `content`; optional `agent`, `reason`, `quoted`, `flags`, `auto`. Any other key is an error. Field reference, bundled defaults, per-agent rules: [references/rules-format.md](references/rules-format.md).
 
 ## Evaluation order
 

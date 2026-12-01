@@ -13,7 +13,7 @@ try {
 
 const RANK = { allow: 0, defer: 1, ask: 2, deny: 3 };
 const RULE_DECISIONS = ['allow', 'ask', 'deny'];
-const RULE_KEYS = ['id', 'decision', 'tool', 'agent', 'command', 'path', 'content', 'reason', 'quoted', 'flags'];
+const RULE_KEYS = ['id', 'decision', 'tool', 'agent', 'command', 'path', 'content', 'reason', 'quoted', 'flags', 'auto'];
 const QUOTED_MODES = ['match', 'ignore'];
 const EVENT_TYPES = { allow: 'guard.allowed', defer: 'guard.deferred', ask: 'guard.asked', deny: 'guard.denied' };
 const DEFAULT_STDIN_TIMEOUT_MS = 3000;
@@ -48,10 +48,12 @@ function compileRules(data) {
     if ([rule.command, rule.path, rule.content].filter((value) => value !== undefined).length > 1) throw new RulesError(`rule ${rule.id}: use only one of "command", "path" and "content"`);
     if (rule.quoted !== undefined && !QUOTED_MODES.includes(rule.quoted)) throw new RulesError(`rule ${rule.id}: "quoted" must be "match" (default) or "ignore"`);
     if (rule.flags !== undefined && rule.flags !== 'i') throw new RulesError(`rule ${rule.id}: "flags" can only be "i" (case-insensitive)`);
+    if (rule.auto !== undefined && (rule.auto !== 'defer' || rule.decision !== 'ask')) throw new RulesError(`rule ${rule.id}: "auto" can only be "defer", on an ask rule`);
     if (rule.quoted !== undefined && rule.command === undefined) throw new RulesError(`rule ${rule.id}: "quoted" only applies to a "command" rule`);
     return {
       id: rule.id,
       decision: rule.decision,
+      human: rule.decision === 'ask' && rule.auto !== 'defer',
       reason: typeof rule.reason === 'string' ? rule.reason : '',
       tool: compilePattern(rule.tool, `rule ${rule.id}: "tool"`, true),
       agent: rule.agent === undefined ? null : compilePattern(rule.agent, `rule ${rule.id}: "agent"`, true),
@@ -844,6 +846,9 @@ function ruleMatches(rule, toolNames, target, agent, agentUnknown) {
 
 const UNKNOWN_AGENT_NOTE = ' (agent type unknown: the agent rules apply)';
 
+// Among rules of the same decision, a human ask outranks a plain ask: auto mode keeps it.
+const weight = (decision, human) => RANK[decision] * 2 + (human ? 1 : 0);
+
 function decide(compiled, toolName, toolInput, agent = null, agentUnknown = false, aliases = []) {
   const { canonical, kind } = normalizeTool(toolName);
   const names = [...new Set([toolName, canonical, ...aliases])];
@@ -854,17 +859,17 @@ function decide(compiled, toolName, toolInput, agent = null, agentUnknown = fals
   for (const target of targets) {
     let matched = null;
     for (const rule of compiled.rules) {
-      if (ruleMatches(rule, toolNames, target, agent, agentUnknown) && (!matched || RANK[rule.decision] > RANK[matched.decision])) matched = rule;
+      if (ruleMatches(rule, toolNames, target, agent, agentUnknown) && (!matched || weight(rule.decision, rule.human) > weight(matched.decision, matched.human))) matched = rule;
     }
     // A content target only counts when a content rule matches it: it never brings the default into a decision.
     if (!matched && target.kind === 'content') continue;
     const candidate = matched
-      ? { decision: matched.decision, rule: matched.id, reason: matched.agent && agentUnknown ? matched.reason + UNKNOWN_AGENT_NOTE : matched.reason, decided_by: 'rule', target: target.value }
-      : { decision: compiled.default, rule: 'default', reason: `No rule matched; default is ${compiled.default}.`, decided_by: 'default', target: target.value };
-    if (!best || RANK[candidate.decision] > RANK[best.decision]) best = candidate;
+      ? { decision: matched.decision, human: matched.human || undefined, rule: matched.id, reason: matched.agent && agentUnknown ? matched.reason + UNKNOWN_AGENT_NOTE : matched.reason, decided_by: 'rule', target: target.value }
+      : { decision: compiled.default, rule: 'default', reason: `No rule matched; default is ${compiled.default}.`, decided_by: 'default', human: compiled.default === 'ask' || undefined, target: target.value };
+    if (!best || weight(candidate.decision, candidate.human) > weight(best.decision, best.human)) best = candidate;
   }
-  if (targets.truncated && RANK[best.decision] < RANK.ask) {
-    return { decision: 'ask', rule: 'analysis-limit', reason: `Analysis limit exceeded: the command has more than ${MAX_TARGETS} parts and the rest was not read.`, decided_by: 'limit', target: best.target };
+  if (targets.truncated && (RANK[best.decision] < RANK.ask || (best.decision === 'ask' && !best.human))) {
+    return { decision: 'ask', human: true, rule: 'analysis-limit', reason: `Analysis limit exceeded: the command has more than ${MAX_TARGETS} parts and the rest was not read.`, decided_by: 'limit', target: best.target };
   }
   return best;
 }
@@ -942,6 +947,13 @@ function askPolicy(result, toolName, format) {
   };
 }
 
+// Claude Code in auto mode (permission_mode "auto", measured 01/12/2026) decides each call itself; a hook ask stops it
+// for a human. Only the asks marked "auto": "defer" (a command that may hide another, sudo, production, rm -r) are left
+// to Claude Code; every other ask, a user's own included, keeps that stop. Deny rules are untouched.
+function autoModeDefers(result, payload, format) {
+  return format === 'claude' && payload && payload.permission_mode === 'auto' && !result.human;
+}
+
 async function evaluateHook({ argv, stdin, env, cwd }) {
   const started = process.hrtime.bigint();
   let options;
@@ -1000,6 +1012,9 @@ function finishHook({ options, env, cwd, started, payload, format, result }) {
     result.target = displayTarget(payload.tool_input);
   }
   if (result.decision === 'ask' && ASK_NOT_ENFORCED[format]) result = askPolicy(result, toolName, format);
+  if (result.decision === 'ask' && autoModeDefers(result, payload, format)) {
+    result = { ...result, decision: 'defer', decided_by: 'auto-mode', reason: `${result.reason} (auto mode: left to Claude Code, the rule is marked "auto": "defer")` };
+  }
   if (eventsModule.error) return { result, toolName, format };
   const durationMs = Number(process.hrtime.bigint() - started) / 1e6;
   let auditError = null;

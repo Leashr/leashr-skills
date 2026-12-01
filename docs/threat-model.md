@@ -136,6 +136,7 @@ These are not vulnerabilities; they are the edges of the product. Each has a ref
 6. **Hooks of other agents are not installed by `lsh-init`** and some failure cases are not enforced by Codex (section 6, #52, #64, #96).
 7. **Rules are regular expressions on text.** `SQL` inside a script file, a command built at run time, an MCP tool that writes under a name without a write word, and `PowerShell` for the review agent are not seen (`skills/lsh-rules/SKILL.md:36`, `:41`).
 8. **Analysis limit:** more than 1000 distinct pieces in one command gives `ask`, not a full read (`SKILL.md:135`).
+8b. **Auto mode trusts Claude Code on rules of doubt.** In Claude Code auto mode, an `ask` marked `"auto": "defer"` (`eval`, a command in a variable, `sudo`, production, `rm -r`, git discards) is left to Claude Code's own judgment and journaled with `decided_by: "auto-mode"`; it is not shown to a human. Human gates (`.leashr/`, caps, publication, data loss) and every `deny` are unchanged (`skills/lsh-rules/references/rules-format.md`).
 9. **Existing projects keep old rules.** An existing `rules.json` is never rewritten; a project that predates a rule lacks it until `rules.js merge-defaults --write` runs (`SKILL.md:97`, `:36`).
 10. **Defaults allow a short list of read-only commands and defer the rest** to the agent's own permissions (`default-rules.json:282-288`, `"default": "defer"` at `default-rules.json:3`). Leashr is additive to the agent's permissions, never a replacement.
 11. **The kill switch can be turned on by the agent** (T-D5).
