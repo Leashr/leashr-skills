@@ -6,7 +6,7 @@ compatibility: Requires Node.js (tested on 24.14). Spend signals (statusline, Op
 
 # lsh-cap
 
-`lsh-init` installs it: `.leashr/bin/cap.js`, a `PreToolUse` hook (`cap.js guard`, `timeout: 10`, `onFailure: "block"`), a `UserPromptSubmit` hook (`cap.js prompt`) and the statusline (`cap.js statusline`, `refreshInterval: 2`). No cap amount is set for you.
+`lsh-init` installs it: `.leashr/bin/cap.js`, the `PreToolUse` hook `hook.js` (runs `cap.js guard` with the rules in one process, `timeout: 10`, `onFailure: "block"` except on read-only tools), a `UserPromptSubmit` hook (`cap.js prompt`: only a reached cap or the kill switch refuse a prompt, a failure warns) and the statusline (`statusline.sh`, `refreshInterval: 2`: it starts `cap.js statusline` only when the cost, the cap or the kill switch changed, and otherwise rewrites `.leashr/state/sessions/<session>.line`, whose time is the heartbeat the cap reads). No cap amount is set for you.
 
 ## Commands
 

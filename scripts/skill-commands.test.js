@@ -41,7 +41,7 @@ test('every file of a skill references/ is linked from its SKILL.md, and every r
 test('every .leashr/bin/<file>.js a SKILL.md runs is a file lsh-init installs', () => {
   const problems = [];
   for (const name of names) {
-    for (const m of read(name).matchAll(/\.leashr\/bin\/([a-z-]+\.js)/g)) if (!runtimeFiles.has(m[1])) problems.push(`${name}: .leashr/bin/${m[1]}`);
+    for (const m of read(name).matchAll(/\.leashr\/bin\/([a-z-]+\.js)(?![a-z])/g)) if (!runtimeFiles.has(m[1])) problems.push(`${name}: .leashr/bin/${m[1]}`);
   }
   assert.deepEqual(problems, []);
 });

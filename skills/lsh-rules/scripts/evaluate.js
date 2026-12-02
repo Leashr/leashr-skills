@@ -13,7 +13,9 @@ try {
 
 const RANK = { allow: 0, defer: 1, ask: 2, deny: 3 };
 const RULE_DECISIONS = ['allow', 'ask', 'deny'];
-const RULE_KEYS = ['id', 'decision', 'tool', 'agent', 'command', 'path', 'content', 'reason', 'quoted', 'flags', 'auto'];
+const RULE_KEYS = ['id', 'decision', 'tool', 'agent', 'command', 'path', 'content', 'reason', 'quoted', 'flags', 'auto', 'title'];
+const MODES = ['default', 'autopilot'];
+const JUDGE_KEYS = ['model', 'timeout_ms', 'url'];
 const QUOTED_MODES = ['match', 'ignore'];
 const EVENT_TYPES = { allow: 'guard.allowed', defer: 'guard.deferred', ask: 'guard.asked', deny: 'guard.denied' };
 const DEFAULT_STDIN_TIMEOUT_MS = 3000;
@@ -34,6 +36,12 @@ function compileRules(data) {
   const fallback = data.default === undefined ? 'defer' : data.default;
   if (!(fallback in RANK)) throw new RulesError('"default" must be one of allow, defer, ask, deny');
   if (!Array.isArray(data.rules)) throw new RulesError('"rules" must be an array');
+  if (data.mode !== undefined && !MODES.includes(data.mode)) throw new RulesError('"mode" must be "default" or "autopilot"');
+  if (data.judge !== undefined) {
+    if (!data.judge || typeof data.judge !== 'object' || Array.isArray(data.judge)) throw new RulesError('"judge" must be an object');
+    for (const key of Object.keys(data.judge)) if (!JUDGE_KEYS.includes(key)) throw new RulesError(`"judge": unknown key "${key}"`);
+    if (typeof data.judge.model !== 'string' || !data.judge.model) throw new RulesError('"judge" needs a "model"');
+  }
   const seen = new Set();
   const rules = data.rules.map((rule, index) => {
     const label = `rule #${index + 1}`;
@@ -50,8 +58,10 @@ function compileRules(data) {
     if (rule.flags !== undefined && rule.flags !== 'i') throw new RulesError(`rule ${rule.id}: "flags" can only be "i" (case-insensitive)`);
     if (rule.auto !== undefined && (rule.auto !== 'defer' || rule.decision !== 'ask')) throw new RulesError(`rule ${rule.id}: "auto" can only be "defer", on an ask rule`);
     if (rule.quoted !== undefined && rule.command === undefined) throw new RulesError(`rule ${rule.id}: "quoted" only applies to a "command" rule`);
+    if (rule.title !== undefined && (typeof rule.title !== 'string' || !rule.title)) throw new RulesError(`rule ${rule.id}: "title" must be a non-empty string`);
     return {
       id: rule.id,
+      title: rule.title,
       decision: rule.decision,
       human: rule.decision === 'ask' && rule.auto !== 'defer',
       reason: typeof rule.reason === 'string' ? rule.reason : '',
@@ -63,7 +73,34 @@ function compileRules(data) {
       content: rule.content === undefined ? null : compilePattern(rule.content, `rule ${rule.id}: "content"`, false, rule.flags || ''),
     };
   });
-  return { default: fallback, rules };
+  return { default: fallback, rules, mode: data.mode || 'default', judge: data.judge || null };
+}
+
+// Autopilot ("mode": "autopilot" in rules.json): what no rule settles, and the asks marked "auto": "defer", are judged
+// by their effect (effect.js, loaded only in this mode). Deny and human asks are never touched.
+function applyAutopilot(compiled, result, payload, format, project, env) {
+  const toolInput = payload.tool_input && typeof payload.tool_input === 'object' ? payload.tool_input : {};
+  const { kind } = normalizeTool(payload.tool_name);
+  const [command] = commandsOf(toolInput);
+  let effect;
+  try {
+    effect = require('./effect.js');
+  } catch (error) {
+    throw new RulesError(`"mode": "autopilot" needs effect.js next to evaluate.js (run lsh-init with --autopilot): ${error.message.split('\n')[0]}`);
+  }
+  return effect.autopilot(result, {
+    toolName: payload.tool_name,
+    kind,
+    command: command ? command.text : undefined,
+    paths: pathsOf(toolInput, kind),
+    project,
+    cwd: typeof payload.cwd === 'string' ? payload.cwd : null,
+    env,
+    permissionMode: payload.permission_mode,
+    format,
+    judge: compiled.judge,
+    rules: compiled.rules,
+  });
 }
 
 function loadRules(file) {
@@ -79,7 +116,38 @@ function loadRules(file) {
   } catch (error) {
     throw new RulesError(`rules file is not valid JSON: ${error.message}`);
   }
-  return compileRules(data);
+  return compileRules(resolveRulesData(data, file));
+}
+
+// A project's rules.json holds only the user's own rules when it has "extends": "leashr-defaults": the default rules
+// are read from bin/default-rules.json next to it (.leashr/bin/, replaced by --update-runtime), a user rule with the id
+// of a default replaces it, "disabled" lists defaults the user removed. A file without "extends" is complete as it is.
+const EXTENDS = 'leashr-defaults';
+
+function resolveRulesData(data, file) {
+  if (!data || typeof data !== 'object' || data.extends === undefined) return data;
+  const defaultsFile = path.join(path.dirname(file), 'bin', 'default-rules.json');
+  let base;
+  try {
+    base = JSON.parse(fs.readFileSync(defaultsFile, 'utf8'));
+  } catch (error) {
+    throw new RulesError(`default rules not readable (${defaultsFile}): ${error.message.split('\n')[0]}`);
+  }
+  return mergeOverlay(data, base, defaultsFile);
+}
+
+function mergeOverlay(data, base, label = 'default rules') {
+  if (data.extends !== EXTENDS) throw new RulesError(`"extends" can only be "${EXTENDS}"`);
+  if (data.disabled !== undefined && (!Array.isArray(data.disabled) || data.disabled.some((id) => typeof id !== 'string'))) throw new RulesError('"disabled" must be an array of rule ids');
+  if (!Array.isArray(data.rules)) throw new RulesError('"rules" must be an array');
+  if (!base || !Array.isArray(base.rules) || base.extends !== undefined) throw new RulesError(`${label} are not a complete rules file`);
+  const disabled = new Set(data.disabled || []);
+  const own = new Map(data.rules.map((rule) => [rule && rule.id, rule]));
+  const rules = base.rules.filter((rule) => !disabled.has(rule.id) || own.has(rule.id)).map((rule) => (own.has(rule.id) ? own.get(rule.id) : rule));
+  const defaultIds = new Set(base.rules.map((rule) => rule.id));
+  for (const rule of data.rules) if (!(rule && defaultIds.has(rule.id))) rules.push(rule);
+  const { extends: _, disabled: __, ...settings } = data;
+  return { ...base, ...settings, version: data.version, rules };
 }
 
 // Code that a wrapper runs from a quoted argument: bash -c '...', su -c, cmd /c, eval "...", ssh host "...", and the
@@ -777,6 +845,8 @@ const PATCH_FILE = /^[ \t]*\*\*\*[ \t]*(?:Add File|Update File|Delete File|Move 
 function pathsOf(toolInput, kind) {
   const paths = [];
   for (const key of PATH_KEYS) if (typeof toolInput[key] === 'string' && toolInput[key]) paths.push(toolInput[key]);
+  // a list of files (MCP read_multiple_files: {"paths": [...]}): each one is a target
+  if (Array.isArray(toolInput.paths)) for (const value of toolInput.paths) if (typeof value === 'string' && value) paths.push(value);
   if (kind === 'read' && Array.isArray(toolInput.include)) {
     for (const value of toolInput.include) if (typeof value === 'string' && value) paths.push(value);
   }
@@ -1002,6 +1072,7 @@ function finishHook({ options, env, cwd, started, payload, format, result }) {
       const compiled = loadRules(path.resolve(options.rules || path.join(project, '.leashr', 'rules.json')));
       const toolInput = payload.tool_input && typeof payload.tool_input === 'object' ? payload.tool_input : {};
       result = decide(compiled, payload.tool_name, toolInput, agentType(payload), agentUnknown(payload), format === 'agy' && payload.tool_aliases ? payload.tool_aliases : []);
+      if (compiled.mode === 'autopilot') result = applyAutopilot(compiled, result, payload, format, project, env);
     } catch (error) {
       if (!(error instanceof RulesError)) throw error;
       result = failure('rules_error', `Rules unavailable, failing closed: ${error.message}`);
@@ -1037,6 +1108,8 @@ function finishHook({ options, env, cwd, started, payload, format, result }) {
       rule: result.rule,
       decision: result.decision,
       decided_by: result.decided_by,
+      effect: result.effect,
+      judge: result.judge,
       reason: result.reason,
       duration_ms: Math.round(durationMs * 100) / 100,
     });
@@ -1064,7 +1137,7 @@ function render({ result, toolName, format }) {
     return { code: 2, stdout: '', stderr };
   }
   if (result.decision === 'defer' || format === 'codex') return { code: 0, stdout: '', stderr: '' };
-  const reason = `Leashr rule ${result.rule}: ${result.reason}`;
+  const reason = result.line || `Leashr rule ${result.rule}: ${result.reason}`;
   if (format === 'cursor') return { code: 0, stdout: `${JSON.stringify({ permission: result.decision, user_message: reason, agent_message: reason })}
 `, stderr: '' };
   if (format === 'agy') return { code: 0, stdout: `${JSON.stringify({ decision: result.decision, reason })}
@@ -1073,7 +1146,7 @@ function render({ result, toolName, format }) {
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: result.decision,
-      permissionDecisionReason: `Leashr rule ${result.rule}: ${result.reason}`,
+      permissionDecisionReason: reason,
     },
   };
   return { code: 0, stdout: `${JSON.stringify(output)}\n`, stderr: '' };
@@ -1094,4 +1167,4 @@ async function main() {
 
 if (require.main === module) main();
 
-module.exports = { endsWithAssignment, RulesError, compileRules, loadRules, commandSegments, commandTargets, decide, normalizeTool, TOOL_ADAPTERS, redact: eventsModule.redact, adaptPayload, evaluateHook, render };
+module.exports = { endsWithAssignment, RulesError, compileRules, loadRules, resolveRulesData, mergeOverlay, EXTENDS, commandSegments, commandTargets, decide, normalizeTool, TOOL_ADAPTERS, redact: eventsModule.redact, adaptPayload, evaluateHook, render };

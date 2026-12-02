@@ -1,4 +1,7 @@
 'use strict';
+// The case replays below run several hook processes at once; in a test run they share the CPU with the perf tests
+// of this skill, whose ratios a saturated runner distorts (public CI, 0.1.11). Two at a time is enough here.
+process.env.LEASHR_TEST_JOBS ||= '2';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -41,8 +44,12 @@ function auditOf(project) {
 
 const bash = (command) => ({ session_id: 's1', tool_name: 'Bash', tool_input: { command } });
 
+// The bundled table is replayed once and shared by the tests that read it.
+let bundledReport;
+const bundled = () => (bundledReport ||= runTests({ rulesFile: BUNDLED_RULES, casesFile: BUNDLED_CASES, write: () => {} }));
+
 test('bundled dangerous-case table passes with one audit event per decision', async () => {
-  const report = await runTests({ rulesFile: BUNDLED_RULES, casesFile: BUNDLED_CASES, write: () => {} });
+  const report = await bundled();
   assert.equal(report.failed, 0, report.rows.filter((r) => !r.pass).map((r) => r.testCase.name).join(', '));
   assert.equal(report.audit.length, report.rows.length);
   assert.ok(report.auditOk);
@@ -610,6 +617,7 @@ test('C: merge-defaults --dry-run lists the changes and writes nothing; --write 
   const real = mergeCli(project, '--write');
   assert.equal(real.status, 0, real.stderr);
   assert.equal(fs.readFileSync(`${file}.user-backup`, 'utf8'), before);
+  assert.ok(real.stdout.includes(`${file}.user-backup`) && /git ignores it/.test(real.stdout), real.stdout);
   const merged = JSON.parse(fs.readFileSync(file, 'utf8'));
   const byId = Object.fromEntries(merged.rules.map((r) => [r.id, r]));
   const defaults = Object.fromEntries(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')).rules.map((r) => [r.id, r]));
@@ -656,7 +664,7 @@ test('C: the history lists every shipped version of every default rule, the curr
 });
 
 test('CA-14 rules.js test replays cases as a named agent', async () => {
-  const report = await runTests({ rulesFile: BUNDLED_RULES, casesFile: BUNDLED_CASES, write: () => {} });
+  const report = await bundled();
   const byAgent = report.rows.filter((r) => r.testCase.agent);
   assert.ok(byAgent.some((r) => r.testCase.agent === 'lsh:review' && r.outcome.decision === 'deny'));
   assert.ok(byAgent.some((r) => r.testCase.agent === 'lsh:standard' && r.outcome.decision === 'defer'));

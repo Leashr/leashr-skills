@@ -28,7 +28,8 @@ Decision events carry `session`, `agent` (the sub-agent name Claude Code gives t
 - Default view: decisions and cap or kill switch changes. `--all`: every event type.
 - `--since` / `--until`: ISO date, `today`, or a duration (`30m`, `24h`, `7d`). Without `--events`, a listing reads only the day files of the period plus one day on each side; a `--summary` reads every day, because cost attribution needs the session links of earlier days.
 - `--type guard,cap.reached`: a family (`guard`, `cap`, `cost`) or an exact type, comma separated.
-- `--decision allow|defer|ask|deny`, `--rule <id>`, `--mission <slug>`, `--session <id or prefix>`, `--tool <name>`.
+- `--decision allow|defer|ask|deny`, `--rule <id>`, `--mission <slug>`, `--session <id or prefix>`, `--tool <name>`, `--decided-by <who>` (`autopilot`, `rule`, `default`...).
+- `--autopilot`: what the autopilot let through without asking anyone (`decided_by: "autopilot"`, `allow`); its `effect` is in the JSON output.
 - `--agent main` (main session only) or `--agent <agent name, id prefix or subagent type>`. A name is compared literally, not as a regular expression: `--agent lsh:review` returns exactly the decisions taken inside `lsh:review` runs (both hooks), and not `lsh:reviewer`.
 - `--limit N`: the last N events.
 

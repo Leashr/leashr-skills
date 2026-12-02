@@ -3,21 +3,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  RUNTIME, OPTIONAL_RUNTIME, contextHooks, advisorHooks, BIN, STATUS_LINE, DEFAULT_RULES, InitError, readJson, json, slash, assertInside, writeAtomic, lineDiff, runtimeHash, loadKnownRuntime, isOurStatusLine,
+  RUNTIME, OPTIONAL_RUNTIME, contextHooks, advisorHooks, BIN, LEGACY_BIN, SESSION_START, GITIGNORE: INIT_GITIGNORE, GITATTRIBUTES, OVERLAY_RULES, STATUS_LINE, DEFAULT_RULES, InitError, readJson, json, slash, assertInside, writeAtomic, lineDiff, runtimeHash, loadKnownRuntime, isOurStatusLine,
 } = require('./init.js');
 
 const OPTIONAL_COMMANDS = [...contextHooks(), ...contextHooks({ autoResume: true }), ...advisorHooks()].flatMap(([, group]) => group.hooks.map((hook) => hook.command));
+// The commands of this version and of the versions before 0.1.11 (plain "node ...", see init.js migrateHooks).
 const OUR_COMMANDS = new Set([
-  BIN('evaluate.js'),
-  `${BIN('cap.js')} guard`,
-  `${BIN('cap.js')} prompt`,
-  `${BIN('learn.js')} record`,
-  `${BIN('mission.js')} session-start`,
+  ...[BIN, LEGACY_BIN].flatMap((bin) => [bin('evaluate.js'), `${bin('cap.js')} guard`, `${bin('cap.js')} prompt`, `${bin('learn.js')} record`, `${bin('mission.js')} session-start`, bin('hook.js')]),
+  SESSION_START,
   ...OPTIONAL_COMMANDS,
+  ...OPTIONAL_COMMANDS.map((command) => command.replace(/^.*\|\| exit 0; /, '')),
 ]);
-const GITIGNORE = 'state/\n';
-// The cap statusLine runs cap.js, which requires ./events.js: both stay while that statusLine stays.
-const CAP_RUNTIME = new Set(['cap.js', 'events.js']);
+const GITIGNORE = ['state/\n', 'state/\n*.user-backup\n', INIT_GITIGNORE];
+// The cap statusLine runs cap.js (through statusline.sh), which requires ./events.js: they stay while that statusLine stays.
+const CAP_RUNTIME = new Set(['cap.js', 'events.js', 'statusline.sh']);
 const lf = (text) => text.replace(/\r\n/g, '\n');
 const isOurHook = (hook) => Boolean(hook) && typeof hook.command === 'string' && OUR_COMMANDS.has(slash(hook.command));
 
@@ -119,12 +118,18 @@ function uninstallPlan(root, { purgeAudit }) {
   const rules = at('.leashr', 'rules.json');
   if (fs.existsSync(rules)) {
     if (lf(fs.readFileSync(rules, 'utf8')) === lf(fs.readFileSync(DEFAULT_RULES, 'utf8'))) remove({ kind: 'delete', file: rules, note: 'identical to the default rules' });
+    else if (lf(fs.readFileSync(rules, 'utf8')) === OVERLAY_RULES) remove({ kind: 'delete', file: rules, note: 'no rule of your own' });
     else plan.push({ kind: 'keep', file: rules, note: 'yours (differs from the default rules)' });
   }
   const gitignore = at('.leashr', '.gitignore');
   if (fs.existsSync(gitignore)) {
-    if (lf(fs.readFileSync(gitignore, 'utf8')) === GITIGNORE) remove({ kind: 'delete', file: gitignore });
+    if (GITIGNORE.includes(lf(fs.readFileSync(gitignore, 'utf8')))) remove({ kind: 'delete', file: gitignore });
     else plan.push({ kind: 'keep', file: gitignore, note: 'not the file init wrote' });
+  }
+  const attributes = at('.leashr', '.gitattributes');
+  if (fs.existsSync(attributes)) {
+    if (lf(fs.readFileSync(attributes, 'utf8')) === GITATTRIBUTES) remove({ kind: 'delete', file: attributes });
+    else plan.push({ kind: 'keep', file: attributes, note: 'not the file init wrote' });
   }
   const chain = at('.leashr', 'statusline-chain.json');
   if (fs.existsSync(chain) && !plan.some((step) => step.file === chain)) remove({ kind: 'delete', file: chain });

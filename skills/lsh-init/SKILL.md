@@ -14,23 +14,26 @@ Always run with `--dry-run` first, show the diff to the user, then run without i
 
 | Path | Action |
 |---|---|
-| `.leashr/rules.json` | written from `lsh-rules/scripts/default-rules.json` if absent; an existing file is kept as is |
+| `.leashr/rules.json` | if absent: only the user's changes, `{"version": 1, "extends": "leashr-defaults", "disabled": [], "rules": []}`; the default rules are read from `.leashr/bin/default-rules.json`. An existing file is kept as is |
 | `.leashr/bin/evaluate.js`, `mission.js`, `events.js`, `cap.js`, `learn.js`, `audit.js` | runtime copies, so hooks do not depend on where skills are installed; an existing file that differs is reported as CONFLICT and not overwritten |
+| `.leashr/bin/hook.js`, `default-rules.json`, `statusline.sh` | the same: the one `PreToolUse` hook, the default rules, the statusline script |
 | `.claude/settings.json` | merged, see below. Hooks already present (detected by script path) are not added twice; other keys and hooks are kept |
-| `.leashr/.gitignore` | `state/` (statusline cost states, collector heartbeat, quota samples stay local); an existing file is kept |
+| `.leashr/.gitignore` | the files of this machine: `state/`, `*.user-backup`, `statusline-chain.json`, `*.tmp`; missing lines are added to an existing file |
+| `.leashr/.gitattributes` | `bin/*.sh text eol=lf`: the statusline script keeps LF in every checkout |
+| `.gitignore` | in a git project, `.claude/worktrees/` is added (shown in the plan): agent worktrees are not committed as nested repositories |
 | `.leashr/statusline-chain.json` | only with `--chain-statusline`: the statusline that was there, run before the cap statusline |
 | `.mission/` | created |
 
-Hooks and statusline added to `.claude/settings.json`, all as `node "$CLAUDE_PROJECT_DIR/.leashr/bin/<script>"`:
+Hooks and statusline added to `.claude/settings.json`. Each command first checks `[ -d "$CLAUDE_PROJECT_DIR/.leashr" ] && command -v node`, then runs `node "$CLAUDE_PROJECT_DIR/.leashr/bin/<script>"`:
 
 | Event | Command | Options | From |
 |---|---|---|---|
-| `PreToolUse` (`*`) | `evaluate.js` | `timeout: 5`, `onFailure: "block"` | `lsh-rules` |
-| `PreToolUse` (`*`) | `cap.js guard` | `timeout: 10`, `onFailure: "block"` | `lsh-cap` |
-| `UserPromptSubmit` | `cap.js prompt` | `timeout: 10`, `onFailure: "block"` | `lsh-cap` |
+| `PreToolUse` (`^(Read\|Grep\|Glob\|LS\|NotebookRead)$`) | `hook.js` (rules and cap in one process) | `timeout: 10`, no `onFailure`: a read goes through when the hook does not answer in time | `lsh-rules`, `lsh-cap` |
+| `PreToolUse` (every other tool) | `hook.js` | `timeout: 10`, `onFailure: "block"` | `lsh-rules`, `lsh-cap` |
+| `UserPromptSubmit` | `cap.js prompt` | `timeout: 10`, no `onFailure`: only a reached cap or the kill switch refuse a prompt | `lsh-cap` |
 | `PostToolUseFailure` (`*`) | `learn.js record` | `timeout: 5`, never blocks | `lsh-learn` |
 | `SessionStart` | `mission.js session-start` | `timeout: 5` | `lsh-mission` |
-| `statusLine` | `cap.js statusline` | `refreshInterval: 2` | `lsh-cap` |
+| `statusLine` | `. .leashr/bin/statusline.sh` (Node only when the cost or a setting changed) | `refreshInterval: 2` | `lsh-cap` |
 
 Optional, only with their flag (nothing changes without them):
 
@@ -38,21 +41,20 @@ Optional, only with their flag (nothing changes without them):
 |---|---|---|
 | `--context` | `.leashr/bin/context.js`; `PreCompact` (`context.js hook pre-compact`), `PostCompact` (`hook post-compact`), `SessionStart` matcher `compact` (`hook session-start`), all `timeout: 10`, never blocking | `lsh-context` |
 | `--context --auto-resume` | the same, `SessionStart` matcher `compact\|clear\|startup` with `--auto-resume`: the last handoff of the mission is loaded once after `/clear` | `lsh-context` |
+| `--autopilot` | `.leashr/bin/effect.js` and `judge.js`; `"mode": "autopilot"` at the top of `.leashr/rules.json` (new file, or added to an existing one whose rules are kept): calls judged harmless by their effect are allowed without a prompt, the human gates still ask | `lsh-rules` |
 | `--advisor` | `.leashr/bin/advisor.js`; `PreToolUse` matcher `Bash\|PowerShell\|Edit\|Write\|MultiEdit\|NotebookEdit` (`advisor.js hook`, `timeout: 10`) | `lsh-advisor` |
 
-`--update-runtime` and `check.js` handle `context.js` and `advisor.js` once they are installed. A project that already has a `context.js` hook for an event keeps it as it is (re-running with `--auto-resume` does not rewrite it).
-
-Claude Code runs the two `PreToolUse` hooks for every call; any deny wins. Both write one decision each to the day file of the journal (`.mission/events/YYYY-MM-DD.jsonl`), joined by `lsh-audit` on `tool_use_id`.
+`--update-runtime` and `check.js` handle `context.js` and `advisor.js` once they are installed. The same goes for `effect.js` and `judge.js`. A project that already has a `context.js` hook for an event keeps it as it is (re-running with `--auto-resume` does not rewrite it).
 
 No `.leashr/cap.json` is written: Leashr does not choose an amount. Without it the cap hooks only enforce the kill switch.
 
 An existing statusline is never replaced silently (CONFLICT, kept; `--chain-statusline` runs it first); without the cap statusline, an interactive session with a cap depends on the collector or fails closed: [references/statusline.md](references/statusline.md).
 
-The hook commands hold no machine path, so the settings file can be committed (observed on Windows with Claude Code 2.1.310: `$CLAUDE_PROJECT_DIR` is expanded). Commit `.leashr/` (except `state/`) with it, or every clone fails closed: a missing hook script blocks every tool call (observed with `onFailure: "block"`).
+How the hooks run (one process per call, reads open on a timeout, a clone without Node, what to commit): [references/hooks.md](references/hooks.md).
 
 ## Update an installed project: `--update-runtime`
 
-`--update-runtime --target <project root>` brings `.leashr/bin/` up to date (`--dry-run` shows the diff of every file first). By default a runtime file that differs is a CONFLICT and is never overwritten; `--force` replaces it and keeps the old one as `<file>.user-backup`. It never touches settings, hooks, `rules.json`, `cap.json` or `.mission/`. States, exit codes and the comparison with the bundled rules: [references/update-runtime.md](references/update-runtime.md).
+`--update-runtime --target <project root>` brings `.leashr/bin/` up to date (`--dry-run` shows the diff of every file first). By default a runtime file that differs is a CONFLICT and is never overwritten; `--force` replaces it and keeps the old one as `<file>.user-backup`. It never touches `cap.json` or `.mission/`. It migrates an install made before 0.1.11 and proposes one commit on its own branch, never on the default branch. States, exit codes and the comparison with the bundled rules: [references/update-runtime.md](references/update-runtime.md).
 
 Maintainers: every time a runtime script changes, append its new SHA-256 to `scripts/runtime-hashes.json` (the test of this skill prints the line to add). A version missing from the list is treated as modified.
 
@@ -70,7 +72,7 @@ Merges the OpenTelemetry keys into `<target>/settings.json` `env` (a key already
 - Merge only: no key, hook, permission, statusline or rule is removed or replaced (a chained statusline is moved to `.leashr/statusline-chain.json`, only on request).
 - Writes only inside `--target`; a path that resolves outside it through a link or junction stops the whole run before any write. Invalid JSON in an existing settings file also stops it.
 - `--endpoint` must be a local `http://127.0.0.1|localhost|[::1]:<port>` collector.
-- Exit codes: 0 done, 1 error (nothing written), 3 done with conflicts.
+- Exit codes: 0 done, 1 error (nothing written), 3 done with conflicts. A user-level statusLine that is kept only prints an `info` line (exit 0; `--chain-statusline` chains it); a project statusLine or a modified runtime file is a conflict.
 
 ## Versions: `check.js` and the init warning
 

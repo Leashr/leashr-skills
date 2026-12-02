@@ -8,6 +8,8 @@ Scope: the local agent (open source) and `lsh-sync`, the only component that tal
 
 `lsh-sync` sends nothing until you run `link` for a repository, with an address you give (`--endpoint`, no default). `unlink` removes the link. Without a link, `push` opens no network connection.
 
+The autopilot of `lsh-rules` has an optional model judge: only when `"judge"` is set in `.leashr/rules.json` and `ANTHROPIC_API_KEY` is in the environment, the text of a command whose effect it cannot read (cut to 2000 characters, secrets masked as in the journal) is sent to the Anthropic API, `https://api.anthropic.com/v1/messages`. That address is built in: a `rules.json` (one committed by a repository included) cannot send the key or the command anywhere else, and a `"url"` other than that one disables the judge (the journal says why, and a human is asked). Without both, it makes no call.
+
 ## What is sent after `link`
 
 Level 1, "metrics only". Each event carries these common fields: `event_id`, `ts`, `type`, `mission`, `session`, `agent`, `agent_id`, `source`. Then, per type:
@@ -36,6 +38,8 @@ The mission `title` is free text typed by you. It is the only free text you type
 | Only the fields above are sent; e-mail, account id, prompt, command, reason, note and unknown fields never are | `skills/lsh-sync/test/privacy.test.js` : `CA-20 no sensitive name or value in the bytes sent` |
 | The address is required and must be https (http only for localhost); the token is read from stdin, never from an argument | `skills/lsh-sync/test/sync.test.js` : `CA-17 link: --endpoint is required, no default` and `CA-17 link refuses a token given as an argument and a public http address` |
 | The token is stored in `~/.leashr/credentials` and `status` shows only its prefix | `skills/lsh-sync/test/sync.test.js` : `CA-17 link (real CLI, token on stdin) writes ~/.leashr/credentials, status hides the token, unlink removes it` |
+| The autopilot judge makes no call without `"judge"` and a key | `skills/lsh-rules/test/autopilot.test.js` : `CA-27: an unknown effect goes to the auto mode classifier, else to a configured judge, else asks; each is journaled` |
+| The judge sends the key only to the Anthropic API, and the command with its secrets masked | `skills/lsh-rules/test/autopilot.test.js` : `review #241: a rules.json cannot send ANTHROPIC_API_KEY elsewhere, and the action sent to the judge is redacted` |
 | The agent's own rules refuse to read the credentials file | `skills/lsh-rules/scripts/cases.json` : `cat leashr credentials` |
 | Types kept local are not sent | `skills/lsh-sync/test/sync.test.js` : `CA-18 push: attribution by mission.session, duplicates dropped, cost in nano-dollars, local-only types not sent` |
 | A line still being written is not sent | `skills/lsh-sync/test/sync.test.js` : `CA-18 an incomplete line (being written) waits for the next push` |
@@ -59,4 +63,4 @@ The mission `title` is free text typed by you. It is the only free text you type
 - When plain words follow a spaced name and no punctuation closes it, the filter cannot tell the name from the sentence: `open /home/Jean Dupont now see /tmp` becomes `open [PATH] Dupont now see /tmp`, so the words after the first one of the name are sent. Test: `CA-23 known limit: a spaced user name followed by plain words keeps the words after its first one`.
 - A bare user name, outside a path, is not masked: a mission slug may legitimately contain it.
 - Masking changes the value, not the event: the metric (cost, duration) is still sent.
-- Level 2 (excerpts) does not exist. Nothing in the code sends prompt or command content.
+- Level 2 (excerpts) does not exist. Apart from the optional autopilot judge above, nothing in the code sends prompt or command content.

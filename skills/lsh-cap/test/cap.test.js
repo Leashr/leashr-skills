@@ -325,18 +325,6 @@ test('statusline state: deltas per day and mission, /clear starts a new session,
   assert.throws(() => updateState(dir, { session_id: 's3' }, NOW, {}), CapError, 'no cost, no state: nothing is invented');
 });
 
-test('statusline command writes the state, prints the cap line and chains an existing statusline', () => {
-  const dir = project({ cap: { mission_usd: 0.05 }, mission: 'alpha' });
-  fs.writeFileSync(capPaths(dir).chain, JSON.stringify({ command: `"${process.execPath.replace(/\\/g, '/')}" -e "process.stdout.write('THEIRS')"` }));
-  const result = spawnSync(process.execPath, [CAP, 'statusline', '--now', String(NOW)], {
-    input: JSON.stringify({ session_id: 's1', cost: { total_cost_usd: 0.01 }, model: { id: 'm' }, workspace: { project_dir: dir } }),
-    encoding: 'utf8',
-  });
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /^THEIRS\nleashr alpha \$0\.0100\/\$0\.0500 \| session \$0\.0100$/);
-  assert.ok(fs.existsSync(path.join(capPaths(dir).sessions, 's1.json')));
-});
-
 test('statusline without usable input says the state was not written', () => {
   const dir = project();
   const result = spawnSync(process.execPath, [CAP, 'statusline', '--dir', dir], { input: '{}', encoding: 'utf8' });

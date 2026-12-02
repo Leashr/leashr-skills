@@ -25,7 +25,9 @@ Rules live in the project, in `.leashr/rules.json`, versioned with the code. `sc
 }
 ```
 
-Fields of a rule: `id`, `decision` (`allow`, `ask`, `deny`), `tool`, and one of `command`, `path` or `content`; optional `agent`, `reason`, `quoted`, `flags`, `auto`. Any other key is an error. Field reference, bundled defaults, per-agent rules: [references/rules-format.md](references/rules-format.md).
+Fields of a rule: `id`, `decision` (`allow`, `ask`, `deny`), `tool`, and one of `command`, `path` or `content`; optional `agent`, `reason`, `quoted`, `flags`, `auto`, `title`. Any other key is an error. Field reference, bundled defaults, per-agent rules: [references/rules-format.md](references/rules-format.md).
+
+`"mode": "autopilot"` (`init --autopilot`): calls no rule settles, and `"auto": "defer"` asks, are judged by their effect; harmless ones pass. Deny and human asks are unchanged. Detail: "Autopilot" in the reference.
 
 ## Evaluation order
 
@@ -61,7 +63,7 @@ Fail closed, always as a `deny` with the cause:
 
 The payload is parsed before anything else is judged, so each of these refusals is given in the format the agent enforces (on Codex a JSON deny with exit 0, see "Other agents"). Only when the input itself is unreadable or does not arrive is the agent unknown: then the refusal is exit 2.
 
-`lsh-init` declares the hook with `timeout: 5` and `onFailure: "block"`. Observed on Claude Code 2.1.310: a hook that hangs past its timeout blocks the call with `onFailure: "block"`.
+`lsh-init` sets `timeout: 10`; on a timeout reads pass, other tools are blocked: [references/evaluation-order.md](references/evaluation-order.md).
 
 The `lsh-cap` hook runs next to this one on every call, with the same contract (deny in the form the agent enforces, defer = no output) and the same audit format; any deny wins. `lsh-audit` joins both decisions of a call on `tool_use_id`.
 
@@ -77,7 +79,7 @@ One line per decision in today's journal file `.mission/events/YYYY-MM-DD.jsonl`
 - Splitting is quote-aware (a quoted `;` or `|` does not split). With unbalanced quotes it splits everywhere (fails safe). An unquoted mention (`echo git push --force`) is still refused: only quoted text is treated as text.
 - Known false positive of `deny-code-recursive-delete`: a quoted word without a space is still read, so a search or an edit that spells a call (`sed -i 's/shutil.rmtree(p)/safe_rmtree(p)/' f.py`, `grep -rn 'rmtree(path' .`) is refused. Kept on purpose: the same spelling is how `python -c "__import__('shutil').rmtree('/srv')"` runs. Both are cases of `rules.js test` (family `limits`).
 - `--force-with-lease` and `--force-if-includes` are allowed by `deny-git-force-push`; `--force`, `-f`, `+refspec` (also quoted) stay denied, and so does `--force-with-lease ... --force`.
-- An existing `.leashr/rules.json` is yours: `lsh-init` never rewrites it. Projects that installed an earlier version keep the old `deny-git-force-push` pattern (it refuses `--force-with-lease`) and lack the rules added since. `lsh-init --update-runtime` lists one line per default rule that is missing, outdated or modified; `rules.js merge-defaults` merges them (see Commands).
+- An existing `.leashr/rules.json` is yours; since 0.1.11 it holds only your changes, and older projects lack the rules added since: [references/rules-format.md](references/rules-format.md).
 - `ask` in a non-interactive Claude Code run (`claude -p`) depends on the agent's handling of a prompt it cannot show. On Codex, Cursor and Antigravity an `ask` is never sent: see "Ask policy" in [references/other-agents.md](references/other-agents.md).
 
 ## Other agents

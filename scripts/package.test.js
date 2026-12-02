@@ -55,6 +55,41 @@ test('no packed file mentions the private skill', () => {
   assert.deepEqual(offenders, []);
 });
 
+const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const pack = (cwd, extra = []) => JSON.parse(execFileSync(npmBin, ['pack', '--json', '--ignore-scripts', ...extra], { cwd, encoding: 'utf8', shell: process.platform === 'win32' }))[0];
+
+test('CA-13 the real archive of the root package has no lsh-custom path and no file mentioning it (#41)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leashr-pack-'));
+  try {
+    const dry = pack(ROOT, ['--dry-run']);
+    assert.ok(dry.files.length > 50, 'the dry run lists the package files');
+    assert.deepEqual(dry.files.filter((f) => f.path.includes(PRIVATE)), []);
+    const real = pack(ROOT, ['--pack-destination', dir]);
+    assert.deepEqual(real.files.map((f) => f.path), dry.files.map((f) => f.path), 'the real archive holds exactly the dry-run list');
+    const out = path.join(dir, 'x');
+    fs.mkdirSync(out);
+    const untar = spawnSync('tar', ['-xzf', real.filename, '-C', 'x'], { cwd: dir, encoding: 'utf8' });
+    assert.equal(untar.status, 0, untar.stderr);
+    const offenders = real.files.map((f) => f.path).filter((f) => fs.readFileSync(path.join(out, 'package', f), 'utf8').includes(PRIVATE));
+    assert.deepEqual(offenders, []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CA-13 adding skills/lsh-custom to files makes the pack check fail (#41)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'leashr-pack-bad-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'skills', 'lsh-custom'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'skills', 'lsh-custom', 'SKILL.md'), 'private\n');
+    fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'leashr-probe', version: '0.0.0', files: ['skills/lsh-custom/'] }));
+    const leaked = pack(dir, ['--dry-run']).files.filter((f) => f.path.includes(PRIVATE));
+    assert.deepEqual(leaked.map((f) => f.path), ['skills/lsh-custom/SKILL.md']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('package.json: zero dependencies, explicit files, bin target exists', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.dependencies, undefined);

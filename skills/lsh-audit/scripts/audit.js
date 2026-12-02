@@ -13,7 +13,7 @@ const RANK = { allow: 0, defer: 1, ask: 2, deny: 3 };
 const COMBINED = { defer: 0, allow: 1, ask: 2, deny: 3 };
 // Only these fields are ever printed; anything else an event may carry stays in the file.
 const SHOWN = ['ts', 'type', 'decision', 'rule', 'decided_by', 'tool', 'target', 'reason', 'session', 'agent', 'agent_id', 'tool_use_id', 'mission', 'hook', 'scope', 'source',
-  'mission_spent_usd', 'day_spent_usd', 'agent_spent_usd', 'agent_masked_usd', 'mission_cap_usd', 'day_cap_usd', 'error', 'exit_code', 'model', 'cost_usd_est', 'tokens_in', 'tokens_out', 'session_source', 'attribution', 'pr', 'head', 'base', 'mode', 'executed', 'cost_usd'];
+  'mission_spent_usd', 'day_spent_usd', 'agent_spent_usd', 'agent_masked_usd', 'mission_cap_usd', 'day_cap_usd', 'error', 'exit_code', 'model', 'cost_usd_est', 'tokens_in', 'tokens_out', 'session_source', 'attribution', 'pr', 'head', 'base', 'mode', 'executed', 'cost_usd', 'effect', 'judge'];
 const FREE_TEXT = ['target', 'reason', 'error'];
 const TABLE = ['time', 'type', 'decision', 'rule', 'tool', 'target', 'session', 'agent', 'mission'];
 
@@ -52,6 +52,7 @@ function buildFilter(options, nowMs) {
     } else if (!options.all && !DECISION_TYPES.includes(event.type) && !CONTROL_TYPES.includes(event.type) && !MERGE_TYPES.includes(event.type)) return false;
     if (options.decision && event.decision !== options.decision) return false;
     if (options.rule && event.rule !== options.rule) return false;
+    if (options.decidedBy && event.decided_by !== options.decidedBy) return false;
     if (options.mission && event.mission !== options.mission) return false;
     if (options.session && !String(event.session || '').startsWith(options.session)) return false;
     if (options.tool && event.tool !== options.tool) return false;
@@ -213,17 +214,19 @@ function formatSummary(summary) {
 }
 
 function parseArgs(argv) {
-  const options = { dir: null, events: null, since: null, until: null, type: null, decision: null, rule: null, mission: null, session: null, agent: null, tool: null, all: false, limit: null, summary: false, format: 'table', now: null };
+  const options = { dir: null, events: null, since: null, until: null, type: null, decision: null, rule: null, mission: null, session: null, agent: null, tool: null, decidedBy: null, all: false, limit: null, summary: false, format: 'table', now: null };
   const value = (i, flag) => {
     if (argv[i] === undefined) throw new AuditError(`${flag} needs a value`);
     return argv[i];
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    const key = { '--dir': 'dir', '--events': 'events', '--since': 'since', '--until': 'until', '--type': 'type', '--decision': 'decision', '--rule': 'rule', '--mission': 'mission', '--session': 'session', '--agent': 'agent', '--tool': 'tool', '--format': 'format', '--now': 'now', '--limit': 'limit' }[arg];
+    const key = { '--dir': 'dir', '--events': 'events', '--since': 'since', '--until': 'until', '--type': 'type', '--decision': 'decision', '--rule': 'rule', '--mission': 'mission', '--session': 'session', '--agent': 'agent', '--tool': 'tool', '--decided-by': 'decidedBy', '--format': 'format', '--now': 'now', '--limit': 'limit' }[arg];
     if (key) options[key] = value(++i, arg);
     else if (arg === '--all') options.all = true;
     else if (arg === '--summary') options.summary = true;
+    // what the autopilot let through without asking anyone
+    else if (arg === '--autopilot') Object.assign(options, { decidedBy: 'autopilot', decision: 'allow' });
     else if (arg === '--json') options.format = 'json';
     else throw new AuditError(`Unknown option: ${arg}`);
   }
@@ -283,7 +286,7 @@ function main() {
     process.stdout.write(render(run(options), options));
   } catch (error) {
     if (!(error instanceof AuditError)) throw error;
-    process.stderr.write(`${error.message}\nUsage: audit.js [--dir <project>|--events <file>] [--since <iso|today|24h>] [--until <iso>] [--type guard,cap.reached] [--decision deny] [--rule <id>] [--mission <slug>] [--session <id>] [--agent main|<name>|<id>] [--tool <name>] [--all] [--limit N] [--summary] [--format table|json|jsonl|csv]\n`);
+    process.stderr.write(`${error.message}\nUsage: audit.js [--dir <project>|--events <file>] [--since <iso|today|24h>] [--until <iso>] [--type guard,cap.reached] [--decision deny] [--rule <id>] [--mission <slug>] [--session <id>] [--agent main|<name>|<id>] [--tool <name>] [--decided-by autopilot|rule|default] [--autopilot] [--all] [--limit N] [--summary] [--format table|json|jsonl|csv]\n`);
     process.exit(1);
   }
 }

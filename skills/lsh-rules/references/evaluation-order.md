@@ -8,3 +8,7 @@ How a tool call becomes one decision.
 2. For each segment, the most restrictive matching rule wins: `deny` over `ask` over `allow`, whatever the order in the file.
 3. A segment that no rule matches takes `default` (`allow`, `defer`, `ask` or `deny`). `defer` means Leashr has no opinion and the agent's own permission settings decide.
 4. The call takes the most restrictive segment decision (`deny` > `ask` > `defer` > `allow`). So `ls && rm -rf src` is denied, and `ls; curl x` is only allowed if every part is allowed.
+
+## Hook timeout
+
+`lsh-init` declares the hook (`.leashr/bin/hook.js`, rules and cap in one process) with `timeout: 10`, and `onFailure: "block"` on every tool but the read-only ones (Read, Grep, Glob, LS, NotebookRead), which go through when the hook does not answer in time; a hook that answers still refuses them. Observed on Claude Code 2.1.310: a hook that hangs past its timeout blocks the call with `onFailure: "block"`.

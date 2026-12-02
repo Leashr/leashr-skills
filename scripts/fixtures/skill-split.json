@@ -234,6 +234,16 @@
      "sentence": "With unbalanced quotes it falls back to splitting everywhere, which fails safe.",
      "now": "With unbalanced quotes it splits everywhere (fails safe).",
      "reason": "Shortened by a few words to pay for the link added to the \"Not resolved\" sentence and keep the body under 2 170 tokens."
+    },
+    {
+     "sentence": "`lsh-init` declares the hook with `timeout: 5` and `onFailure: \"block\"`.",
+     "now": "`lsh-init` declares the hook (`.leashr/bin/hook.js`, rules and cap in one process) with `timeout: 10`, and `onFailure: \"block\"` on every tool but the read-only ones (Read, Grep, Glob, LS, NotebookRead), which go through when the hook does not answer in time; a hook that answers still refuses them.",
+     "reason": "0.1.11 (#243): one hook.js runs rules and cap; read-only tools go through when the hook times out, so a saturated machine no longer blocks reads."
+    },
+    {
+     "sentence": "An existing `.leashr/rules.json` is yours: `lsh-init` never rewrites it.",
+     "now": "Since 0.1.11 it holds only your changes (`\"extends\": \"leashr-defaults\"`, described above) and the defaults come with the runtime; `lsh-init --update-runtime` migrates an older complete file once, or keeps it complete when in doubt.",
+     "reason": "0.1.11 (#243): rules.json holds only the user's changes, so an update no longer rewrites an 860-line file; an older complete file is migrated once, never weakened. Moved into references/rules-format.md, where the link to itself became \"described above\"."
     }
    ]
   },
@@ -344,7 +354,13 @@
     "| Antigravity 1.5.14 (`agy -p`) | `PreToolUse` | exit 2 (out.txt not created) | `PreInvocation` (before every model call) | `{\"injectSteps\":[{\"errorMessage\":{\"userMessage\"}}],\"terminationBehavior\":\"terminate\"}` with exit 0 (turn stopped, `agy` exit 3) |",
     "Measured before this form (#57): Codex reported every exit 2 as \"PreToolUse Failed\" / \"UserPromptSubmit Failed\" and ran the command, cap reached and kill switch alike, while the journal recorded the refusal; Antigravity ran the model despite an exit 2 on `PreInvocation`, and refused every tool call as `invalid_input` even with no cap (no `session_id` in its input)."
    ],
-   "rewritten": []
+   "rewritten": [
+    {
+     "sentence": "`lsh-init` installs it: `.leashr/bin/cap.js`, a `PreToolUse` hook (`cap.js guard`, `timeout: 10`, `onFailure: \"block\"`), a `UserPromptSubmit` hook (`cap.js prompt`) and the statusline (`cap.js statusline`, `refreshInterval: 2`).",
+     "now": "`lsh-init` installs it: `.leashr/bin/cap.js`, the `PreToolUse` hook `hook.js` (runs `cap.js guard` with the rules in one process, `timeout: 10`, `onFailure: \"block\"` except on read-only tools), a `UserPromptSubmit` hook (`cap.js prompt`: only a reached cap or the kill switch refuse a prompt, a failure warns) and the statusline (`statusline.sh`, `refreshInterval: 2`: it starts `cap.js statusline` only when the cost, the cap or the kill switch changed, and otherwise rewrites `.leashr/state/sessions/<session>.line`, whose time is the heartbeat the cap reads).",
+     "reason": "0.1.11 (#243): one Node process per tool call, a prompt never blocked by a cap crash, and no Node start every 2 s when nothing changed."
+    }
+   ]
   },
   "lsh-init": {
    "frontmatter": "name: lsh-init\ndescription: Install, update or repair Leashr in a repository (default permission rules, guard and spending-cap hooks, statusline, audit and mission folder), idempotent, with a dry run that shows the diff. Use when the user wants to set up, install, initialise or repair Leashr. Not for installing project dependencies or editing rules afterwards (lsh-rules).\ncompatibility: Requires Node.js (tested on 24.14). Writes Claude Code settings; tested with Claude Code 2.1.310 only.",
@@ -458,7 +474,18 @@
     "Codex (`.codex/hooks.json`), Cursor (`.cursor/hooks.json`) and Antigravity (`.agents/hooks.json`) use other files and schemas: `lsh-rules` reads their real payloads (see its \"Other agents\"), but `lsh-init` writes no config for them yet.",
     "Gemini CLI is no longer a target (Antigravity replaces it)."
    ],
-   "rewritten": []
+   "rewritten": [
+    {
+     "sentence": "| `PreToolUse` (`*`) | `evaluate.js` | `timeout: 5`, `onFailure: \"block\"` | `lsh-rules` |",
+     "now": "| `PreToolUse` (`*`) | `evaluate.js` | `timeout: 10`, `onFailure: \"block\"` | `lsh-rules` |",
+     "reason": "0.1.11: the rules hook timeout went from 5 s to 10 s after a machine-wide stall blocked an ordinary call (#235)."
+    },
+    {
+     "sentence": "It only touches the six files of `.leashr/bin/` (and their `.user-backup`), never settings, hooks, `rules.json`, `cap.json` or `.mission/`; project scope only; a `bin` folder that is a link leaving the target stops the run.",
+     "now": "Besides the files of `.leashr/bin/` (and their `.user-backup`) it touches only what an install before 0.1.11 wrote (below), never `cap.json` or `.mission/`; project scope only; a `bin` folder that is a link leaving the target stops the run.",
+     "reason": "0.1.11 (#243): --update-runtime now migrates, once, the hooks, rules.json and .gitignore lines an older install wrote, so a real project stops being blocked on a timeout, by a missing Node or by a rewritten rules.json."
+    }
+   ]
   },
   "lsh-agents": {
    "frontmatter": "name: lsh-agents\ndescription: Declare named sub-agents per model tier and role (fast, standard, expert, review, your own) once per project and install them as lsh:fast, lsh:review and so on. Use when the user wants cheaper or better routed sub-agents, an independent reviewer on another model, or custom agents. Not for reviewing a diff (lsh-review) or cost reports (lsh-cost).\ncompatibility: Requires Node.js (tested on 24.14). Plugin loading, model and effort, hook identity tested end to end with Claude Code 2.1.310 only; no other agent tool is verified.",
