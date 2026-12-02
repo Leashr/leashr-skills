@@ -367,8 +367,10 @@ const within = (key, root) => key === root || key.startsWith(root.endsWith('/') 
 
 function makeContext({ project, cwd, env = process.env }) {
   const home = os.homedir().replace(/\\/g, '/');
-  const temps = [os.tmpdir(), env.TEMP, env.TMP, env.TMPDIR, '/tmp', '/var/tmp'].filter(Boolean).map((dir) => keyOf(absolute(dir, '/')));
   const projectAbs = absolute(project, process.cwd());
+  // A rooted "/tmp" lands on the drive of the project on Windows, as a command's "/tmp/x" does (not on the drive of
+  // this process: on a CI runner the checkout is on D: and the temp folder on C:).
+  const temps = [os.tmpdir(), env.TEMP, env.TMP, env.TMPDIR, '/tmp', '/var/tmp'].filter(Boolean).map((dir) => keyOf(absolute(dir, projectAbs)));
   return {
     project: keyOf(projectAbs),
     projectAbs,

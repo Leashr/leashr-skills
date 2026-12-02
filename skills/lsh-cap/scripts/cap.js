@@ -859,7 +859,9 @@ function runChain(project, raw, env) {
   }
   if (!chain || typeof chain.command !== 'string' || !chain.command) return null;
   const result = spawnSync(chain.command, { input: raw, shell: env.SHELL || true, encoding: 'utf8', timeout: CHAIN_TIMEOUT_MS, env, windowsHide: true });
-  if (result.error || result.status !== 0) return `(chained statusline failed${result.error ? `: ${result.error.code || result.error.message}` : `: exit ${result.status}`})`;
+  // A statusline that never reads its input (`echo …`) exits before the input is written: EPIPE, but its output is complete.
+  const error = result.error && !(result.error.code === 'EPIPE' && result.status === 0) ? result.error : null;
+  if (error || result.status !== 0) return `(chained statusline failed${error ? `: ${error.code || error.message}` : `: exit ${result.status}`})`;
   return result.stdout.replace(/\s+$/, '');
 }
 

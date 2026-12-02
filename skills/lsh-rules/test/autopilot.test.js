@@ -1,4 +1,7 @@
 'use strict';
+// The case replays below run several hook processes at once; in a test run they share the CPU with the perf tests
+// of this skill, whose ratios a saturated runner distorts (public CI, 0.1.11). Two at a time is enough here.
+process.env.LEASHR_TEST_JOBS ||= '2';
 // Autopilot (0.1.11, lot E): "mode": "autopilot" in .leashr/rules.json. CA-19 to CA-23, CA-27; CA-25 and CA-28 are in
 // cases.json (family autopilot) and bench/scripts/autopilot-blind.js.
 const test = require('node:test');
@@ -277,6 +280,15 @@ test('review #241: a rules.json cannot send ANTHROPIC_API_KEY elsewhere, and the
   } finally {
     server.close();
   }
+});
+
+// Public CI on Windows: the checkout (and the hook's working folder) is on D:, the temp folder of the cases on C:. A
+// rooted "/tmp" was resolved on the drive of the process, the command's "/tmp/page.html" on the drive of the project.
+test('/tmp is a temp folder on the drive of the project, whatever the drive of the process', { skip: process.platform !== 'win32' && 'drive letters exist on Windows only' }, () => {
+  const other = process.cwd().slice(0, 1).toUpperCase() === 'Z' ? 'Y' : 'Z';
+  const ctx = makeContext({ project: `${other}:/work/proj`, cwd: `${other}:/work/proj`, env: {} });
+  assert.equal(classifyShell('curl -s http://localhost:3000/ > /tmp/page.html; grep -c div /tmp/page.html', ctx).effect, 'worktree');
+  assert.equal(classifyShell('cat /tmp/build.log', makeContext({ project: `${other}:/work/proj`, cwd: `${other}:/work/proj`, env: {} })).effect, 'read');
 });
 
 test('effect reading is linear: long and nested inputs are judged fast', () => {

@@ -14,7 +14,7 @@ const compiled = compileRules(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8'))
 // A fixed millisecond limit measures the runner, not the code: shared CI runners are 2x to 3x slower than a laptop and
 // vary from run to run. The property worth proving is relative, so each input is measured at a base size and at SCALE
 // times that size in the same run, and the cost must grow about linearly (4x for a linear analysis, 16x for a
-// quadratic one, far more for a ReDoS). Each measure is the median of SAMPLES runs after a warm-up.
+// quadratic one, far more for a ReDoS). Each measure is the fastest of SAMPLES runs after a warm-up.
 const SCALE = 4;
 const SAMPLES = 5;
 // Linear growth gives about 4; quadratic gives 16. 9 leaves room for cache and GC effects without hiding a quadratic.
@@ -58,10 +58,11 @@ function timed(fn) {
   return Number(process.hrtime.bigint() - start) / 1e6;
 }
 
-function median(fn) {
+// The fastest of SAMPLES runs after a warm-up: another process taking the CPU only ever adds time, so the minimum is the
+// cost of the code itself, while the median still carries a busy runner's preemptions (public CI, 0.1.11).
+function fastest(fn) {
   fn();
-  const runs = Array.from({ length: SAMPLES }, () => timed(fn)).sort((a, b) => a - b);
-  return runs[SAMPLES >> 1];
+  return Math.min(...Array.from({ length: SAMPLES }, () => timed(fn)));
 }
 
 // The ratio the limit is checked against: the base is raised to the noise floor.
@@ -70,8 +71,8 @@ const ratioOf = (small, large) => large / Math.max(small, NOISE_FLOOR_MS);
 // run(n) must judge the input built at multiplier n; the inputs are built before, outside the timed section.
 // Returns the measure, which each test reports (t.diagnostic): CI logs then show how close a run came to the limit.
 function assertLinear(label, run) {
-  const small = median(() => run(1));
-  const large = median(() => run(SCALE));
+  const small = fastest(() => run(1));
+  const large = fastest(() => run(SCALE));
   const ratio = ratioOf(small, large);
   const detail = `${label}: ${small.toFixed(2)} ms at 1x, ${large.toFixed(2)} ms at ${SCALE}x, ratio ${ratio.toFixed(2)}`;
   assert.ok(large < CEILING_MS, `over ${CEILING_MS} ms, ${detail}`);
@@ -131,7 +132,7 @@ async function hookMedian(dir) {
   await once();
   const runs = [];
   for (let i = 0; i < SAMPLES; i += 1) runs.push(await once());
-  return runs.sort((a, b) => a - b)[SAMPLES >> 1];
+  return Math.min(...runs);
 }
 
 test('perf: the hook cost does not grow with the journal and the session bindings', async (t) => {
@@ -178,9 +179,9 @@ test('perf: one hook process costs little more than a bare Node start', (t) => {
       bare.push(spawnMs([empty]));
       hook.push(spawnMs(argv));
     }
-    const mid = (list) => list.sort((x, y) => x - y)[START_SAMPLES >> 1];
+    const mid = (list) => Math.min(...list);
     const ratio = mid(hook) / mid(bare);
-    const detail = `process: bare Node ${mid(bare).toFixed(0)} ms, hook ${mid(hook).toFixed(0)} ms (median of ${START_SAMPLES}), ratio ${ratio.toFixed(2)}`;
+    const detail = `process: bare Node ${mid(bare).toFixed(0)} ms, hook ${mid(hook).toFixed(0)} ms (fastest of ${START_SAMPLES}), ratio ${ratio.toFixed(2)}`;
     t.diagnostic(`ratio ${detail}`);
     assert.ok(ratio <= MAX_START_RATIO, `hook start too slow (limit ${MAX_START_RATIO}x a bare Node), ${detail}`);
   } finally {

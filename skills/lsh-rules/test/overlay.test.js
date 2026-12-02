@@ -91,7 +91,7 @@ test('merge-defaults on a file that extends the defaults has nothing to merge an
 
 test('rules.js test runs the cases against a project overlay, autopilot cases included', () => {
   const file = project({ version: 1, extends: 'leashr-defaults', rules: [] });
-  const run = spawnSync(process.execPath, [RULES, 'test', '--rules', file], { encoding: 'utf8' });
+  const run = spawnSync(process.execPath, [RULES, 'test', '--rules', file], { encoding: 'utf8', env: { ...process.env, LEASHR_TEST_JOBS: '2' } });
   assert.equal(run.status, 0, run.stdout.split('\n').filter((l) => l.startsWith('FAIL')).join('\n'));
   assert.match(run.stdout, /(\d+)\/\1 cases passed/);
 });

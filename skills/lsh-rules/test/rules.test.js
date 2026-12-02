@@ -1,4 +1,7 @@
 'use strict';
+// The case replays below run several hook processes at once; in a test run they share the CPU with the perf tests
+// of this skill, whose ratios a saturated runner distorts (public CI, 0.1.11). Two at a time is enough here.
+process.env.LEASHR_TEST_JOBS ||= '2';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
