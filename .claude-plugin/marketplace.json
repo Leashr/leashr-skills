@@ -9,7 +9,7 @@
     {
       "name": "leashr",
       "displayName": "Leashr",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "source": "./",
       "description": "The complete plugin, all eighteen skills: permission rules, spending caps, estimated cost per mission, audit journal, named model-tier agents, and a delivery chain from PRD to reviewed pull request. Do not install it next to the four leashr-* plugins: they hold the same skills.",
       "author": {
@@ -54,7 +54,7 @@
     {
       "name": "leashr-guard",
       "displayName": "Leashr Guard",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "source": "./",
       "description": "Keep an agent inside rules and a budget: install Leashr in a project, permission rules before each tool call, spending caps and kill switch, missions, audit journal, recap, failure-loop detection. Needs leashr-cost, installed with it: the caps read the cost collector.",
       "author": {
@@ -86,7 +86,7 @@
     {
       "name": "leashr-cost",
       "displayName": "Leashr Cost",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "source": "./",
       "description": "See what coding agents cost: estimated cost and tokens per mission, model and agent from real signals, Claude subscription quota, and an opt-in push of metrics to the hosted dashboard. Standalone.",
       "author": {
@@ -110,7 +110,7 @@
     {
       "name": "leashr-ship",
       "displayName": "Leashr Ship",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "source": "./",
       "description": "From an intention to a reviewed pull request: PRD with numbered acceptance criteria, proof of each criterion, independent review, pull request built from evidence, and the two-gate chain that drives them. Standalone.",
       "author": {
@@ -136,7 +136,7 @@
     {
       "name": "leashr-learn",
       "displayName": "Leashr Learn",
-      "version": "0.1.10",
+      "version": "0.1.11",
       "source": "./",
       "description": "Get more from long sessions: context report, handoff and guided compaction, governed second opinion before a risky step, and named model-tier agents. Needs leashr-guard, installed with it: the context and advisor hooks are written by lsh-init.",
       "author": {

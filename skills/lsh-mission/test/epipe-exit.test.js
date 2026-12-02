@@ -28,10 +28,18 @@ const withAgents = () => {
   return dir;
 };
 const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot };
+// The first 20 bundled cases: the same CLI path and output format as the whole table (replayed by lsh-rules' own tests),
+// with 20 hook processes instead of one per case of the table.
+const someCases = () => {
+  const file = path.join(tmp(), 'cases.json');
+  const { cases } = JSON.parse(fs.readFileSync(script('lsh-rules', 'cases.json'), 'utf8'));
+  fs.writeFileSync(file, JSON.stringify({ cases: cases.slice(0, 20) }));
+  return file;
+};
 
 const CLIS = [
   ['cap.js status', script('lsh-cap', 'cap.js'), () => ['status', '--dir', tmp()]],
-  ['rules.js test', script('lsh-rules', 'rules.js'), () => ['test']],
+  ['rules.js test', script('lsh-rules', 'rules.js'), () => ['test', '--cases', someCases()]],
   ['report.js', script('lsh-cost', 'report.js'), () => ['--dir', tmp()]],
   ['agents.js list', script('lsh-agents', 'agents.js'), () => ['list', '--dir', withAgents()]],
   ['init.js', script('lsh-init', 'init.js'), () => ['--target', tmp()]],

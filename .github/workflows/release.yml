@@ -5,8 +5,8 @@
 # Trusted publishing: no npm token is stored anywhere. npm checks the OIDC identity of this run against the Trusted
 # Publisher configured on npmjs.com for the leashr package (organization or user Leashr, repository leashr-skills,
 # workflow release.yml, environment npm; the case matters). Publishes with provenance (npm attestation linked to this
-# workflow run). A last job, release-draft, opens a DRAFT GitHub Release from the tag and the CHANGELOG section; it is the
-# only job with contents: write and it never publishes the release (a maintainer reads, completes and publishes it).
+# workflow run). A last job, github-release, runs only once npm shows the version and publishes the GitHub Release from
+# the tag and the CHANGELOG section; it is the only job with contents: write.
 
 name: release
 
@@ -101,7 +101,7 @@ jobs:
           done
           echo "::error::$name@$VERSION not visible on npm after 3 minutes. npm publish succeeded, so the package is probably published: check the registry again before re-running anything."; exit 1
 
-  release-draft:
+  github-release:
     needs: [verify, publish]
     if: github.repository == 'Leashr/leashr-skills'
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Draft GitHub Release from the tag and the CHANGELOG section
+      - name: Publish the GitHub Release from the tag and the CHANGELOG section
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -127,10 +127,6 @@ jobs:
           if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/changes.md"; then echo "::error::no CHANGELOG section for $VERSION"; exit 1; fi
           {
             echo "Release type: $type"
-            echo
-            echo "## Highlights"
-            echo
-            echo "TODO: two or three lines, written by a maintainer before publishing."
             echo
             echo "## Install or upgrade"
             echo
@@ -152,4 +148,4 @@ jobs:
             echo "## What changed"
             cat "$RUNNER_TEMP/changes.md"
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" --draft --verify-tag --title "v$VERSION ($type)" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
+          gh release create "$TAG" --verify-tag --title "v$VERSION ($type)" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

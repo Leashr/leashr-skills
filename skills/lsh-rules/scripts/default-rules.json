@@ -13,6 +13,7 @@
     {
       "id": "ask-rm-recursive",
       "decision": "ask",
+      "title": "recursive delete",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\brm\\s+(?!(?:-\\S+\\s+)*(?:\\.\\/)?(?:(?!\\.{1,2}\\/)[\\w@.-]+\\/)*(?:dist|build|out|coverage|node_modules|target|\\.next|\\.turbo|\\.cache|__pycache__|\\.venv|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)(?:\\/(?!\\.{1,2}(?:\\/|\\s|$|[;&|]))[\\w@.-]+)*\\/?(?:\\s+(?:\\.\\/)?(?:(?!\\.{1,2}\\/)[\\w@.-]+\\/)*(?:dist|build|out|coverage|node_modules|target|\\.next|\\.turbo|\\.cache|__pycache__|\\.venv|package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml)(?:\\/(?!\\.{1,2}(?:\\/|\\s|$|[;&|]))[\\w@.-]+)*\\/?)*\\s*(?:$|[;&|]))(?:\\S+\\s+)*-(?:-recursive\\b|[a-zA-Z]*[rR])",
@@ -38,6 +39,7 @@
     {
       "id": "ask-force-with-lease-main",
       "decision": "ask",
+      "title": "rewrite of the main branch",
       "tool": "Bash",
       "command": "\\bgit\\b[^;&|]*\\bpush\\b(?=[^;&|]*--force-with-lease(?![=\\w-]))(?=[^;&|]*(?<![\\w/.-])(?:main|master)(?![\\w/.-]))",
       "reason": "--force-with-lease on main or master rewrites the shared branch.",
@@ -90,6 +92,7 @@
     {
       "id": "ask-sudo",
       "decision": "ask",
+      "title": "command with administrator rights",
       "auto": "defer",
       "tool": "Bash",
       "command": "(?:^|\\s)sudo\\s",
@@ -99,6 +102,7 @@
     {
       "id": "ask-production",
       "decision": "ask",
+      "title": "command on production",
       "auto": "defer",
       "tool": "Bash",
       "command": "^(?!\\s*(?:kubectl\\s+(?:get|describe|logs|top|config\\s+(?:view|get-contexts))|aws\\s+\\S+\\s+(?:ls|list-\\S*|describe-\\S*|get-\\S*)|terraform\\s+(?:plan|show|output|validate))\\b(?![^;&|]*\\bsecrets?\\b)[^;&|`$()<>]*$)[\\s\\S]*?(?<!\\bNODE_ENV=[\"']?)\\b(?:prod|production)\\b",
@@ -148,6 +152,7 @@
     {
       "id": "ask-chmod-777-recursive",
       "decision": "ask",
+      "title": "opens file permissions to everyone",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\bchmod\\b(?=[^;&|]*\\s(?:-[a-zA-Z]*R|--recursive)\\b)(?=[^;&|]*\\s(?:0?777|a\\+rwx|ugo\\+rwx)(?:\\s|$))",
@@ -165,6 +170,7 @@
     {
       "id": "ask-git-discard",
       "decision": "ask",
+      "title": "discards work git cannot bring back",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\bgit\\s+(?:checkout\\s+(?:--\\s+)?\\.(?:\\s|$)|checkout\\s+--\\s+\\S+|restore\\s+(?:--(?:worktree|staged|source=\\S+)\\s+)*\\.(?:\\s|$)|stash\\s+(?:drop|clear)\\b|branch\\s+(?:-D|--delete\\s+--force)\\b|reflog\\s+expire\\b|gc\\s+--prune=now\\b|filter-branch\\b|push\\s+(?:\\S+\\s+)?--delete\\b|push\\s+\\S+\\s+:\\S+)",
@@ -174,6 +180,7 @@
     {
       "id": "ask-recursive-delete-tools",
       "decision": "ask",
+      "title": "recursive delete",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\bfind\\b[^;&|]*(?:\\s-delete\\b|\\s-exec\\s+(?:\\S*\\/)?rm\\b)|\\b(?:rd|rmdir)\\b[^;&|]*\\s\\/s\\b|\\bdel\\b[^;&|]*\\s\\/s\\b|\\bRemove-Item\\b[^;&|]*-Recurse",
@@ -184,6 +191,7 @@
     {
       "id": "ask-power-off",
       "decision": "ask",
+      "title": "shuts down the machine",
       "tool": "Bash",
       "command": "^\\s*(?:shutdown|reboot|poweroff|halt)\\b|^\\s*init\\s+[06]\\b",
       "quoted": "ignore",
@@ -192,6 +200,7 @@
     {
       "id": "ask-firewall-flush",
       "decision": "ask",
+      "title": "removes the firewall rules",
       "tool": "Bash",
       "command": "\\b(?:iptables|ip6tables|nft)\\b[^;&|]*\\s(?:-F|--flush|flush)\\b|\\bufw\\s+(?:disable|reset)\\b",
       "reason": "Removes the firewall rules.",
@@ -208,6 +217,7 @@
     {
       "id": "ask-docker-prune",
       "decision": "ask",
+      "title": "deletes Docker containers, images or volumes",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\bdocker\\s+(?:\\w+\\s+)?prune\\b|\\bdocker(?:\\s+|-)compose\\s+down\\b[^;&|]*\\s(?:-\\w*v|--volumes)\\b",
@@ -217,6 +227,7 @@
     {
       "id": "ask-docker-privileged",
       "decision": "ask",
+      "title": "container with full access to the machine",
       "tool": "Bash",
       "command": "\\bdocker\\s+(?:container\\s+)?(?:run|create)\\b[^;&|]*(?:\\s--privileged\\b|\\s(?:-v\\s*|--volume[=\\s]\\s*)\\/:)",
       "reason": "A privileged container, or one that mounts the host root, has full access to the host.",
@@ -225,6 +236,7 @@
     {
       "id": "ask-publish",
       "decision": "ask",
+      "title": "package publication",
       "tool": "Bash",
       "command": "\\b(?:npm|pnpm|yarn|bun)\\s+(?:-\\S+\\s+)*(?:unpublish|deprecate|publish)\\b(?![^;&|]*--dry-run)|\\bcargo\\s+(?:publish|yank)\\b(?![^;&|]*--dry-run)|\\b(?:twine\\s+upload|gem\\s+push|poetry\\s+publish|mvn\\s+deploy)\\b",
       "quoted": "ignore",
@@ -241,6 +253,7 @@
     {
       "id": "ask-sql-destructive",
       "decision": "ask",
+      "title": "destructive database command",
       "tool": "Bash",
       "command": "^(?!\\s*(?:(?:git\\s+)?(?:grep|rg|egrep|fgrep|ag)\\b|git\\s+commit\\b)[^|;&]*$)[\\s\\S]*?(?:\\bdrop\\s+(?:table|view|index|user|role|trigger|function)\\b|\\btruncate(?:\\s+table)?\\s+\\w|\\bdelete\\s+from\\s+[\\w.\"`]+\\s*(?:;|\"|'|$)|\\bflush(?:all|db)\\b)",
       "flags": "i",
@@ -257,6 +270,7 @@
     {
       "id": "ask-upload-stdin",
       "decision": "ask",
+      "title": "uploads data to another host",
       "tool": "Bash",
       "command": "\\b(?:curl|wget)\\b[^;&|]*(?:\\s-T\\s*-|\\s--upload-file\\s+-|\\s(?:-d|--data(?:-binary|-raw|-urlencode)?)\\s*@-)",
       "quoted": "ignore",
@@ -265,6 +279,7 @@
     {
       "id": "ask-infra-destroy",
       "decision": "ask",
+      "title": "destroys infrastructure or data",
       "tool": "Bash",
       "command": "\\b(?:terraform|tofu)\\s+(?:destroy|apply\\b[^;&|]*-auto-approve)|\\bkubectl\\s+delete\\b|\\baws\\s+(?:s3\\s+(?:rm|rb)|ec2\\s+terminate-instances|rds\\s+delete-\\S+)|\\bsupabase\\s+db\\s+reset\\b|\\bprisma\\s+migrate\\s+reset\\b|\\b(?:rails|rake)\\s+db:(?:drop|reset)\\b|\\bvercel\\s+(?:rm|remove)\\b|\\bgh\\s+repo\\s+(?:delete|archive)\\b|\\bgh\\s+api\\b[^;&|]*(?:\\s-X\\s*|\\s--method[=\\s]\\s*)(?:DELETE|delete)\\b|\\bgcloud\\b[^;&|]*\\s(?:delete|destroy)\\b|\\baz\\b[^;&|]*\\s(?:delete|purge)\\b|\\bdoctl\\b[^;&|]*\\s(?:delete|destroy)\\b|\\b(?:fly|flyctl)\\s+(?:\\w+\\s+)?destroy\\b|\\bheroku\\s+(?:apps:destroy|pg:reset|addons:destroy|apps\\s+destroy)\\b",
       "quoted": "ignore",
@@ -273,6 +288,7 @@
     {
       "id": "ask-rsync-delete",
       "decision": "ask",
+      "title": "rsync that deletes files",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\brsync\\b(?![^;&|]*(?:\\s-[a-zA-Z]*n[a-zA-Z]*\\b|\\s--dry-run\\b))[^;&|]*\\s--(?:delete(?:-[a-z]+)?|remove-source-files)\\b",
@@ -290,6 +306,7 @@
     {
       "id": "ask-devtcp-socket",
       "decision": "ask",
+      "title": "raw network connection",
       "tool": "Bash",
       "command": "\\/dev\\/(?:tcp|udp)\\/[^\\s\\/]+\\/\\d+",
       "reason": "Opens a raw network socket through /dev/tcp.",
@@ -314,6 +331,7 @@
     {
       "id": "ask-crontab-remove",
       "decision": "ask",
+      "title": "replaces the crontab",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\bcrontab\\b[^;&|]*\\s-[a-zA-Z]*r|\\bcrontab\\s+(?:-u\\s+\\S+\\s+)?-(?=\\s|$)",
@@ -323,6 +341,7 @@
     {
       "id": "ask-history-profile-wipe",
       "decision": "ask",
+      "title": "wipes the shell history or a startup file",
       "tool": "Bash",
       "command": "\\bhistory\\s+-[a-z]*c\\b|(?:\\b(?:rm|truncate|shred|unlink)\\b[^;&|]*|(?<![>&\\d])>\\s*)(?:~|\\$HOME|\\/(?:home|Users)\\/[\\w.-]+)\\/\\.(?:bash_history|zsh_history|zhistory|bashrc|zshrc|bash_profile|zprofile|profile)(?![\\w.-])",
       "reason": "Wipes the shell history or a shell startup file.",
@@ -331,6 +350,7 @@
     {
       "id": "ask-shell-profile-write",
       "decision": "ask",
+      "title": "edits a shell startup file",
       "tool": "Write|Edit|MultiEdit|NotebookEdit",
       "path": "(?:^|/)\\.(?:bashrc|bash_profile|bash_login|zshrc|zprofile|zshenv|profile)$|(?:^|/)Microsoft\\.PowerShell_profile\\.ps1$",
       "reason": "Shell startup files run on every new shell: a persistence point for hostile code."
@@ -338,6 +358,7 @@
     {
       "id": "ask-system-config-write",
       "decision": "ask",
+      "title": "edits a system configuration file",
       "tool": "Write|Edit|MultiEdit|NotebookEdit",
       "path": "^/etc/",
       "reason": "Writes a system configuration file under /etc."
@@ -345,6 +366,7 @@
     {
       "id": "ask-mcp-delete",
       "decision": "ask",
+      "title": "MCP tool that deletes data",
       "tool": "mcp__(?:.*[_-])?(?:delete|remove|drop|destroy|truncate)(?:[_-].*|[A-Z].*)?|mcp__.*[a-z](?:Delete|Remove|Drop|Destroy|Truncate)(?:[A-Z].*)?",
       "reason": "An MCP tool that deletes or destroys data."
     },
@@ -359,6 +381,7 @@
     {
       "id": "ask-command-via-variable",
       "decision": "ask",
+      "title": "command hidden in a variable",
       "auto": "defer",
       "tool": "Bash",
       "command": "\\b\\w+=[\"']?(?:\\S*\\/)?(?:rm|shred|mkfs[\\w.]*)[\"']?(?=\\s*(?:;|&&|\\|\\||\\n|$))",
@@ -367,6 +390,7 @@
     {
       "id": "ask-eval",
       "decision": "ask",
+      "title": "command hidden behind eval",
       "auto": "defer",
       "tool": "Bash",
       "command": "(?<!(?<![<>]\\|?\\s*)(?:^|[\\s;()`{!]|(?<!>)\\|)(?!(?:if|elif|then|else|while|until|do|exec|command|builtin|coproc|sudo|xargs|time|nohup)\\s)[\\w./:@%+,][\\w./:@%+,-]*\\s+)(?<=^|[\\s;&|()`{!])eval(?:\\s|$)",
@@ -375,6 +399,7 @@
     {
       "id": "ask-leashr-files",
       "decision": "ask",
+      "title": "change to Leashr files",
       "tool": "Edit|Write|MultiEdit|NotebookEdit",
       "path": "(?:^|/)\\.(?:leashr|mission)/",
       "reason": "Leashr rules, caps, kill switch and journal are changed by a human, not by the agent they govern."
@@ -382,6 +407,7 @@
     {
       "id": "ask-leashr-cap-change",
       "decision": "ask",
+      "title": "spending cap or kill switch change",
       "tool": "Bash",
       "command": "\\bcap\\.js\\b.*\\b(?:set|resume)\\b",
       "reason": "Raising a spending cap or lifting the kill switch needs a human."
@@ -389,6 +415,7 @@
     {
       "id": "ask-leashr-rules-merge",
       "decision": "ask",
+      "title": "update of the Leashr rules",
       "tool": "Bash",
       "command": "\\brules\\.js\\b(?=[\\s\\S]*\\bmerge-defaults\\b)(?=[\\s\\S]*--write\\b)",
       "reason": "Merging updated default rules into .leashr/rules.json changes what the agent may run: a human applies it."
@@ -396,6 +423,7 @@
     {
       "id": "ask-leashr-shell-write",
       "decision": "ask",
+      "title": "change to Leashr or mission files",
       "tool": "Bash",
       "command": "^(?=[\\s\\S]*\\.(?:leashr|mission)(?=$|[\\s/\\\\'\"`;|&)]))(?=[\\s\\S]*(?:(?:^|[\\s;|&(])(?:rm|rmdir|mv|cp|del|erase|rd|ln|touch|tee|truncate|dd|install|shred|unlink|ren|move|copy|xcopy|robocopy)\\s|\\bsed\\s+(?:-\\S*i|--in-place)|\\bperl\\s+-\\S*i|-delete\\b|(?<![0-9&])>(?!\\s*/dev/null)(?!&)|\\b(?:Remove-Item|Set-Content|Add-Content|Out-File|Clear-Content|Move-Item|Copy-Item|Rename-Item|New-Item)\\b|\\b(?:write|append|rm|rmdir|unlink|rename|copy|truncate|open|mkdir|cp)\\w*\\s*\\())",
       "reason": "A shell command that writes, deletes or moves something under .leashr/ or .mission/ (caps, kill switch, rules, journal) needs a human. Best effort: a script called by name is not seen."
@@ -430,7 +458,7 @@
       "id": "allow-read-only-shell",
       "decision": "allow",
       "tool": "Bash",
-      "command": "^\\s*(?:ls|pwd|git\\s+(?:status|diff|log|show|branch)|node\\s+--test|npm\\s+(?:test|run\\s+lint))(?:\\s[^;&|`$<>]*)?$",
+      "command": "^(?!.*\\s--output\\b)\\s*(?:ls|pwd|git\\s+(?:status|diff|log|show|branch)|node\\s+--test|npm\\s+(?:test|run\\s+lint))(?:\\s[^;&|`$<>]*)?$",
       "reason": "Read-only or test command."
     }
   ]

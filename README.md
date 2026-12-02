@@ -68,8 +68,10 @@ Needs Node 24 and Claude Code. `--dry-run` shows what would be written; restart 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/chart-install-dark.svg">
-  <img src="docs/assets/chart-install-light.svg" alt="Install measured: 95 ms median over 10 runs, 9 files in the project, 0 lines changed by a second run, 0 files written by a dry run." width="640">
+  <img src="docs/assets/chart-install-light.svg" alt="Install measured on 2026-11-26: 95 ms median over 10 runs, 9 files in the project, 0 lines changed by a second run, 0 files written by a dry run." width="640">
 </picture>
+
+Since 0.1.11 the install writes 13 files in the project: the measure above predates one hook launcher (`hook.js`), the default rules read at run time (`default-rules.json`), a statusline script without Node (`statusline.sh`) and `.leashr/.gitattributes`.
 
 Uninstall, cost collection (OpenTelemetry) and missions: [`docs/install.md`](docs/install.md).
 

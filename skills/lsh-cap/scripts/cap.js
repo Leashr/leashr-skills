@@ -124,6 +124,15 @@ function readStates(project) {
     try {
       const state = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
       if (!state || typeof state.session !== 'string' || !Number.isFinite(state.total_nano)) throw new Error('bad shape');
+      // statusline.sh rewrites <session>.line instead of starting Node when the cost has not changed: its time is the
+      // statusline's heartbeat too.
+      let beat = 0;
+      try {
+        beat = fs.statSync(path.join(dir, name.replace(/\.json$/, '.line'))).mtimeMs;
+      } catch {
+        beat = 0;
+      }
+      if (beat > state.updated_at) state.updated_at = Math.floor(beat);
       states.set(state.session, state);
     } catch {
       unreadable.push(name);
@@ -639,6 +648,11 @@ async function hookDecision({ hook, options, input, payload, env, cwd, started =
       result = { decision: 'deny', type: 'cap.denied', rule: 'config_error', decided_by: 'config_error', reason: `Leashr cap unavailable, failing closed: ${error.message}` };
     }
   }
+  // A prompt is refused only by a reached cap or the kill switch (#243): a broken cap file, a crash or an unreadable state
+  // lets the prompt through with a warning, and the tool calls that follow stay guarded (they fail closed).
+  if (hook === 'UserPromptSubmit' && result.decision === 'deny' && result.type !== 'cap.reached' && result.rule !== 'kill_switch') {
+    result = { decision: 'defer', type: 'cap.warned', rule: result.rule, decided_by: 'prompt_fail_open', reason: `Leashr cap check failed on this prompt (${result.reason}); the prompt goes through, tool calls stay guarded.` };
+  }
   const durationMs = Number(process.hrtime.bigint() - started) / 1e6;
   const spend = ledger ? {
     mission_spent_usd: ledger.mission ? fromNano(ledger.missionNano) : null,
@@ -671,7 +685,7 @@ async function hookDecision({ hook, options, input, payload, env, cwd, started =
   } catch (error) {
     auditError = error.message;
   }
-  if (auditError && result.decision !== 'deny') {
+  if (auditError && result.decision !== 'deny' && hook !== 'UserPromptSubmit') {
     result = { decision: 'deny', type: 'cap.denied', rule: 'audit_error', decided_by: 'audit_error', reason: `Audit log not writable, failing closed: ${auditError}` };
   }
   if (stopsSession(result, hook, agentId)) result.stop = true;
@@ -849,6 +863,32 @@ function runChain(project, raw, env) {
   return result.stdout.replace(/\s+$/, '');
 }
 
+// The key statusline.sh compares, cut from the raw input with the same string operations it uses (no JSON parser in
+// sh): the session id and the cost as written by Claude Code. Null when either is missing.
+function statuslineKey(text) {
+  const after = (marker) => {
+    const at = text.indexOf(marker);
+    return at === -1 ? null : text.slice(at + marker.length);
+  };
+  let session = after('"session_id":');
+  let cost = after('"total_cost_usd":');
+  if (session === null || cost === null || !session.includes('"')) return null;
+  session = session.slice(session.indexOf('"') + 1);
+  session = session.slice(0, session.includes('"') ? session.indexOf('"') : session.length);
+  cost = cost.replace(/^ */, '').split(/[ ,}]/)[0];
+  return SESSION_ID.test(session) && cost ? `${session} ${cost}` : null;
+}
+
+function writeStatuslineCache(project, text, line) {
+  const key = statuslineKey(text);
+  if (!key || line.includes('\n')) return;
+  try {
+    writeAtomic(path.join(capPaths(project).sessions, `${key.split(' ')[0]}.line`), `${key}\n${line}\n`);
+  } catch {
+    // The cache only saves a Node start; without it statusline.sh starts Node again.
+  }
+}
+
 async function statusline({ options, stdin, env, cwd }) {
   const nowMs = options.now !== null ? options.now : Date.now();
   const input = await readStdin(stdin, 2000);
@@ -865,6 +905,7 @@ async function statusline({ options, stdin, env, cwd }) {
     if (!data) throw new CapError('statusline input is not JSON');
     const state = updateState(project, data, nowMs, env);
     line = summaryLine(project, env, nowMs, state.total_nano);
+    if (!fs.existsSync(capPaths(project).chain)) writeStatuslineCache(project, input.text, line);
   } catch (error) {
     line = `leashr cap state NOT written (${error.message}): tool calls will be blocked`;
   }
@@ -1047,15 +1088,20 @@ async function main() {
       }
     }
     let rendered;
+    // On a prompt, a broken hook warns and lets the prompt through (hookDecision does the same for its own failures).
+    const failed = (rule, what, detail) => (hook === 'UserPromptSubmit'
+      ? { decision: 'defer', type: 'cap.warned', rule, reason: `Leashr cap check failed on this prompt (${what}: ${detail}); the prompt goes through, tool calls stay guarded.` }
+      : { decision: 'deny', rule, reason: `${what}, failing closed: ${detail}` });
     try {
       const result = optionsError
-        ? { decision: 'deny', rule: 'invalid_options', reason: `Leashr cap hook misconfigured, failing closed: ${optionsError}` }
+        ? failed('invalid_options', 'Leashr cap hook misconfigured', optionsError)
         : await hookDecision({ hook, options, input, payload, env: process.env, cwd: process.cwd(), started });
       rendered = renderHook(result, hook, format);
       refusing = result.decision === 'deny';
     } catch (error) {
-      rendered = renderHook({ decision: 'deny', rule: 'crash', reason: `Leashr cap hook crashed, failing closed: ${error.message}` }, hook, format);
-      refusing = true;
+      const result = failed('crash', 'Leashr cap hook crashed', error.message);
+      rendered = renderHook(result, hook, format);
+      refusing = result.decision === 'deny';
     }
     if (rendered.stdout) process.stdout.write(rendered.stdout);
     if (rendered.stderr) process.stderr.write(rendered.stderr);
@@ -1095,5 +1141,5 @@ if (require.main === module) main();
 
 module.exports = {
   CapError, DEFAULTS, validateConfig, loadConfig, loadKill, computeLedger, decide, liveness, adaptInput, hookDecision, renderHook,
-  updateState, withStateLock, rateLimitWindows, statusline, status, formatStatus, parseArgs, capPaths, sessionStateFile, loadLedgerInput,
+  updateState, withStateLock, rateLimitWindows, statusline, statuslineKey, readStates, status, formatStatus, parseArgs, capPaths, sessionStateFile, loadLedgerInput,
 };

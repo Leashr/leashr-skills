@@ -2,7 +2,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { compileRules, decide } = require('../scripts/evaluate.js');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { Readable } = require('node:stream');
+const { compileRules, decide, evaluateHook } = require('../scripts/evaluate.js');
 const { BUNDLED_RULES } = require('../scripts/rules.js');
 
 const compiled = compileRules(JSON.parse(fs.readFileSync(BUNDLED_RULES, 'utf8')));
@@ -60,33 +64,126 @@ function median(fn) {
   return runs[SAMPLES >> 1];
 }
 
+// The ratio the limit is checked against: the base is raised to the noise floor.
+const ratioOf = (small, large) => large / Math.max(small, NOISE_FLOOR_MS);
+
 // run(n) must judge the input built at multiplier n; the inputs are built before, outside the timed section.
+// Returns the measure, which each test reports (t.diagnostic): CI logs then show how close a run came to the limit.
 function assertLinear(label, run) {
   const small = median(() => run(1));
   const large = median(() => run(SCALE));
-  const detail = `${label}: ${small.toFixed(2)} ms at 1x, ${large.toFixed(2)} ms at ${SCALE}x`;
+  const ratio = ratioOf(small, large);
+  const detail = `${label}: ${small.toFixed(2)} ms at 1x, ${large.toFixed(2)} ms at ${SCALE}x, ratio ${ratio.toFixed(2)}`;
   assert.ok(large < CEILING_MS, `over ${CEILING_MS} ms, ${detail}`);
-  assert.ok(large <= MAX_RATIO * Math.max(small, NOISE_FLOOR_MS), `not linear (limit ${MAX_RATIO}x), ${detail}`);
+  assert.ok(ratio <= MAX_RATIO, `not linear (limit ${MAX_RATIO}x), ${detail}`);
+  return { ratio, detail };
 }
 
 for (const [name, build] of Object.entries(PATHOLOGICAL)) {
-  test(`perf: ${name} is judged in linear time`, () => {
+  test(`perf: ${name} is judged in linear time`, (t) => {
     const text = { 1: build(1), [SCALE]: build(SCALE) };
     const argv = (n) => ['bash', ...Array(500 * n).fill('-o'), '-c', text[n].slice(0, 1250 * n)];
     const argvs = { 1: argv(1), [SCALE]: argv(SCALE) };
-    assertLinear('command', (n) => decide(compiled, 'Bash', { command: text[n] }));
-    assertLinear('argv', (n) => decide(compiled, 'shell', { command: argvs[n] }));
+    t.diagnostic(`ratio ${assertLinear(`${name}, command`, (n) => decide(compiled, 'Bash', { command: text[n] })).detail}`);
+    t.diagnostic(`ratio ${assertLinear(`${name}, argv`, (n) => decide(compiled, 'shell', { command: argvs[n] })).detail}`);
   });
 }
 
-test('perf: every pattern of the bundled rules runs in linear time on every hostile input', () => {
+test('perf: every pattern of the bundled rules runs in linear time on every hostile input', (t) => {
+  let worst = { ratio: 0, detail: 'none' };
   for (const [name, build] of Object.entries(PATHOLOGICAL)) {
     const text = { 1: build(1), [SCALE]: build(SCALE) };
     for (const rule of compiled.rules) {
       for (const regex of [rule.command, rule.path, rule.content, rule.tool, rule.agent]) {
         if (!regex) continue;
-        assertLinear(`rule ${rule.id} on "${name}"`, (n) => regex.test(text[n]));
+        const measured = assertLinear(`rule ${rule.id} on "${name}"`, (n) => regex.test(text[n]));
+        if (measured.ratio > worst.ratio) worst = measured;
       }
     }
+  }
+  t.diagnostic(`ratio worst pattern ${worst.detail}`);
+});
+
+// Hook latency (#235). Claude Code runs the hook in a new process per call, with a 5 s timeout that fails closed. The
+// hook appends to its journal without reading it and reads one session binding at most: its cost must not grow with
+// the project's history. Measured in process, at a small and a large state, with the same relative limit as above.
+const HOOK_PAYLOAD = JSON.stringify({ session_id: 'perf-session', hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'gh pr checks 241' }, tool_use_id: 'toolu_perf' });
+
+function hookProject(events, bindings) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lsh-perf-'));
+  const line = `${JSON.stringify({ ts: new Date().toISOString(), type: 'guard.deferred', source: 'lsh-rules', target: 'x'.repeat(200) })}\n`;
+  fs.writeFileSync(path.join(dir, 'events.jsonl'), line.repeat(events));
+  fs.mkdirSync(path.join(dir, '.mission', 'sessions'), { recursive: true });
+  for (let i = 0; i < bindings; i += 1) {
+    fs.writeFileSync(path.join(dir, '.mission', 'sessions', `s${i}.json`), JSON.stringify({ session: `s${i}`, mission: 'm' }));
+  }
+  return dir;
+}
+
+async function hookMedian(dir) {
+  const argv = ['--project', dir, '--rules', BUNDLED_RULES, '--events', path.join(dir, 'events.jsonl')];
+  const once = async () => {
+    const start = process.hrtime.bigint();
+    const { result } = await evaluateHook({ argv, stdin: Readable.from([Buffer.from(HOOK_PAYLOAD)]), env: {}, cwd: dir });
+    assert.equal(result.decision, 'defer');
+    return Number(process.hrtime.bigint() - start) / 1e6;
+  };
+  await once();
+  const runs = [];
+  for (let i = 0; i < SAMPLES; i += 1) runs.push(await once());
+  return runs.sort((a, b) => a - b)[SAMPLES >> 1];
+}
+
+test('perf: the hook cost does not grow with the journal and the session bindings', async (t) => {
+  // 1 000 events against 100 000 (about 25 MB): reading the journal at each call would cost far more than the limit.
+  const small = hookProject(1000, 10);
+  const large = hookProject(100000, 2000);
+  try {
+    const a = await hookMedian(small);
+    const b = await hookMedian(large);
+    const ratio = ratioOf(a, b);
+    const detail = `hook: ${a.toFixed(2)} ms with 1 000 events, ${b.toFixed(2)} ms with 100 000 events, ratio ${ratio.toFixed(2)}`;
+    t.diagnostic(`ratio ${detail}`);
+    assert.ok(ratio <= MAX_RATIO, `hook cost grows with the journal (limit ${MAX_RATIO}x), ${detail}`);
+  } finally {
+    fs.rmSync(small, { recursive: true, force: true });
+    fs.rmSync(large, { recursive: true, force: true });
+  }
+});
+
+// A new process per call: what the hook adds to a bare Node start (its modules, the rules) must stay a fraction of it.
+// Measured on 02/12/2026, Windows 11, 16 threads: 70 ms against 49 ms on an idle machine, 651 against 332 ms at 85 %
+// CPU, a ratio of 1.4 to 2. The calls alternate, so that load hits both sides alike.
+const HOOK_SCRIPT = path.join(__dirname, '..', 'scripts', 'evaluate.js');
+const MAX_START_RATIO = 4;
+const START_SAMPLES = 11;
+
+test('perf: one hook process costs little more than a bare Node start', (t) => {
+  const dir = hookProject(0, 0);
+  const empty = path.join(dir, 'empty.js');
+  fs.writeFileSync(empty, '');
+  const argv = [HOOK_SCRIPT, '--project', dir, '--rules', BUNDLED_RULES, '--events', path.join(dir, 'events.jsonl')];
+  const spawnMs = (args) => {
+    const start = process.hrtime.bigint();
+    const run = spawnSync(process.execPath, args, { input: HOOK_PAYLOAD, env: {} });
+    assert.equal(run.status, 0, String(run.stderr));
+    return Number(process.hrtime.bigint() - start) / 1e6;
+  };
+  try {
+    spawnMs([empty]);
+    spawnMs(argv);
+    const bare = [];
+    const hook = [];
+    for (let i = 0; i < START_SAMPLES; i += 1) {
+      bare.push(spawnMs([empty]));
+      hook.push(spawnMs(argv));
+    }
+    const mid = (list) => list.sort((x, y) => x - y)[START_SAMPLES >> 1];
+    const ratio = mid(hook) / mid(bare);
+    const detail = `process: bare Node ${mid(bare).toFixed(0)} ms, hook ${mid(hook).toFixed(0)} ms (median of ${START_SAMPLES}), ratio ${ratio.toFixed(2)}`;
+    t.diagnostic(`ratio ${detail}`);
+    assert.ok(ratio <= MAX_START_RATIO, `hook start too slow (limit ${MAX_START_RATIO}x a bare Node), ${detail}`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

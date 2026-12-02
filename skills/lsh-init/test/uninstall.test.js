@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { init } = require('../scripts/init.js');
+const { init, READ_MATCHER } = require('../scripts/init.js');
 const { uninstall, parseArgs } = require('../scripts/uninstall.js');
 
 const UNINSTALL = path.join(__dirname, '..', 'scripts', 'uninstall.js');
@@ -97,7 +97,7 @@ test('a user hook inside a Leashr hook group survives, the Leashr hook goes (CA-
   settings.hooks.PreToolUse[0].hooks.push({ type: 'command', command: 'node mine.js' });
   fs.writeFileSync(settingsPath(dir), pretty(settings));
   uninstall({ target: dir });
-  assert.deepEqual(JSON.parse(fs.readFileSync(settingsPath(dir), 'utf8')), { hooks: { PreToolUse: [{ matcher: '*', hooks: [{ type: 'command', command: 'node mine.js' }] }] } });
+  assert.deepEqual(JSON.parse(fs.readFileSync(settingsPath(dir), 'utf8')), { hooks: { PreToolUse: [{ matcher: READ_MATCHER, hooks: [{ type: 'command', command: 'node mine.js' }] }] } });
 });
 
 test('a user hook that merely mentions a Leashr script with other arguments is kept (CA-03)', () => {
@@ -166,7 +166,7 @@ test('--dry-run writes nothing and shows the settings diff (CA-05)', () => {
   const result = uninstall({ target: dir, dryRun: true });
   assert.deepEqual(snapshot(dir), before);
   assert.match(result.text, /\[dry run\]/);
-  assert.match(result.text, /^- .*evaluate\.js/m);
+  assert.match(result.text, /^- .*hook\.js/m);
   assert.match(result.text, /Dry run: nothing was written\./);
 });
 
@@ -332,7 +332,7 @@ test('an invalid statusline-chain.json keeps the cap statusLine, bin/cap.js and 
   assert.match(result.text, /CONFLICT\s+\.leashr\/statusline-chain\.json/);
   assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin', 'cap.js')), 'cap.js is still run by the kept statusLine');
   assert.ok(fs.existsSync(chain));
-  assert.match(JSON.parse(fs.readFileSync(settingsPath(dir), 'utf8')).statusLine.command, /cap\.js/);
+  assert.match(JSON.parse(fs.readFileSync(settingsPath(dir), 'utf8')).statusLine.command, /statusline\.sh/);
   assert.equal(uninstall({ target: dir }).conflicts, 1);
 });
 
@@ -348,7 +348,7 @@ test('a chain file whose saved statusLine runs another command than the chained 
   assert.equal(result.conflicts, 1, result.text);
   assert.match(result.text, /CONFLICT\s+\.leashr\/statusline-chain\.json/);
   const statusLine = JSON.parse(fs.readFileSync(settingsPath(dir), 'utf8')).statusLine;
-  assert.match(statusLine.command, /cap\.js/, 'the command that was never chained is not written into settings.json');
+  assert.match(statusLine.command, /statusline\.sh/, 'the command that was never chained is not written into settings.json');
   assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin', 'cap.js')));
   assert.ok(fs.existsSync(chain));
 });

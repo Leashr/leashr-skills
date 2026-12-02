@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { readProjectEvents } = require('../../lsh-mission/scripts/events.js');
 const { spawnSync } = require('node:child_process');
-const { init, parseArgs, InitError, otelEnv, STATUS_LINE } = require('../scripts/init.js');
+const { init, parseArgs, InitError, otelEnv, STATUS_LINE, BIN, SESSION_START, READ_MATCHER, OTHER_MATCHER, OVERLAY_RULES, GITIGNORE } = require('../scripts/init.js');
 
 const INIT = path.join(__dirname, '..', 'scripts', 'init.js');
 const SKILLS = path.resolve(__dirname, '..', '..');
@@ -47,21 +47,24 @@ test('fresh project: rules, runtime, hooks and .mission are created', () => {
   const result = init({ target: dir, userSettings: NO_USER });
   assert.equal(result.conflicts, 0);
   assert.ok(fs.existsSync(path.join(dir, '.leashr', 'rules.json')));
-  for (const name of ['evaluate.js', 'mission.js', 'events.js', 'cap.js', 'learn.js', 'audit.js']) assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin', name)), name);
+  assert.equal(fs.readFileSync(path.join(dir, '.leashr', 'rules.json'), 'utf8'), OVERLAY_RULES, 'only the user\'s changes: none yet');
+  for (const name of ['evaluate.js', 'mission.js', 'events.js', 'cap.js', 'learn.js', 'audit.js', 'hook.js', 'default-rules.json', 'statusline.sh']) assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin', name)), name);
+  assert.ok(!fs.readFileSync(path.join(dir, '.leashr', 'bin', 'statusline.sh'), 'utf8').includes('\r'), 'a shell script is written with LF');
   assert.ok(fs.statSync(path.join(dir, '.mission')).isDirectory());
-  assert.equal(fs.readFileSync(path.join(dir, '.leashr', '.gitignore'), 'utf8'), 'state/\n');
+  assert.equal(fs.readFileSync(path.join(dir, '.leashr', '.gitignore'), 'utf8'), 'state/\n*.user-backup\nstatusline-chain.json\n*.tmp\n');
+  assert.equal(fs.readFileSync(path.join(dir, '.leashr', '.gitattributes'), 'utf8'), 'bin/*.sh text eol=lf\n');
   assert.ok(!fs.existsSync(path.join(dir, '.leashr', 'cap.json')), 'no cap amount is invented');
   assert.match(result.text, /Spending cap: none set/);
   const settings = settingsOf(dir);
-  const [rules, cap] = settings.hooks.PreToolUse;
-  assert.equal(rules.matcher, '*');
-  assert.equal(rules.hooks[0].onFailure, 'block');
-  assert.equal(rules.hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/evaluate.js"');
-  assert.deepEqual(cap, { matcher: '*', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/cap.js" guard', timeout: 10, onFailure: 'block' }] });
-  assert.equal(settings.hooks.UserPromptSubmit[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/cap.js" prompt');
-  assert.equal(settings.hooks.PostToolUseFailure[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/learn.js" record');
+  const guard = 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/hook.js"';
+  assert.deepEqual(settings.hooks.PreToolUse, [
+    { matcher: '^(Read|Grep|Glob|LS|NotebookRead)$', hooks: [{ type: 'command', command: `[ -d "$CLAUDE_PROJECT_DIR/.leashr" ] && command -v node >/dev/null 2>&1 || exit 0; ${guard}`, timeout: 10 }] },
+    { matcher: '^(?!(Read|Grep|Glob|LS|NotebookRead)$)', hooks: [{ type: 'command', command: `[ -d "$CLAUDE_PROJECT_DIR/.leashr" ] && command -v node >/dev/null 2>&1 || exit 0; ${guard}`, timeout: 10, onFailure: 'block' }] },
+  ], 'CA-29 CA-30: one process per call; reads open on a timeout, the rest closed');
+  assert.deepEqual(settings.hooks.UserPromptSubmit[0].hooks[0], { type: 'command', command: `${BIN('cap.js')} prompt`, timeout: 10 }, 'CA-31: a prompt is never blocked by a hook failure');
+  assert.equal(settings.hooks.PostToolUseFailure[0].hooks[0].command, `${BIN('learn.js')} record`);
   assert.equal(settings.hooks.PostToolUseFailure[0].hooks[0].onFailure, undefined, 'learn observes, it never blocks');
-  assert.equal(settings.hooks.SessionStart[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/mission.js" session-start');
+  assert.equal(settings.hooks.SessionStart[0].hooks[0].command, SESSION_START);
   assert.deepEqual(settings.statusLine, STATUS_LINE);
   const shared = JSON.stringify(settings);
   assert.ok(!shared.includes(dir.replace(/\\/g, '/')) && !shared.includes(dir.replace(/\\/g, '\\\\')), 'no machine-specific path in shared settings');
@@ -110,7 +113,7 @@ test('--dry-run prints the diff and writes nothing', () => {
   assert.match(result.stdout, /\+\+\+ \.claude\/settings\.json \(planned\)/);
   assert.match(result.stdout, /^- {3}"model": "x"$/m);
   assert.match(result.stdout, /^\+ {3}"model": "x",$/m);
-  assert.match(result.stdout, /^\+ .*evaluate\.js/m);
+  assert.match(result.stdout, /^\+ .*hook\.js/m);
   assert.match(result.stdout, /Dry run: nothing was written/);
 });
 
@@ -205,13 +208,13 @@ test('an existing project statusline is never replaced silently: CONFLICT, or ch
   assert.equal(again.conflicts, 0);
 });
 
-test('a user-level statusline would be hidden: CONFLICT unless chained; the user file is only read', () => {
+test('a user-level statusline would be hidden: info unless chained; the user file is only read', () => {
   const dir = tempDir();
   const userDir = tempDir();
   const userFile = path.join(userDir, 'settings.json');
   const userText = JSON.stringify({ statusLine: { type: 'command', command: 'node ~/.orca/status.js' } });
   fs.writeFileSync(userFile, userText);
-  assert.equal(init({ target: dir, userSettings: userFile, dryRun: true }).conflicts, 1);
+  assert.equal(init({ target: dir, userSettings: userFile, dryRun: true }).plan.filter((s) => s.kind === 'info').length, 1);
   const result = init({ target: dir, userSettings: userFile, chainStatusline: true });
   assert.equal(result.conflicts, 0);
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, '.leashr', 'statusline-chain.json'), 'utf8')).command, 'node ~/.orca/status.js');
@@ -311,45 +314,96 @@ test('update-runtime: a known version with other line endings is still recognise
   assert.notEqual(fs.readFileSync(binFile(dir, 'cap.js'), 'utf8'), OLD_CAP);
 });
 
-test('update-runtime touches nothing but .leashr/bin, and says which default rules the project rules lack', () => {
+test('CA-32 update-runtime on a current project touches nothing but .leashr/bin: rules.json, which holds only the user\'s changes, stays as it is', () => {
   const dir = installedProject();
   fs.writeFileSync(binFile(dir, 'cap.js'), OLD_CAP);
-  const rules = JSON.parse(fs.readFileSync(path.join(dir, '.leashr', 'rules.json'), 'utf8'));
-  rules.rules = rules.rules.filter((r) => r.id !== 'ask-leashr-shell-write');
-  fs.writeFileSync(path.join(dir, '.leashr', 'rules.json'), JSON.stringify(rules));
+  const rulesFile = path.join(dir, '.leashr', 'rules.json');
+  const mine = { ...JSON.parse(OVERLAY_RULES), disabled: ['ask-leashr-shell-write'], rules: [{ id: 'mine', decision: 'deny', tool: 'Bash', command: 'mine' }] };
+  fs.writeFileSync(rulesFile, JSON.stringify(mine));
   fs.writeFileSync(path.join(dir, '.leashr', 'cap.json'), '{"version":1,"day_usd":5}');
   const before = snapshot(dir);
   const result = init({ target: dir, updateRuntime: true, knownRuntime: known });
   const after = snapshot(dir);
   const changed = Object.keys({ ...before, ...after }).filter((k) => before[k] !== after[k]);
   assert.deepEqual(changed, [path.join('.leashr', 'bin', 'cap.js')]);
-  assert.match(result.text, /ask-leashr-shell-write/);
+  assert.match(result.text, /holds only your changes \(1 rule\(s\), 1 disabled default\(s\)\)/);
+  assert.match(result.text, /git commit -m "chore: update Leashr to \d+\.\d+\.\d+"/, 'CA-35: one commit, in English');
+  assert.match(result.text, /never push a Leashr update to the default branch/);
+  assert.match(result.text, /git add \.leashr$/m);
 });
 
-test('C: update-runtime prints one line per default rule that is missing, older or modified, never edits rules.json, and points to merge-defaults', () => {
+test('CA-32 update-runtime migrates a complete rules.json (before 0.1.11) to the user\'s changes only, once, without losing a rule or a check', () => {
   const dir = installedProject();
   const file = path.join(dir, '.leashr', 'rules.json');
-  const rules = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const rules = JSON.parse(fs.readFileSync(path.join(SKILLS, 'lsh-rules', 'scripts', 'default-rules.json'), 'utf8'));
   const lot1ForcePush = { id: 'deny-git-force-push', decision: 'deny', tool: 'Bash', command: '\\bgit\\b.*\\bpush\\b.*(?:\\s--force|\\s-[a-zA-Z]*f[a-zA-Z]*\\b|\\s\\+\\S)', reason: 'Force push rewrites shared history.' };
   rules.rules = rules.rules
     .filter((r) => r.id !== 'deny-review-writes')
-    .map((r) => (r.id === 'deny-git-force-push' ? lot1ForcePush : r.id === 'ask-sudo' ? { ...r, decision: 'deny' } : r));
-  fs.writeFileSync(file, JSON.stringify(rules));
+    .map((r) => (r.id === 'deny-git-force-push' ? lot1ForcePush : r.id === 'ask-sudo' ? { ...r, reason: 'mine' } : r));
+  const own = { id: 'deny-my-deploy', decision: 'deny', tool: 'Bash', command: '\\bmy-deploy\\b' };
+  const allowDropped = rules.rules.find((r) => r.decision === 'allow');
+  rules.rules = rules.rules.filter((r) => r.id !== allowDropped.id);
+  rules.rules.push(own);
+  const legacy = JSON.stringify(rules);
+  fs.writeFileSync(file, legacy);
   const before = snapshot(dir);
-  const result = init({ target: dir, updateRuntime: true, dryRun: true });
+  const dry = init({ target: dir, updateRuntime: true, dryRun: true });
   assert.deepEqual(snapshot(dir), before);
-  assert.match(result.text, /^ {2}missing {3}deny-review-writes/m);
-  assert.match(result.text, /^ {2}outdated {2}deny-git-force-push/m);
-  assert.match(result.text, /^ {2}modified {2}ask-sudo/m);
-  assert.ok(!/deny-git-reset-hard/.test(result.text), 'a current rule is not listed');
-  assert.match(result.text, /merge-defaults --rules .*rules\.json" --dry-run/);
+  assert.match(dry.text, /update\s+\.leashr\/rules\.json\s+\(only your changes are kept/);
+  assert.match(dry.text, new RegExp(`"disabled" ?: ?${allowDropped.id}|"disabled": ${allowDropped.id}|listed in "disabled": ${allowDropped.id}`));
+  assert.match(dry.text, /now on: deny-review-writes/);
   init({ target: dir, updateRuntime: true });
-  assert.equal(fs.readFileSync(file, 'utf8'), JSON.stringify(rules), 'a real run does not touch rules.json either');
+  const overlay = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(overlay.extends, 'leashr-defaults');
+  assert.deepEqual(overlay.disabled, [allowDropped.id], 'an allow default the file did not have stays off');
+  assert.deepEqual(overlay.rules.map((r) => r.id).sort(), ['ask-sudo', 'deny-my-deploy'], 'the user\'s rule and the changed default only');
+  assert.equal(fs.readFileSync(`${file}.user-backup`, 'utf8'), legacy, 'the complete file is kept as a backup');
+  const { loadRules, decide } = require('../../lsh-rules/scripts/evaluate.js');
+  const after = loadRules(file);
+  const ids = new Map(after.rules.map((r) => [r.id, r.decision]));
+  assert.equal(after.rules.find((r) => r.id === 'ask-sudo').reason, 'mine', 'the user change of a default is kept');
+  assert.equal(ids.get('deny-my-deploy'), 'deny');
+  assert.equal(ids.get('deny-review-writes'), 'deny', 'a deny default the file lacked is on: a check is added, none lost');
+  assert.ok(!ids.has(allowDropped.id));
+  assert.equal(decide(after, 'Bash', { command: 'git push --force origin x' }).decision, 'deny', 'the outdated force-push rule is now the current default');
+  const once = snapshot(dir);
+  const second = init({ target: dir, updateRuntime: true });
+  assert.deepEqual(snapshot(dir), once, 'a second update changes nothing, rules.json included');
+  assert.ok(second.plan.some((s) => s.file === file && s.kind === 'same'));
 });
 
-test('C: a fresh install has every default rule current', () => {
+test('CA-32 a complete rules.json that cannot be migrated safely is kept complete (fail closed) and still works', () => {
+  const dir = installedProject();
+  const file = path.join(dir, '.leashr', 'rules.json');
+  fs.writeFileSync(file, '{ not json');
+  const result = init({ target: dir, updateRuntime: true });
+  assert.equal(fs.readFileSync(file, 'utf8'), '{ not json');
+  assert.match(result.text, /info\s+\.leashr\/rules\.json\s+\(kept complete, not migrated/);
+});
+
+for (const stale of ['evaluate.js', 'hook.js', 'default-rules.json']) {
+  test(`review #241: a complete rules.json is not migrated while ${stale} is in CONFLICT (an older one ignores "extends")`, () => {
+    const dir = installedProject();
+    const file = path.join(dir, '.leashr', 'rules.json');
+    const legacy = fs.readFileSync(path.join(SKILLS, 'lsh-rules', 'scripts', 'default-rules.json'), 'utf8');
+    fs.writeFileSync(file, legacy);
+    fs.writeFileSync(binFile(dir, stale), `${fs.readFileSync(binFile(dir, stale), 'utf8').trimEnd()}\n${stale.endsWith('.json') ? '' : '// mine'}\n\n`);
+    const result = init({ target: dir, updateRuntime: true });
+    assert.equal(result.conflicts, 1);
+    assert.equal(fs.readFileSync(file, 'utf8'), legacy, 'rules.json stays complete');
+    assert.ok(!fs.existsSync(`${file}.user-backup`));
+    assert.ok(result.text.includes(`.leashr/rules.json  (kept complete, not migrated: ${stale} was not replaced (CONFLICT)`), result.text);
+    const { loadRules, decide } = require('../../lsh-rules/scripts/evaluate.js');
+    assert.equal(decide(loadRules(file), 'Bash', { command: 'git push --force origin x' }).decision, 'deny');
+    const forced = init({ target: dir, updateRuntime: true, force: true });
+    assert.equal(forced.conflicts, 0);
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).extends, 'leashr-defaults', 'migrated once the runtime is current');
+  });
+}
+
+test('C: a fresh install holds only the user\'s changes in rules.json', () => {
   const result = init({ target: installedProject(), updateRuntime: true, dryRun: true });
-  assert.match(result.text, /every default rule in its current version/);
+  assert.match(result.text, /holds only your changes \(0 rule\(s\), 0 disabled default\(s\)\)/);
 });
 
 test('update-runtime refuses a bin folder that is a link out of the target, the user scope, and --force alone', () => {
@@ -384,15 +438,52 @@ test('the manifest of shipped runtime versions lists every runtime file of this 
   }
 });
 
-test('exit 3 on an existing statusline is explained and the rest is written', () => {
+test('CA-08 a user statusline that is kept exits 0 with an info line proposing --chain-statusline; a project statusline stays exit 3', () => {
   const dir = tempDir();
   const userSettings = path.join(tempDir(), 'settings.json');
   fs.writeFileSync(userSettings, JSON.stringify({ statusLine: { type: 'command', command: 'echo mine' } }));
   const result = spawnSync(process.execPath, [INIT, '--target', dir, '--scope', 'project', '--user-settings', userSettings], { encoding: 'utf8' });
-  assert.equal(result.status, 3);
-  assert.match(result.stdout, /CONFLICT\s+\.claude\/settings\.json/);
-  assert.match(result.stdout, /Exit code 3: everything else was written and works \(rules, guard hook, spending-cap hooks, audit\)\. Only your existing statusLine was left as it is\. .*re-run with --chain-statusline/);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /info\s+\.claude\/settings\.json.*kept as it is.*--chain-statusline/);
+  assert.doesNotMatch(result.stdout, /CONFLICT|Exit code 3/);
   assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin')));
+  assert.equal(settingsOf(dir).statusLine, undefined);
+
+  const project = tempDir();
+  fs.mkdirSync(path.join(project, '.claude'), { recursive: true });
+  fs.writeFileSync(path.join(project, '.claude', 'settings.json'), JSON.stringify({ statusLine: { type: 'command', command: 'echo project' } }));
+  const conflict = spawnSync(process.execPath, [INIT, '--target', project, '--scope', 'project', '--user-settings', NO_USER], { encoding: 'utf8' });
+  assert.equal(conflict.status, 3);
+  assert.match(conflict.stdout, /CONFLICT\s+\.claude\/settings\.json/);
+  assert.match(conflict.stdout, /Exit code 3: everything else was written and works/);
+});
+
+test('CA-08 real failures keep a non-zero exit code', () => {
+  const dir = tempDir();
+  const bad = spawnSync(process.execPath, [INIT, '--target', dir, '--force'], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+  const badUser = path.join(tempDir(), 'settings.json');
+  fs.writeFileSync(badUser, '{ not json');
+  const unreadable = spawnSync(process.execPath, [INIT, '--target', dir, '--user-settings', badUser], { encoding: 'utf8' });
+  assert.equal(unreadable.status, 3);
+  assert.match(unreadable.stdout, /CONFLICT/);
+});
+
+test('CA-09 CA-33 --update-runtime adds the machine files to an existing .leashr/.gitignore and touches nothing else', () => {
+  const dir = installedProject();
+  const file = path.join(dir, '.leashr', '.gitignore');
+  fs.writeFileSync(file, 'state/\r\nmine/');
+  const settingsBefore = fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8');
+  const dry = init({ target: dir, updateRuntime: true, dryRun: true });
+  assert.match(dry.text, /\+\s*\*\.user-backup/);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'state/\r\nmine/');
+  init({ target: dir, updateRuntime: true });
+  const expected = 'state/\r\nmine/\r\n*.user-backup\r\nstatusline-chain.json\r\n*.tmp\r\n';
+  assert.equal(fs.readFileSync(file, 'utf8'), expected);
+  assert.equal(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'), settingsBefore);
+  const again = init({ target: dir, updateRuntime: true });
+  assert.equal(fs.readFileSync(file, 'utf8'), expected);
+  assert.ok(again.plan.some((s) => s.file === file && s.kind === 'same'));
 });
 
 test('CA-12 --context declares PreCompact, PostCompact and SessionStart(compact) and copies context.js; idempotent; nothing without the flag', () => {
@@ -405,14 +496,15 @@ test('CA-12 --context declares PreCompact, PostCompact and SessionStart(compact)
   const dir = tempDir();
   const dry = init({ target: dir, userSettings: NO_USER, context: true, dryRun: true });
   assert.match(dry.text, /\+ .*context\.js\\" hook pre-compact/);
+  assert.equal(GITIGNORE.split('\n').includes('statusline-chain.json'), true);
   assert.ok(!fs.existsSync(path.join(dir, '.claude')), 'dry run writes nothing');
   init({ target: dir, userSettings: NO_USER, context: true });
   const settings = JSON.parse(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'));
-  assert.equal(settings.hooks.PreCompact[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/context.js" hook pre-compact');
-  assert.equal(settings.hooks.PostCompact[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/context.js" hook post-compact');
+  assert.equal(settings.hooks.PreCompact[0].hooks[0].command, `${BIN('context.js')} hook pre-compact`);
+  assert.equal(settings.hooks.PostCompact[0].hooks[0].command, `${BIN('context.js')} hook post-compact`);
   const start = settings.hooks.SessionStart.find((g) => g.hooks[0].command.includes('context.js'));
   assert.equal(start.matcher, 'compact');
-  assert.equal(start.hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/context.js" hook session-start');
+  assert.equal(start.hooks[0].command, `${BIN('context.js')} hook session-start`);
   assert.equal(fs.readFileSync(path.join(dir, '.leashr', 'bin', 'context.js'), 'utf8'), fs.readFileSync(path.join(SKILLS, 'lsh-context', 'scripts', 'context.js'), 'utf8'));
   const before = snapshot(dir);
   const again = init({ target: dir, userSettings: NO_USER, context: true });
@@ -434,7 +526,7 @@ test('--advisor adds one PreToolUse hook on shell and edit tools and copies advi
   const advisor = groups.filter((g) => g.hooks[0].command.includes('advisor.js'));
   assert.equal(advisor.length, 1);
   assert.equal(advisor[0].matcher, 'Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit');
-  assert.equal(advisor[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR/.leashr/bin/advisor.js" hook');
+  assert.equal(advisor[0].hooks[0].command, `${BIN('advisor.js')} hook`);
   assert.ok(fs.existsSync(path.join(dir, '.leashr', 'bin', 'advisor.js')));
   const { installedRuntime } = require('../scripts/init.js');
   assert.ok(installedRuntime(dir).some((i) => i.to === '.leashr/bin/advisor.js'));

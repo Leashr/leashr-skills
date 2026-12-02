@@ -13,14 +13,42 @@ const RUNTIME = [
   { from: path.join(SKILLS, 'lsh-cap', 'scripts', 'cap.js'), to: '.leashr/bin/cap.js' },
   { from: path.join(SKILLS, 'lsh-learn', 'scripts', 'learn.js'), to: '.leashr/bin/learn.js' },
   { from: path.join(SKILLS, 'lsh-audit', 'scripts', 'audit.js'), to: '.leashr/bin/audit.js' },
+  { from: path.join(__dirname, 'hook.js'), to: '.leashr/bin/hook.js' },
+  { from: path.join(SKILLS, 'lsh-rules', 'scripts', 'default-rules.json'), to: '.leashr/bin/default-rules.json' },
+  { from: path.join(SKILLS, 'lsh-cap', 'scripts', 'statusline.sh'), to: '.leashr/bin/statusline.sh' },
 ];
-// Optional runtime, copied only with its flag (--context, --advisor); --update-runtime and check.js see it only once installed.
+// Optional runtime, copied only with its flag (--context, --advisor, --autopilot); --update-runtime and check.js see it only once installed.
 const OPTIONAL_RUNTIME = [
   { from: path.join(SKILLS, 'lsh-context', 'scripts', 'context.js'), to: '.leashr/bin/context.js', flag: 'context' },
   { from: path.join(SKILLS, 'lsh-advisor', 'scripts', 'advisor.js'), to: '.leashr/bin/advisor.js', flag: 'advisor' },
+  { from: path.join(SKILLS, 'lsh-rules', 'scripts', 'effect.js'), to: '.leashr/bin/effect.js', flag: 'autopilot' },
+  { from: path.join(SKILLS, 'lsh-rules', 'scripts', 'judge.js'), to: '.leashr/bin/judge.js', flag: 'autopilot' },
 ];
 const installedRuntime = (target) => [...RUNTIME, ...OPTIONAL_RUNTIME.filter((item) => fs.existsSync(path.join(target, item.to)))];
-const BIN = (script) => `node "$CLAUDE_PROJECT_DIR/.leashr/bin/${script}"`;
+// A shell script is copied with LF line endings whatever the checkout: sh cannot run a CRLF file.
+const runtimeContent = (item) => {
+  const text = fs.readFileSync(item.from, 'utf8');
+  return item.to.endsWith('.sh') ? text.replace(/\r\n/g, '\n') : text;
+};
+// Every hook command first checks that this machine can run Leashr: Node.js on the PATH and a .leashr/ in the project.
+// A clone without them (a contributor without Node, a repository that did not keep .leashr/) is not blocked: the hook
+// exits 0 and SessionStart says so in one line. Once both are there, a script that fails or a hook past its timeout
+// keeps the onFailure of its hook (#243). POSIX sh: Claude Code runs hooks with sh on macOS and Linux, Git Bash on Windows.
+const RUNNABLE = '[ -d "$CLAUDE_PROJECT_DIR/.leashr" ] && command -v node >/dev/null 2>&1';
+const BIN = (script) => `${RUNNABLE} || exit 0; node "$CLAUDE_PROJECT_DIR/.leashr/bin/${script}"`;
+const LEGACY_BIN = (script) => `node "$CLAUDE_PROJECT_DIR/.leashr/bin/${script}"`;
+const INACTIVE = 'Leashr is set up in this project but not active on this machine (it needs Node.js and the .leashr/ folder): tool calls are not guarded. To turn it on, install Node.js, then run: npx leashr init';
+const SESSION_START = `${RUNNABLE} || { echo '${JSON.stringify({ systemMessage: INACTIVE })}'; exit 0; }; node "$CLAUDE_PROJECT_DIR/.leashr/bin/mission.js" session-start`;
+// Read-only tools: when the hook does not answer in time (a saturated machine), they go through; everything else stays
+// blocked (onFailure: "block"). A hook that answers still refuses a read it denies (.env*, secrets). Claude Code matches
+// a matcher with characters other than letters and | as an unanchored JavaScript regular expression.
+const READ_TOOLS = ['Read', 'Grep', 'Glob', 'LS', 'NotebookRead'];
+const READ_MATCHER = `^(${READ_TOOLS.join('|')})$`;
+const OTHER_MATCHER = `^(?!(${READ_TOOLS.join('|')})$)`;
+const GUARD_GROUPS = () => [
+  { matcher: READ_MATCHER, hooks: [{ type: 'command', command: BIN('hook.js'), timeout: 10 }] },
+  { matcher: OTHER_MATCHER, hooks: [{ type: 'command', command: BIN('hook.js'), timeout: 10, onFailure: 'block' }] },
+];
 // lsh-context: guided /compact (PreCompact), compaction event (PostCompact), reminder after compact and, with
 // autoResume, the last handoff of the mission after /clear or at startup (SessionStart).
 function contextHooks({ autoResume = false } = {}) {
@@ -34,8 +62,14 @@ function contextHooks({ autoResume = false } = {}) {
 function advisorHooks() {
   return [['PreToolUse', { matcher: 'Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit', hooks: [{ type: 'command', command: `${BIN('advisor.js')} hook`, timeout: 10 }] }, '.leashr/bin/advisor.js', 'PreToolUse (advisor)']];
 }
-const STATUS_LINE = { type: 'command', command: `${BIN('cap.js')} statusline`, refreshInterval: 2 };
-const GITIGNORE = 'state/\n';
+// statusline.sh starts Node only when the cost or a setting changed (see the script).
+const STATUS_LINE = { type: 'command', command: '[ -f "$CLAUDE_PROJECT_DIR/.leashr/bin/statusline.sh" ] && . "$CLAUDE_PROJECT_DIR/.leashr/bin/statusline.sh"', refreshInterval: 2 };
+// Files that belong to one machine: runtime state, backups, the chained statusline (a path of this machine), temp files.
+const GITIGNORE_LINES = ['state/', '*.user-backup', 'statusline-chain.json', '*.tmp'];
+const GITIGNORE = `${GITIGNORE_LINES.join('\n')}\n`;
+const GITATTRIBUTES = 'bin/*.sh text eol=lf\n';
+const WORKTREES_IGNORE = '.claude/worktrees/';
+const OVERLAY_RULES = `${JSON.stringify({ version: 1, extends: 'leashr-defaults', disabled: [], rules: [] }, null, 2)}\n`;
 const DEFAULT_RULES = path.join(SKILLS, 'lsh-rules', 'scripts', 'default-rules.json');
 const RULES_SCRIPT = path.join(SKILLS, 'lsh-rules', 'scripts', 'rules.js');
 const DEFAULT_ENDPOINT = 'http://127.0.0.1:4318';
@@ -90,17 +124,63 @@ function hookMarker(group, marker) {
   return (group.hooks || []).some((hook) => [hook.command, ...(hook.args || [])].join(' ').replace(/\\/g, '/').includes(marker));
 }
 
-function ensureHook(settings, event, group, marker) {
+// sameMatcher: the marker alone does not tell the group apart (the two PreToolUse groups both run hook.js).
+function ensureHook(settings, event, group, marker, sameMatcher = false) {
   if (settings.hooks === undefined) settings.hooks = {};
   if (!settings.hooks || typeof settings.hooks !== 'object' || Array.isArray(settings.hooks)) throw new InitError('"hooks" in settings is not an object.');
   if (settings.hooks[event] === undefined) settings.hooks[event] = [];
   if (!Array.isArray(settings.hooks[event])) throw new InitError(`"hooks.${event}" in settings is not an array.`);
-  if (settings.hooks[event].some((existing) => hookMarker(existing, marker))) return false;
+  if (settings.hooks[event].some((existing) => hookMarker(existing, marker) && (!sameMatcher || existing.matcher === group.matcher))) return false;
   settings.hooks[event].push(group);
   return true;
 }
 
-const isOurStatusLine = (statusLine) => Boolean(statusLine && typeof statusLine.command === 'string' && statusLine.command.replace(/\\/g, '/').includes('.leashr/bin/cap.js'));
+const isOurStatusLine = (statusLine) => Boolean(statusLine && typeof statusLine.command === 'string' && /\.leashr\/bin\/(?:cap\.js|statusline\.sh)/.test(statusLine.command.replace(/\\/g, '/')));
+
+// Hooks written by init before 0.1.11 (#243): two PreToolUse groups on every tool (evaluate.js and cap.js guard, two Node
+// processes, every call blocked when either timed out), a UserPromptSubmit that blocked on any cap failure, commands that
+// blocked when Node or .leashr/ was missing, the statusline that started Node every 2 s. They are rewritten in place;
+// hooks that are not Leashr's are never touched.
+const LEGACY_GUARDS = new Set([LEGACY_BIN('evaluate.js'), `${LEGACY_BIN('cap.js')} guard`]);
+const LEGACY_COMMAND = /^node "\$CLAUDE_PROJECT_DIR\/\.leashr\/bin\/([\w.-]+)"(.*)$/;
+const isLegacyGuardGroup = (group) => Boolean(group) && Array.isArray(group.hooks) && group.hooks.length > 0 && group.hooks.every((hook) => hook && LEGACY_GUARDS.has(hook.command));
+
+function currentCommand(command) {
+  const match = LEGACY_COMMAND.exec(command);
+  if (!match) return null;
+  return match[1] === 'mission.js' && match[2] === ' session-start' ? SESSION_START : `${BIN(match[1])}${match[2]}`;
+}
+
+function migrateHooks(settings) {
+  const changes = [];
+  const hooks = settings.hooks && typeof settings.hooks === 'object' && !Array.isArray(settings.hooks) ? settings.hooks : null;
+  if (hooks && Array.isArray(hooks.PreToolUse) && hooks.PreToolUse.some(isLegacyGuardGroup)) {
+    const at = hooks.PreToolUse.findIndex(isLegacyGuardGroup);
+    hooks.PreToolUse = hooks.PreToolUse.filter((group) => !isLegacyGuardGroup(group));
+    const present = hooks.PreToolUse.some((group) => hookMarker(group, '.leashr/bin/hook.js'));
+    if (!present) hooks.PreToolUse.splice(Math.min(at, hooks.PreToolUse.length), 0, ...GUARD_GROUPS());
+    changes.push('PreToolUse rules and cap in one process (hook.js), reads not blocked on a timeout');
+  }
+  let rewritten = 0;
+  for (const [event, groups] of Object.entries(hooks || {})) {
+    if (!Array.isArray(groups)) continue;
+    for (const group of groups) {
+      for (const hook of (group && Array.isArray(group.hooks) ? group.hooks : [])) {
+        const next = hook && typeof hook.command === 'string' ? currentCommand(hook.command) : null;
+        if (!next) continue;
+        hook.command = next;
+        if (event === 'UserPromptSubmit' && /cap\.js" prompt$/.test(next) && hook.onFailure === 'block') delete hook.onFailure;
+        rewritten += 1;
+      }
+    }
+  }
+  if (rewritten) changes.push(`${rewritten} hook command(s) that no longer block a clone without Node or .leashr/`);
+  if (settings.statusLine && settings.statusLine.command === `${LEGACY_BIN('cap.js')} statusline`) {
+    settings.statusLine = { ...settings.statusLine, command: STATUS_LINE.command };
+    changes.push('statusLine without a Node start when nothing changed');
+  }
+  return changes;
+}
 
 function defaultUserSettings(env) {
   return path.join(env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'settings.json');
@@ -136,6 +216,9 @@ function statusLinePlan(target, settings, { chainStatusline, userSettings }) {
     settings.statusLine = { ...STATUS_LINE };
     return { added: 'statusLine' };
   }
+  if (!chainStatusline && from !== '.claude/settings.json') {
+    return { info: { kind: 'info', file: path.join(target, '.claude', 'settings.json'), note: `your statusLine from ${from} is kept as it is, so the cap state is not shown in it. Re-run with --chain-statusline to keep it and add the cap state after it` } };
+  }
   if (!chainStatusline) {
     return { conflict: { kind: 'conflict', chainable: true, file: path.join(target, '.claude', 'settings.json'), note: `a statusLine is already set in ${from}; not replaced. Re-run with --chain-statusline to keep it and add the cap state after it` } };
   }
@@ -163,7 +246,7 @@ function runtimePlan(target, { force, knownRuntime }) {
   const plan = [];
   for (const item of installedRuntime(target)) {
     const file = path.join(target, item.to);
-    const content = fs.readFileSync(item.from, 'utf8');
+    const content = runtimeContent(item);
     if (!fs.existsSync(file)) {
       plan.push({ kind: 'write', file, content, diff: true, note: 'new runtime file' });
       continue;
@@ -178,7 +261,94 @@ function runtimePlan(target, { force, knownRuntime }) {
       plan.push({ kind: 'conflict', file, note: 'not a version Leashr shipped (modified?); not replaced, use --force to replace it (a backup is kept)' });
     }
   }
+  plan.push(gitignorePlan(target));
+  plan.push(gitattributesPlan(target));
+  const settingsFile = path.join(target, '.claude', 'settings.json');
+  const current = readJson(settingsFile);
+  if (current.exists) {
+    const settings = JSON.parse(JSON.stringify(current.data));
+    const changes = migrateHooks(settings);
+    plan.push(changes.length ? { kind: 'update', file: settingsFile, content: json(settings), previous: current.text, diff: true, note: changes.join('; ') } : { kind: 'same', file: settingsFile });
+  }
+  // The overlay is read by the new evaluate.js (loaded by hook.js) from the new default-rules.json: if one of them stays
+  // as it is (CONFLICT), the old evaluate.js would ignore "extends" and every default rule would be lost. Keep the file.
+  const stale = plan.filter((step) => step.kind === 'conflict' && OVERLAY_RUNTIME.includes(path.basename(step.file))).map((step) => path.basename(step.file));
+  const rules = stale.length ? rulesKeptPlan(target, stale) : rulesMigrationPlan(target);
+  if (rules) plan.push(rules);
+  const worktrees = worktreesIgnorePlan(target);
+  if (worktrees) plan.push(worktrees);
   return plan;
+}
+
+// The runtime files that read a rules.json with "extends": hook.js loads evaluate.js, which reads default-rules.json.
+const OVERLAY_RUNTIME = ['hook.js', 'evaluate.js', 'default-rules.json'];
+function rulesKeptPlan(target, stale) {
+  const file = path.join(target, '.leashr', 'rules.json');
+  if (!fs.existsSync(file)) return null;
+  let complete;
+  try {
+    complete = JSON.parse(fs.readFileSync(file, 'utf8')).extends === undefined;
+  } catch {
+    complete = true;
+  }
+  if (!complete) return { kind: 'info', file, note: `holds only your changes, but ${stale.join(', ')} was not replaced (CONFLICT): an older version may ignore "extends"; resolve the conflict (or use --force) and re-run` };
+  return { kind: 'info', file, note: `kept complete, not migrated: ${stale.join(', ')} was not replaced (CONFLICT), and an older version ignores "extends"; resolve the conflict (or use --force) and re-run to migrate` };
+}
+
+// A complete rules.json (init before 0.1.11) becomes the file that extends the defaults, once: from then on an update
+// changes .leashr/bin/default-rules.json only. Any doubt keeps the complete file, which still works (fail closed).
+function rulesMigrationPlan(target) {
+  const file = path.join(target, '.leashr', 'rules.json');
+  if (!fs.existsSync(file)) return null;
+  const previous = fs.readFileSync(file, 'utf8');
+  let migrated;
+  try {
+    migrated = require(RULES_SCRIPT).toOverlay(JSON.parse(previous));
+  } catch (error) {
+    return { kind: 'info', file, note: `kept complete, not migrated (${error.message.split('\n')[0]}); it still works, and rules.js merge-defaults still updates it` };
+  }
+  if (!migrated) return { kind: 'same', file };
+  const { notes } = migrated;
+  const parts = [`${notes.dropped} default rule(s) now read from .leashr/bin/default-rules.json`, `${notes.own} rule(s) of your own and ${notes.modified.length} changed default(s) kept`];
+  if (notes.keptStricter.length) parts.push(`kept your stricter older version of ${notes.keptStricter.join(', ')}`);
+  if (notes.disabled.length) parts.push(`absent allow default(s) listed in "disabled": ${notes.disabled.join(', ')}`);
+  if (notes.enabled.length) parts.push(`absent ask/deny default(s) now on: ${notes.enabled.join(', ')}`);
+  return { kind: 'update', file, content: `${JSON.stringify(migrated.overlay, null, 2)}\n`, previous, diff: true, backup: `${file}${BACKUP_SUFFIX}`, note: `only your changes are kept: ${parts.join('; ')}; copy kept as rules.json${BACKUP_SUFFIX}` };
+}
+
+// A shell script committed from Windows must keep LF line endings in every checkout.
+function gitattributesPlan(target) {
+  const file = path.join(target, '.leashr', '.gitattributes');
+  if (!fs.existsSync(file)) return { kind: 'write', file, content: GITATTRIBUTES, diff: true, note: 'bin/*.sh keeps LF line endings in every checkout' };
+  const previous = fs.readFileSync(file, 'utf8');
+  if (previous.split(/\r?\n/).some((line) => line.trim() === GITATTRIBUTES.trim())) return { kind: 'same', file };
+  return { kind: 'update', file, content: `${previous}${previous === '' || /\n$/.test(previous) ? '' : '\n'}${GITATTRIBUTES}`, previous, diff: true, note: 'added bin/*.sh eol=lf' };
+}
+
+// Agent worktrees (.claude/worktrees/) are full checkouts: a "git add -A" would add them as nested repositories. Only in
+// a git project; the line is shown in the plan before it is written.
+function worktreesIgnorePlan(target) {
+  const file = path.join(target, '.gitignore');
+  const exists = fs.existsSync(file);
+  if (!exists && !fs.existsSync(path.join(target, '.git'))) return null;
+  const previous = exists ? fs.readFileSync(file, 'utf8') : '';
+  if (previous.split(/\r?\n/).some((line) => ['.claude/worktrees/', '.claude/worktrees', '/.claude/worktrees/', '/.claude/worktrees', '.claude/'].includes(line.trim()))) return { kind: 'same', file };
+  const eol = previous.includes('\r\n') ? '\r\n' : '\n';
+  const content = `${previous}${previous === '' || /\n$/.test(previous) ? '' : eol}${WORKTREES_IGNORE}${eol}`;
+  return { kind: exists ? 'update' : 'write', file, content, previous, diff: true, note: `added ${WORKTREES_IGNORE}: agent worktrees are not committed as nested repositories` };
+}
+
+// Backups made by --force or merge-defaults are user files: they must not be committed by accident.
+function gitignorePlan(target) {
+  const file = path.join(target, '.leashr', '.gitignore');
+  if (!fs.existsSync(file)) return { kind: 'write', file, content: GITIGNORE, diff: true, note: 'runtime state and *.user-backup stay out of git' };
+  const previous = fs.readFileSync(file, 'utf8');
+  const have = new Set(previous.split(/\r?\n/).map((line) => line.trim()));
+  const missing = GITIGNORE_LINES.filter((line) => !have.has(line));
+  if (!missing.length) return { kind: 'same', file };
+  const eol = previous.includes('\r\n') ? '\r\n' : '\n';
+  const content = `${previous}${previous === '' || /\n$/.test(previous) ? '' : eol}${missing.join(eol)}${eol}`;
+  return { kind: 'update', file, content, previous, diff: true, note: `added ${missing.join(', ')} (files of this machine), the rest is untouched` };
 }
 
 // One line per bundled default rule that the project's rules.json lacks or holds in another version. The file is
@@ -192,6 +362,7 @@ function defaultRulesReport(target) {
     return [`.leashr/rules.json not readable (${error.code || error.message}): default rules not compared.`];
   }
   if (!data || !Array.isArray(data.rules)) return ['.leashr/rules.json has no "rules" array: default rules not compared.'];
+  if (data.extends !== undefined) return [`.leashr/rules.json holds only your changes (${data.rules.length} rule(s), ${(data.disabled || []).length} disabled default(s)); the default rules are read from .leashr/bin/default-rules.json, updated with the runtime.`];
   const notes = {
     missing: 'default rule absent from your file',
     outdated: 'an older Leashr version of this default; merge-defaults replaces it',
@@ -208,16 +379,35 @@ function defaultRulesReport(target) {
   ];
 }
 
+// --autopilot sets "mode": "autopilot" at the top of rules.json (new or existing file); the rules themselves are kept.
+function rulesStep(rulesFile, autopilot) {
+  const exists = fs.existsSync(rulesFile);
+  if (!autopilot) {
+    return exists ? { kind: 'keep', file: rulesFile, note: 'existing rules kept as they are' } : { kind: 'write', file: rulesFile, content: OVERLAY_RULES, diff: true, note: 'your rules only; the defaults are read from .leashr/bin/default-rules.json' };
+  }
+  const previous = exists ? fs.readFileSync(rulesFile, 'utf8') : null;
+  let data;
+  try {
+    data = JSON.parse(previous === null ? OVERLAY_RULES : previous);
+  } catch (error) {
+    throw new InitError(`${slash(rulesFile)} is not valid JSON (${error.message}); --autopilot cannot set the mode, nothing was written.`);
+  }
+  if (data.mode === 'autopilot') return { kind: 'keep', file: rulesFile, note: 'rules kept, autopilot already on' };
+  const { version, default: fallback, extends: base, ...rest } = data;
+  const content = `${JSON.stringify({ version, extends: base, default: fallback, mode: 'autopilot', ...rest }, null, 2)}\n`;
+  return exists
+    ? { kind: 'update', file: rulesFile, content, previous, diff: true, note: 'existing rules kept, "mode": "autopilot" added' }
+    : { kind: 'write', file: rulesFile, content, diff: true, note: 'your rules only (defaults in .leashr/bin/default-rules.json), "mode": "autopilot"' };
+}
+
 function projectPlan(target, options = {}) {
   const plan = [];
   const rulesFile = path.join(target, '.leashr', 'rules.json');
-  plan.push(fs.existsSync(rulesFile)
-    ? { kind: 'keep', file: rulesFile, note: 'existing rules kept as they are' }
-    : { kind: 'write', file: rulesFile, content: fs.readFileSync(DEFAULT_RULES, 'utf8'), diff: true, note: 'default rules' });
+  plan.push(rulesStep(rulesFile, options.autopilot));
 
   for (const item of [...RUNTIME, ...OPTIONAL_RUNTIME.filter((o) => options[o.flag])]) {
     const file = path.join(target, item.to);
-    const content = fs.readFileSync(item.from, 'utf8');
+    const content = runtimeContent(item);
     if (!fs.existsSync(file)) plan.push({ kind: 'write', file, content, note: `runtime copy of ${slash(path.relative(SKILLS, item.from))}` });
     else if (fs.readFileSync(file, 'utf8') === content) plan.push({ kind: 'same', file });
     else plan.push({ kind: 'conflict', file, note: 'differs from this skill version; not overwritten' });
@@ -227,28 +417,35 @@ function projectPlan(target, options = {}) {
   const current = readJson(settingsFile);
   const settings = JSON.parse(JSON.stringify(current.data));
   const added = [];
+  const migrated = migrateHooks(settings);
+  added.push(...migrated);
+  const [readGuard, otherGuard] = GUARD_GROUPS();
   const hooks = [
-    ['PreToolUse', { matcher: '*', hooks: [{ type: 'command', command: BIN('evaluate.js'), timeout: 5, onFailure: 'block' }] }, '.leashr/bin/evaluate.js', 'PreToolUse (rules)'],
-    ['PreToolUse', { matcher: '*', hooks: [{ type: 'command', command: `${BIN('cap.js')} guard`, timeout: 10, onFailure: 'block' }] }, '.leashr/bin/cap.js', 'PreToolUse (cap)'],
-    ['UserPromptSubmit', { hooks: [{ type: 'command', command: `${BIN('cap.js')} prompt`, timeout: 10, onFailure: 'block' }] }, '.leashr/bin/cap.js', 'UserPromptSubmit (cap)'],
+    ['PreToolUse', readGuard, '.leashr/bin/hook.js', 'PreToolUse (rules and cap, reads: open on a timeout)', true],
+    ['PreToolUse', otherGuard, '.leashr/bin/hook.js', 'PreToolUse (rules and cap: closed on a timeout)', true],
+    ['UserPromptSubmit', { hooks: [{ type: 'command', command: `${BIN('cap.js')} prompt`, timeout: 10 }] }, '.leashr/bin/cap.js', 'UserPromptSubmit (cap)'],
     ['PostToolUseFailure', { matcher: '*', hooks: [{ type: 'command', command: `${BIN('learn.js')} record`, timeout: 5 }] }, '.leashr/bin/learn.js', 'PostToolUseFailure (learn)'],
-    ['SessionStart', { hooks: [{ type: 'command', command: `${BIN('mission.js')} session-start`, timeout: 5 }] }, '.leashr/bin/mission.js', 'SessionStart'],
+    ['SessionStart', { hooks: [{ type: 'command', command: SESSION_START, timeout: 5 }] }, '.leashr/bin/mission.js', 'SessionStart'],
     ...(options.context ? contextHooks({ autoResume: options.autoResume }) : []),
     ...(options.advisor ? advisorHooks() : []),
   ];
-  for (const [event, group, marker, label] of hooks) {
-    if (ensureHook(settings, event, group, marker)) added.push(label);
+  for (const [event, group, marker, label, sameMatcher] of hooks) {
+    if (ensureHook(settings, event, group, marker, sameMatcher)) added.push(label);
   }
   const statusLine = statusLinePlan(target, settings, options);
   if (statusLine.added) added.push(statusLine.added);
   if (statusLine.chainStep) plan.push(statusLine.chainStep);
   plan.push(added.length
-    ? { kind: 'write', file: settingsFile, content: json(settings), previous: current.text, diff: true, note: `added: ${added.join(', ')}` }
+    ? { kind: 'write', file: settingsFile, content: json(settings), previous: current.text, diff: true, note: `${migrated.length ? 'updated' : 'added'}: ${added.join(', ')}` }
     : { kind: 'same', file: settingsFile });
   if (statusLine.conflict) plan.push(statusLine.conflict);
+  if (statusLine.info) plan.push(statusLine.info);
 
   const gitignore = path.join(target, '.leashr', '.gitignore');
-  plan.push(fs.existsSync(gitignore) ? { kind: 'keep', file: gitignore, note: 'existing file kept; it should ignore state/' } : { kind: 'write', file: gitignore, content: GITIGNORE, note: 'runtime state (statusline cost, collector heartbeat) stays out of git' });
+  plan.push(fs.existsSync(gitignore) ? gitignorePlan(target) : { kind: 'write', file: gitignore, content: GITIGNORE, note: 'files of this machine (runtime state, backups, chained statusline) stay out of git' });
+  plan.push(gitattributesPlan(target));
+  const worktrees = worktreesIgnorePlan(target);
+  if (worktrees) plan.push(worktrees);
 
   const missionDir = path.join(target, '.mission');
   plan.push(fs.existsSync(missionDir) ? { kind: 'same', file: missionDir } : { kind: 'mkdir', file: missionDir });
@@ -312,10 +509,10 @@ function writeAtomic(file, content) {
   fs.renameSync(tmp, file);
 }
 
-function init({ target, scope = 'project', dryRun = false, endpoint = DEFAULT_ENDPOINT, chainStatusline = false, userSettings = defaultUserSettings(process.env), updateRuntime = false, force = false, knownRuntime = null, context = false, autoResume = false, advisor = false }) {
+function init({ target, scope = 'project', dryRun = false, endpoint = DEFAULT_ENDPOINT, chainStatusline = false, userSettings = defaultUserSettings(process.env), updateRuntime = false, force = false, knownRuntime = null, context = false, autoResume = false, advisor = false, autopilot = false }) {
   if (!target) throw new InitError('--target <dir> is required.');
   if (autoResume && !context) throw new InitError('--auto-resume needs --context.');
-  if ((context || advisor) && (updateRuntime || scope !== 'project')) throw new InitError('--context and --advisor work in project scope, without --update-runtime.');
+  if ((context || advisor || autopilot) && (updateRuntime || scope !== 'project')) throw new InitError('--context, --advisor and --autopilot work in project scope, without --update-runtime.');
   const root = path.resolve(target);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new InitError(`Target is not an existing directory: ${root}`);
   if (!['project', 'user'].includes(scope)) throw new InitError('--scope must be project or user.');
@@ -323,17 +520,19 @@ function init({ target, scope = 'project', dryRun = false, endpoint = DEFAULT_EN
   if (force && !updateRuntime) throw new InitError('--force only applies to --update-runtime.');
   const plan = updateRuntime
     ? runtimePlan(root, { force, knownRuntime: knownRuntime || loadKnownRuntime() })
-    : scope === 'user' ? userPlan(root, endpoint) : projectPlan(root, { chainStatusline, userSettings, context, autoResume, advisor });
+    : scope === 'user' ? userPlan(root, endpoint) : projectPlan(root, { chainStatusline, userSettings, context, autoResume, advisor, autopilot });
   const binDir = path.join(root, '.leashr', 'bin');
+  // --update-runtime writes .leashr/bin, and the few files a runtime update must migrate (listed here); nothing else.
+  const migrated = new Set([['.leashr', '.gitignore'], ['.leashr', '.gitattributes'], ['.leashr', 'rules.json'], ['.claude', 'settings.json'], ['.gitignore']].map((parts) => path.join(root, ...parts)));
   for (const step of plan) {
     assertInside(root, step.file);
     if (updateRuntime) {
-      assertInside(binDir, step.file);
-      if (step.backup) assertInside(binDir, step.backup);
+      if (!migrated.has(step.file)) assertInside(binDir, step.file);
+      if (step.backup) assertInside(path.join(root, '.leashr'), step.backup);
     }
   }
   const lines = [`Leashr ${updateRuntime ? 'update-runtime' : `init (${scope} scope)`} -> ${slash(root)}${dryRun ? ' [dry run]' : ''}`];
-  const labels = { update: 'update', write: 'write', mkdir: 'mkdir', same: 'unchanged', keep: 'kept', conflict: 'CONFLICT' };
+  const labels = { update: 'update', write: 'write', mkdir: 'mkdir', same: 'unchanged', keep: 'kept', conflict: 'CONFLICT', info: 'info' };
   for (const step of plan) {
     const rel = slash(path.relative(root, step.file)) + (step.kind === 'mkdir' ? '/' : '');
     lines.push(`  ${labels[step.kind].padEnd(9)} ${rel}${step.note ? `  (${step.note})` : ''}`);
@@ -352,7 +551,9 @@ function init({ target, scope = 'project', dryRun = false, endpoint = DEFAULT_EN
     }
   }
   if (updateRuntime) {
-    if (fs.existsSync(path.join(root, '.leashr', 'rules.json'))) lines.push('', ...defaultRulesReport(root));
+    const rulesMigration = plan.some((step) => step.file === path.join(root, '.leashr', 'rules.json') && step.kind === 'update');
+    if (fs.existsSync(path.join(root, '.leashr', 'rules.json')) && !rulesMigration) lines.push('', ...defaultRulesReport(root));
+    lines.push('', ...commitProposal(root, plan));
   } else if (scope === 'project') {
     if (!fs.existsSync(path.join(root, '.leashr', 'cap.json'))) {
       lines.push('', 'Spending cap: none set (Leashr does not pick an amount). Set one with:', '  node .leashr/bin/cap.js set --mission <usd> --day <usd>');
@@ -371,6 +572,30 @@ function init({ target, scope = 'project', dryRun = false, endpoint = DEFAULT_EN
   return { plan, conflicts, text: `${lines.join('\n')}\n` };
 }
 
+// One commit for the whole update, in English, on a branch of its own: a Leashr update is never pushed to the host
+// project's default branch (#243: six French commits landed on a project's main).
+function commitProposal(root, plan) {
+  const changed = [...new Set(plan.filter((step) => step.kind === 'write' || step.kind === 'update').map((step) => {
+    const rel = slash(path.relative(root, step.file));
+    return rel.startsWith('.leashr/') ? '.leashr' : rel;
+  }))];
+  if (!changed.length) return ['Nothing changed: no commit to make.'];
+  let version = null;
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(SKILLS, '..', 'package.json'), 'utf8'));
+    version = manifest.name === 'leashr' ? manifest.version : null;
+  } catch {
+    version = null;
+  }
+  const message = `chore: update Leashr${version ? ` to ${version}` : ''}`;
+  return [
+    'Proposed commit (one commit, on its own branch; never push a Leashr update to the default branch, open a pull request):',
+    `  git switch -c chore/leashr${version ? `-${version}` : '-update'}`,
+    `  git add ${changed.join(' ')}`,
+    `  git commit -m "${message}"`,
+  ];
+}
+
 function parseArgs(argv) {
   const options = { target: null, scope: 'project', dryRun: false, endpoint: DEFAULT_ENDPOINT, chainStatusline: false, userSettings: defaultUserSettings(process.env), updateRuntime: false, force: false };
   for (let i = 0; i < argv.length; i += 1) {
@@ -386,6 +611,7 @@ function parseArgs(argv) {
     else if (arg === '--context') options.context = true;
     else if (arg === '--auto-resume') options.autoResume = true;
     else if (arg === '--advisor') options.advisor = true;
+    else if (arg === '--autopilot') options.autopilot = true;
     else throw new InitError(`Unknown option: ${arg}`);
   }
   if (options.force && !options.updateRuntime) throw new InitError('--force only applies to --update-runtime.');
@@ -406,11 +632,11 @@ function main() {
     process.exit(result.conflicts ? 3 : 0);
   } catch (error) {
     if (!(error instanceof InitError)) throw error;
-    process.stderr.write(`${error.message}\nUsage: init.js --target <dir> [--scope project|user] [--dry-run] [--chain-statusline] [--update-runtime [--force]] [--user-settings <file>] [--endpoint http://127.0.0.1:4318] [--context [--auto-resume]] [--advisor]\n`);
+    process.stderr.write(`${error.message}\nUsage: init.js --target <dir> [--scope project|user] [--dry-run] [--chain-statusline] [--update-runtime [--force]] [--user-settings <file>] [--endpoint http://127.0.0.1:4318] [--context [--auto-resume]] [--advisor] [--autopilot]\n`);
     process.exit(1);
   }
 }
 
 if (require.main === module) main();
 
-module.exports = { init, parseArgs, lineDiff, otelEnv, InitError, RUNTIME, OPTIONAL_RUNTIME, installedRuntime, contextHooks, advisorHooks, STATUS_LINE, BIN, DEFAULT_RULES, readJson, json, slash, assertInside, writeAtomic, runtimeHash, loadKnownRuntime, isOurStatusLine };
+module.exports = { init, parseArgs, lineDiff, otelEnv, InitError, RUNTIME, OPTIONAL_RUNTIME, installedRuntime, contextHooks, advisorHooks, STATUS_LINE, BIN, LEGACY_BIN, SESSION_START, READ_TOOLS, READ_MATCHER, OTHER_MATCHER, GUARD_GROUPS, GITIGNORE, GITATTRIBUTES, OVERLAY_RULES, migrateHooks, runtimeContent, DEFAULT_RULES, readJson, json, slash, assertInside, writeAtomic, runtimeHash, loadKnownRuntime, isOurStatusLine };

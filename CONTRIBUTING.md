@@ -30,7 +30,7 @@ Run the commands below from the root of the clone.
 
 ## Run the checks
 
-These are the checks CI runs (`.github/workflows/ci.yml`) on Linux, macOS and Windows. Run them before opening a pull request:
+These are the checks CI runs (`.github/workflows/ci.yml`) on Linux and Windows for every pull request, and on macOS too after each merge to `main`. Run them before opening a pull request:
 
 ```sh
 for s in skills/lsh-*; do (cd "$s" && node --test); done

@@ -33,7 +33,7 @@ const verdict = (r) => {
 
 test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
-test('install: dry run writes nothing, 9 files in the project, second run changes nothing', () => {
+test('install: dry run writes nothing, 13 files in the project, second run changes nothing', () => {
   const dry = path.join(tmp, 'dry');
   fs.mkdirSync(dry);
   assert.equal(init(dry, ['--dry-run']).status, 0);
@@ -43,8 +43,9 @@ test('install: dry run writes nothing, 9 files in the project, second run change
   fs.mkdirSync(dir);
   assert.equal(init(dir).status, 0);
   const files = walk(dir).filter((f) => !f.startsWith('.git'));
-  assert.equal(files.length, 9, files.join(', '));
-  assert.match(readme, /9 files in the project/);
+  assert.equal(files.length, 13, files.join(', '));
+  assert.match(readme, /the install writes 13 files in the project/);
+  assert.match(readme, /Install measured on 2026-11-26: [^"]*9 files in the project/);
 
   const before = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
   const second = init(dir);
